@@ -1,5 +1,12 @@
 import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
+
+// The Hallmark kit's type scale (components/hallmark/hallmark.css: text-meta, text-body, text-title,
+// text-large) are font sizes. Without this, tailwind-merge reads `text-meta` as a colour and drops it
+// whenever a tone class such as `text-lapis` follows (chips rendered at 16px).
+const twMerge = extendTailwindMerge({
+  extend: { classGroups: { "font-size": [{ text: ["meta", "body", "title", "large"] }] } },
+})
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

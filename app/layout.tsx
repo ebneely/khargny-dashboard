@@ -42,7 +42,7 @@ export default async function RootLayout({
       dir={lang === "ar" ? "rtl" : "ltr"}
       className={`${cairo.variable} ${ibmPlexSansArabic.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="hallmark min-h-full flex flex-col">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
       </body>
