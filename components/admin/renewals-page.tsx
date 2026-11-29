@@ -114,7 +114,7 @@ export function RenewalsPage({ canWrite }: { canWrite: boolean }) {
           chips={<><SubscriberBrand isBrand={subscribers.get(row.subscriberId)?.isBrand} /><Chip tone={late || row.status === 'rejected' ? 'carnelian' : row.status === 'confirmed' ? 'malachite' : row.status === 'needs_proof' ? 'amber' : 'basalt'}>{statusText(row.status)}</Chip></>}
           actions={<KitButton variant="primary" size="sm" data-key="a" data-ro-allow="true" onClick={() => open(row.id)}>{text('Open request', 'فتح الطلب')}</KitButton>}
         />
-        <div className="hm-grp">
+        <div className="hm-grp text-body">
           <Row label={text('Place', 'المكان')}>{place}</Row>
           <Row label={text('Plan', 'الخطة')}>{plan}</Row>
           <Row label={text('Amount', 'المبلغ')}><MoneyText value={row.claimedAmount} /> · {copy(methods.find(method => method.value === row.method)?.label ?? '')}</Row>

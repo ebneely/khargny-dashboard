@@ -29,7 +29,7 @@ export function HostPapers() {
     empty={!rows.length ? { title: text('No host papers are waiting.', 'لا توجد أوراق منظّمين منتظرة.'), body: text('ID and license papers sent by hosts land here. You check them in the Marketplace.', 'أوراق الهوية والترخيص اللي بيبعتها المنظّمون بتظهر هنا. بتراجعها في السوق.'), action: <OpenInMarketplace href="/dashboard/marketplace?tab=listers" name={text('Listers', 'المنظّمين')} /> } : null}>
     {rows.map((row) => <QueueCard key={row.id} className="space-y-3">
       <CardHead name={<Link className="hm-link font-bold" href={`/dashboard/marketplace/hosts/${row.id}`}>{row.name}</Link>} chips={<Chip tone="lapis">{kinds[row.kind] ?? kinds.individual}</Chip>} actions={<OpenInMarketplace href={`/dashboard/marketplace/hosts/${row.id}`} name={row.name} />} />
-      <div className="hm-grp">
+      <div className="hm-grp text-body">
         <Row label={text('City', 'المدينة')}>{row.city || '—'}</Row>
         <Row label={text('Phone', 'الهاتف')}><span dir="ltr" className="tabular-nums">{row.phone || '—'}</span></Row>
       </div>
@@ -47,7 +47,7 @@ export function TripReports() {
     empty={!rows.length ? { title: text('No trip reports are waiting.', 'لا توجد بلاغات رحلات منتظرة.'), body: text('When a customer flags a trip, it lands here. You close it in the Marketplace.', 'لما عميل يبلّغ عن رحلة بتظهر هنا. بتقفلها من السوق.'), action: <OpenInMarketplace href="/dashboard/marketplace?tab=reports" name={text('Reports', 'البلاغات')} /> } : null}>
     {rows.map((row) => <QueueCard key={row.id} className="space-y-3">
       <CardHead name={<Link className="hm-link font-bold" href={`/dashboard/marketplace?tab=trips&trip=${row.tripId}`}>{row.tripTitle}</Link>} actions={<OpenInMarketplace href="/dashboard/marketplace?tab=reports" name={row.tripTitle} />} />
-      <div className="hm-grp">
+      <div className="hm-grp text-body">
         <Row label={text('Reason', 'السبب')}><span dir="auto" className="hm-msg">{row.reason}</span></Row>
         <Row label={text('Lister', 'المنظّم')}><Link className="hm-link" href={`/dashboard/marketplace/hosts/${row.agencyId}`}>{row.agencyName}</Link></Row>
         <Row label={text('Reported by', 'بلّغ عنها')}>{row.customerName}</Row>
