@@ -1,8 +1,4 @@
-import { getServerSession } from '@/lib/auth-server';
-import { MoodsPage } from '@/components/admin/moods/moods-page';
+import { redirect } from 'next/navigation';
 
-export default async function Page() {
-  const session = await getServerSession();
-  const canWrite = session?.user?.role === 'admin' || session?.user?.role === 'super_admin';
-  return <MoodsPage canWrite={canWrite} />;
-}
+/** Moods is a sub-tab of Algorithm now (owner 2026-11-30, BUGS row 61): old links land on it. */
+export default function Page() { redirect('/dashboard/algorithm/moods'); }

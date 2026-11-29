@@ -17,7 +17,6 @@ export const SECTIONS: Section[] = [
     { href: '/dashboard/places/location-check', label: 'Location check' },
     { href: '/dashboard/places/library/cities', label: 'Library', also: ['/dashboard/places/library'] },
   ] },
-  { href: '/dashboard/moods', label: 'Moods', icon: 'moods', key: 'o', tabs: [] },
   { href: '/dashboard/money/owners', label: 'Money', icon: 'money', key: 'm', tabs: [
     { href: '/dashboard/money/owners', label: 'Owners' },
     { href: '/dashboard/money/ads', label: 'Ads' },
@@ -29,6 +28,7 @@ export const SECTIONS: Section[] = [
     { href: '/dashboard/algorithm/people', label: 'People' },
     { href: '/dashboard/algorithm/places', label: 'Places' },
     { href: '/dashboard/algorithm/demand', label: 'Demand' },
+    { href: '/dashboard/algorithm/moods', label: 'Moods' },
     { href: '/dashboard/algorithm/money', label: 'Money' },
     { href: '/dashboard/algorithm/movement', label: 'Movement' },
     { href: '/dashboard/algorithm/health', label: 'Health' },

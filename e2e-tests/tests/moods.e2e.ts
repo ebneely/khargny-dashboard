@@ -28,7 +28,7 @@ async function chillAndModern() {
 
 test.describe('moods: the dashboard page', { session: 'admin', tags: ['e2e'], serial: true }, () => {
   test('should list the eight moods and their top places', async ({ app, screen }) => {
-    await app.open('/dashboard/moods');
+    await app.open('/dashboard/algorithm/moods');
     await expect(screen.getByRole('heading', { name: 'Moods', level: 1 })).toBeVisible();
     for (const name of ['Chill', 'Date night', 'With family', 'With friends', 'Work & study', 'Hungry', 'Adventure', 'Celebrate'])
       await expect(screen.getByText(name, { exact: true }).first()).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('moods: the dashboard page', { session: 'admin', tags: ['e2e'], se
       const reset = await call(`/v1/admin/moods/${chill.id}`, { method: 'PATCH', token, body: { weights: without } });
       expect(reset.status).toBe(200);
 
-      await app.open('/dashboard/moods');
+      await app.open('/dashboard/algorithm/moods');
       await screen.getByRole('button', { name: 'Edit mood: Chill' }).click();
       await expect(screen.getByRole('heading', { name: 'Edit mood' })).toBeVisible();
       await expect(screen.getByRole('button', { name: /^Modern, weight 0$/ })).toBeVisible();
@@ -58,7 +58,7 @@ test.describe('moods: the dashboard page', { session: 'admin', tags: ['e2e'], se
       // Saved, not just on screen: the API and a fresh page both have it.
       const saved = (await call('/v1/admin/moods', { token })).data.data as MoodRow[];
       expect(saved.find((mood) => mood.slug === 'chill')!.weights.tags[modernId]).toBe(1);
-      await app.open('/dashboard/moods');
+      await app.open('/dashboard/algorithm/moods');
       await screen.getByRole('button', { name: 'Edit mood: Chill' }).click();
       await expect(screen.getByRole('button', { name: /^Modern, weight 1$/ })).toBeVisible();
     } finally {
@@ -68,7 +68,7 @@ test.describe('moods: the dashboard page', { session: 'admin', tags: ['e2e'], se
   });
 
   test('should mirror into Arabic', async ({ app, screen }) => {
-    await app.open('/ar/dashboard/moods');
+    await app.open('/ar/dashboard/algorithm/moods');
     await expect(screen.getByRole('heading', { name: 'المزاج', level: 1 })).toBeVisible();
     await expect(screen.getByText('صف المزاج')).toBeVisible();
     await expect(screen.getByRole('button', { name: 'تعديل المزاج: رايق' })).toBeVisible();
