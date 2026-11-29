@@ -45,6 +45,7 @@ import { PlaceMenuTab } from '@/components/admin/place-menu-page';
 import { PlaceBadgesTab } from '@/components/admin/place-badges-tab';
 import { PlaceSubmissions } from '@/components/admin/place-submissions';
 import { PlaceOwnerTab } from '@/components/admin/place-owner-tab';
+import { PlaceEventsTab } from '@/components/admin/place-events-tab';
 import { HoursEditor } from '@/components/admin/hours-editor';
 import { RegionPicker } from '@/components/region-picker';
 import { findCity } from '@/lib/egypt-regions';
@@ -56,7 +57,7 @@ export default function EditPlacePage() {
 }
 
 // Tabs grouped by job (DIRECTION section 1). Older ?tab= links land on the tab that now holds them.
-const PLACE_TABS = ['details', 'hours', 'photos', 'menu', 'features', 'visibility', 'quality', 'seo', 'submissions', 'owner'];
+const PLACE_TABS = ['details', 'hours', 'photos', 'events', 'menu', 'features', 'visibility', 'quality', 'seo', 'submissions', 'owner'];
 const RENAMED_PLACE_TABS: Record<string, string> = { amenities: 'features', tags: 'features', ads: 'visibility', badges: 'visibility', media: 'photos', verification: 'quality', merge: 'quality' };
 
 function EditPlaceContent() {
@@ -245,6 +246,7 @@ function EditPlaceContent() {
           <TabsTrigger value="details">{lang === 'ar' ? 'البيانات' : 'Details'}</TabsTrigger>
           <TabsTrigger value="hours">{lang === 'ar' ? 'المواعيد' : 'Hours'}</TabsTrigger>
           <TabsTrigger value="photos">{lang === "ar" ? "الوسائط" : "Media"}</TabsTrigger>
+          <TabsTrigger value="events">{lang === 'ar' ? 'الفعاليات' : 'Events'}</TabsTrigger>
           <TabsTrigger value="menu">{controlCopy("Menu & prices")}</TabsTrigger>
           <TabsTrigger value="features">{controlCopy("Features")}</TabsTrigger>
           <TabsTrigger value="visibility">{controlCopy("Visibility")}</TabsTrigger>
@@ -938,6 +940,7 @@ function EditPlaceContent() {
         </CardContent>
       </Card>
         </TabsContent>
+        <UrlTabsContent value="events" lazy><PlaceEventsTab placeId={id} canWrite={!readOnly && !isSoftDeleted} /></UrlTabsContent>
         <UrlTabsContent value="menu" lazy><PlaceMenuTab placeId={id} disabled={isSoftDeleted} /></UrlTabsContent>
         <UrlTabsContent value="visibility" lazy className="space-y-6"><PlacePromotionReport placeId={id} canWrite={!readOnly && !isSoftDeleted} /><PlaceBadgesTab placeId={id} /></UrlTabsContent>
         <UrlTabsContent value="quality" lazy><PlaceQualityTab placeId={id} canWrite={!readOnly && !isSoftDeleted} /></UrlTabsContent>
