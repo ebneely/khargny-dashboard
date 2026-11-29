@@ -63,7 +63,7 @@ const COL = {
   city: 'hidden w-36 shrink-0 lg:block',
   owner: 'hidden w-[6.5rem] shrink-0 min-[1360px]:block',
   price: 'hidden w-[6.75rem] shrink-0 min-[1360px]:block',
-  status: 'hidden w-[10.5rem] shrink-0 sm:block',
+  status: 'hidden w-[6.5rem] shrink-0 sm:block min-[1280px]:w-[12.5rem]',
   hype: 'hidden w-28 shrink-0 lg:block',
   num: 'hidden w-[3.25rem] shrink-0 text-end tabular-nums lg:block',
   taps: 'hidden w-[4.75rem] shrink-0 text-end tabular-nums lg:block',
@@ -182,7 +182,9 @@ export default function PlacesPage() {
   };
   const statusChip = (place: AdminPlace) => {
     const { label, tone, sentence } = statusOf(place);
-    return <Chip tone={tone} title={sentence} className="max-w-full"><span className="truncate" data-slot="place-state-label">{label}</span></Chip>;
+    const short = label.split(' · ')[0];
+    // Below 1280 px the column is narrow: show the first word, keep the full text as the accessible name and tooltip.
+    return <Chip tone={tone} title={short === label ? sentence : `${label}: ${sentence}`} className="max-w-full"><span className="truncate max-[1279px]:sr-only" data-slot="place-state-label">{label}</span>{short !== label && <span aria-hidden="true" className="min-[1280px]:hidden">{short}</span>}</Chip>;
   };
   const moreActions = (place: AdminPlace): MenuEntry[] => {
     const deletedAt = place.deletedAt ?? null;
