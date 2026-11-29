@@ -1,45 +1,39 @@
 'use client';
 
-import { placeStatusFilters, canDeactivatePlace } from '@/lib/place-public-state';
-import { useListAddress } from '@/components/admin/record-list';
+import { placeStatusFilters, canDeactivatePlace, placePublicState } from '@/lib/place-public-state';
+import { ListError, ListNoResults, ListSkeleton, SearchPill, useListAddress } from '@/components/admin/record-list';
 import { PlaceBulkStatus } from '@/components/admin/place-bulk-status';
-import { Checkbox } from '@/components/ui/checkbox';
 import type { AdminPlace } from '@/lib/api/types';
 import { placeCover } from '@/lib/place-list';
 import { useDashboardCopy } from '@/components/admin/dashboard-text';
 import { PageActions } from '@/components/admin/page-actions';
-
 import { DashboardText } from '@/components/admin/dashboard-text';
-import { RecordCell } from '@/components/admin/record-cell';
 import { Pager } from '@/components/admin/pager';
-import { RowActions } from '@/components/admin/row-actions';
-import { FilterBar, FilterSearch, FilterSelect } from '@/components/admin/filter-bar';
 import { PlaceOwnerFilter } from '@/components/admin/place-owner-filter';
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from '@/components/lang-link';
-import { useSearchParams } from 'next/navigation';
-import { Plus, Trash2, RotateCcw, Pencil, ExternalLink } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import {
-  Table, TableBody, TableCell, TableHead,
-  TableHeader, TableRow,
-} from '@/components/ui/table';
+import { useSearchParams, usePathname } from 'next/navigation';
+import { Plus, Trash2, RotateCcw, Pencil, ExternalLink, MoreHorizontal } from 'lucide-react';
+import { Button, ButtonLink } from '@/components/hallmark/button';
+import { Chip, type Tone } from '@/components/hallmark/chip';
+import { Checkbox } from '@/components/hallmark/controls';
+import { EmptyState } from '@/components/hallmark/feedback';
+import { Menu, type MenuEntry } from '@/components/hallmark/menu';
+import { Picker } from '@/components/hallmark/picker';
+import { Segmented } from '@/components/hallmark/segmented';
 import { useAdminPlaces } from '@/lib/api/hooks/use-admin-places';
 import { useAdminCities } from '@/lib/api/hooks/use-admin-cities';
 import { useAdminCategories } from '@/lib/api/hooks/use-admin-categories';
 import { useDashboardLang } from '@/lib/dashboard-lang';
+import { useRouter } from '@/lib/dash-router';
 import { priceBandLabel } from '@/lib/price-bands';
 import { useCurrentSession } from '@/lib/api/hooks/use-current-session';
-import { PlacePublicStatus } from '@/components/admin/place-public-status';
 import { PlaceDeleteDialog } from '@/components/admin/place-delete-dialog';
 import { PlaceRestoreDialog } from '@/components/admin/place-restore-dialog';
-import { WindowControl, useWindowCaption } from '@/components/admin/analytics/window-switch';
-import { GovIcon } from '@/components/gov-icon';
-import { PeopleSwitch, usePeople, usePeopleCaption } from '@/components/admin/people-switch';
-import { Toolbar } from '@/components/admin/toolbar';
-import { HypeRank } from '@/components/admin/hype-rank';
-import { pickMode, repeatTimes, type PeopleMode } from '@/lib/people';
+import { useWindowCaption } from '@/components/admin/analytics/window-switch';
+import { usePeople, usePeopleCaption } from '@/components/admin/people-switch';
+import { moveText, pickMode, rankText, repeatTimes, type PeopleMode } from '@/lib/people';
 import type { PeopleMetric } from '@/lib/api/people';
 
 const HYPE_WINDOWS = ['live', '24h', '7d', '30d', 'all'] as const;
@@ -61,13 +55,43 @@ function publicUrl(place: { slug: string; city?: { slug?: string } }): string | 
   return `${PUBLIC_SITE}/explorer/${citySlug}/${place.slug}`;
 }
 
+const PERIODS = [{ value: 'live', label: 'Live now' }, { value: '24h', label: '24 h' }, { value: '7d', label: '7 days' }, { value: '30d', label: '30 days' }, { value: 'all', label: 'All time' }];
+const AUDIENCES: { value: PeopleMode; label: string }[] = [{ value: 'all', label: 'All' }, { value: 'people', label: 'People' }, { value: 'new', label: 'New' }, { value: 'returning', label: 'Returning' }];
+
+/** The one-line row: the same widths in the header and in every row, so the columns line up. Wide columns appear as the window grows. */
+const COL = {
+  city: 'hidden w-36 shrink-0 lg:block',
+  owner: 'hidden w-[6.5rem] shrink-0 min-[1360px]:block',
+  price: 'hidden w-[6.75rem] shrink-0 min-[1360px]:block',
+  status: 'hidden w-[10.5rem] shrink-0 sm:block',
+  hype: 'hidden w-28 shrink-0 lg:block',
+  num: 'hidden w-[3.25rem] shrink-0 text-end tabular-nums lg:block',
+  taps: 'hidden w-[4.75rem] shrink-0 text-end tabular-nums lg:block',
+  actions: 'flex w-16 shrink-0 items-center justify-end gap-1',
+};
+
+const STATUS_TONE: Record<string, Tone> = { live: 'malachite', paused: 'amber', draft: 'basalt', inactive: 'basalt', deleted: 'carnelian' };
+// Static class names (Tailwind cannot see built ones): the status word on a phone, where the chip column is gone.
+const STATUS_TEXT: Record<string, string> = { malachite: 'text-malachite', amber: 'text-amber', basalt: 'text-basalt', carnelian: 'text-carnelian' };
+
+/** The 32 px photo with the photo count as a small badge on its corner (0 shows too: a place with none needs one). */
+function PlacePhoto({ src, count, label }: { src: string | null; count: number | null | undefined; label: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  return <span className="relative inline-flex size-8 shrink-0">
+    <Image src={src && failed !== src ? src : '/place-cover-placeholder.svg'} alt="" width={32} height={32} loading="lazy" decoding="async" unoptimized className="size-8 rounded-lg object-cover" onError={() => setFailed(src ?? null)} />
+    <span className="absolute -bottom-1 -end-1.5 grid min-w-4 place-items-center rounded-full bg-content px-1 text-[0.625rem] font-semibold leading-4 tabular-nums text-hm-secondary shadow-[0_0_0_1px_var(--line)]" title={label}><span className="sr-only">{label}</span><span aria-hidden>{count ?? 0}</span></span>
+  </span>;
+}
+
 export default function PlacesPage() {
   const address = useListAddress('places');
   const copy = useDashboardCopy();
   const PAGE_SIZE = address.limit;
   const sortBy = address.get('sort');
   // Team-only hype score per row, in the window chosen beside the list (default 30 days).
-  const params = useSearchParams(); // WindowSwitch writes the shared `window`, not a list-scoped key
+  const params = useSearchParams(); // the period writes the shared `window`, not a list-scoped key
+  const pathname = usePathname();
+  const router = useRouter();
   const hypeWindow = HYPE_WINDOWS.find((w) => w === params.get('window')) ?? '30d';
   const filterKey = JSON.stringify([address.query, address.get('status'), address.get('city'), address.get('category'), address.get('media'), address.get('owner'), sortBy, hypeWindow]);
   const [selection, setSelection] = useState<{ key: string; records: AdminPlace[] }>({ key: '', records: [] });
@@ -134,14 +158,52 @@ export default function PlacesPage() {
   const repeatOf = (place: AdminPlace, metric: 'likes' | 'saves' | 'views' | 'goes') =>
     mode === 'all' ? null : repeatTimes(place.counts?.[metric] ?? 0, people.data?.items[place.id]?.[metric as PeopleMetric]?.people ?? 0);
 
+  const setWindow = (next: string) => {
+    const query = new URLSearchParams(window.location.search);
+    query.set('window', next); query.delete('period'); query.delete('from'); query.delete('to');
+    for (const key of Array.from(query.keys())) if (key.endsWith('-skip')) query.delete(key);
+    window.history.replaceState(null, '', `${pathname}?${query}`);
+  };
+  const clearFilters = () => { setSearch(''); setStatusFilter('all'); setCityFilter('all'); setCategoryFilter('all'); setMediaFilter('all'); setOwnerFilter('all'); setPage(0); };
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 0;
   const hasActiveFilters =
     search !== '' || statusFilter !== 'all' || cityFilter !== 'all' ||
     categoryFilter !== 'all' || mediaFilter !== 'all' || ownerFilter !== 'all';
 
+  const nameOf = (place: AdminPlace) => pickName(place.name, place.nameEn, lang);
+  const secondaryName = (place: AdminPlace) => {
+    const other = (lang === 'ar' ? place.nameEn : place.name)?.trim();
+    return other && other.toLocaleLowerCase() !== nameOf(place).toLocaleLowerCase() ? other : '';
+  };
+  const statusOf = (place: AdminPlace) => {
+    const state = placePublicState(place);
+    const label = state.label === 'Visibility unavailable' ? '—' : state.tone === 'paused' && state.reason === 'Missing required details' ? copy('Hidden · missing details') : copy(state.label);
+    return { label, tone: STATUS_TONE[state.tone] ?? 'basalt', sentence: copy(state.sentence) };
+  };
+  const statusChip = (place: AdminPlace) => {
+    const { label, tone, sentence } = statusOf(place);
+    return <Chip tone={tone} title={sentence} className="max-w-full"><span className="truncate" data-slot="place-state-label">{label}</span></Chip>;
+  };
+  const moreActions = (place: AdminPlace): MenuEntry[] => {
+    const deletedAt = place.deletedAt ?? null;
+    const site = publicUrl(place);
+    return [
+      ...(site ? [{ label: copy('View on the site'), icon: <ExternalLink aria-hidden />, onSelect: () => { window.open(site, '_blank', 'noopener,noreferrer'); } }] : []),
+      ...(canWrite ? [{ label: copy('Edit pricing'), icon: <Pencil aria-hidden />, onSelect: () => router.push(`/dashboard/places/${place.id}?tab=menu`) }] : []),
+      ...(deletedAt && isSuperadmin ? [{ label: copy('Restore'), icon: <RotateCcw aria-hidden />, onSelect: () => setPendingRestore({ id: place.id, name: place.name }) }]
+        : !deletedAt && canWrite ? ['separator' as const, { label: copy('Delete'), icon: <Trash2 aria-hidden />, danger: true, onSelect: () => setPendingDelete({ id: place.id, name: place.name }) }] : []),
+    ];
+  };
+  const metric = (place: AdminPlace, key: 'likes' | 'saves' | 'views' | 'goes') => {
+    const repeat = repeatOf(place, key);
+    return <>{shown(place, key)}{repeat !== null && <span className="ms-1 text-meta text-tertiary" title={copy('Repeat')}>×{repeat}</span>}</>;
+  };
+  const allOnPage = visibleItems.length > 0 && visibleItems.every((place) => selected.some((row) => row.id === place.id));
+  const head = (label: string, className: string) => <span className={`${className} truncate whitespace-nowrap`} title={copy(label)}><DashboardText>{label}</DashboardText></span>;
+
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-w-0">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Places</DashboardText></h1>
         <div className="flex flex-wrap items-center gap-3">
           <PageActions actions={[{ label: 'Add Place', href: '/dashboard/places/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: '' }]} />
@@ -149,102 +211,91 @@ export default function PlacesPage() {
       </div>
 
       {canWrite && <PlaceBulkStatus key={filterKey} selected={selected.map(place => place.id)} records={selected} disabled={isLoading || isError} onBusy={setBulkBusy} refresh={refetch} onSelection={ids => setSelection({ key: filterKey, records: selected.filter(place => ids.includes(place.id)) })} />}
-      <Card>
-        <CardHeader>
-          <Toolbar caption={<>{windowCaption}{peopleCaption ? <> · {peopleCaption}</> : null}</>}><span className="text-sm text-muted-foreground"><DashboardText>Hype and counts in</DashboardText></span><WindowControl here /><PeopleSwitch value={mode} onValueChange={setMode} /></Toolbar>
-          <FilterBar filters={6}><FilterSelect label="Sort places" value={sortBy || "default"} onValueChange={value => address.change('sort', value === 'default' ? '' : value)} options={[{ value: 'default', label: 'Default order' }, { value: 'likes', label: 'Most liked first' }, { value: 'hype', label: 'Hype first' }]} />
-            <FilterSearch label="Search places..." value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} />
-            <FilterSelect label="Any status" value={statusFilter} onValueChange={(value) => { setStatusFilter(value); if (value === 'live' || value === 'not-shown') setMediaFilter('all'); setPage(0); }} options={[{ value: 'all', label: 'Any status' }, { value: 'live', label: 'Live' }, { value: 'not-shown', label: 'Hidden — incomplete' }, { value: 'active', label: 'Any active place' }, { value: 'draft', label: 'Draft' }, ...((data?.items ?? []).some(canDeactivatePlace) || statusFilter === 'inactive' ? [{ value: 'inactive', label: 'Deactivated' }] : []), { value: 'deleted', label: 'Deleted' }]} />
-            <FilterSelect label="Any city" value={cityFilter} onValueChange={(value) => { setCityFilter(value); setPage(0); }} options={[{ value: 'all', label: 'Any city' }, ...(cityData?.items ?? []).map((city) => ({ value: city.id, label: pickName(city.name, city.nameEn, lang), icon: <GovIcon city={city} /> }))]} />
-            <FilterSelect label="Any category" value={categoryFilter} onValueChange={(value) => { setCategoryFilter(value); setPage(0); }} options={[{ value: 'all', label: 'Any category' }, ...(categoryData ?? []).map((category) => ({ value: category.id, label: pickName(category.nameAr, category.nameEn, lang) }))]} />
-            <PlaceOwnerFilter value={ownerFilter} onChange={(value) => { setOwnerFilter(value); setPage(0); }} />
-            <FilterSelect label="Any media" value={mediaFilter} onValueChange={(value) => { setMediaFilter(value);  setPage(0); }} options={[{ value: 'all', label: 'Any media' }, { value: 'with', label: 'Has media' }, { value: 'without', label: 'Needs media' }]} />
-          </FilterBar>
-          {hasActiveFilters && <Button data-ro-allow="true" variant="ghost" size="sm" className="self-start" onClick={() => { setSearch(''); setStatusFilter('all'); setCityFilter('all'); setCategoryFilter('all'); setMediaFilter('all'); setOwnerFilter('all'); setPage(0); }}><DashboardText>Clear</DashboardText></Button>}
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-12 bg-muted animate-pulse rounded" />
-              ))}
-            </div>
-          ) : isError ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground mb-3"><DashboardText>Failed to load places</DashboardText></p>
-              <Button variant="outline" onClick={() => refetch()}><DashboardText>Retry</DashboardText></Button>
-            </div>
-          ) : visibleItems.length > 0 ? (
+
+      <div data-slot="places-toolbar" className="min-w-0 space-y-2">
+        <div data-slot="places-toolbar-row" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Segmented label={copy('Numbers window')} value={hypeWindow} onChange={setWindow} options={PERIODS.map((option) => ({ value: option.value, label: copy(option.label) }))} />
+          <Segmented<PeopleMode> label={copy('Count')} value={mode} onChange={setMode} options={AUDIENCES.map((option) => ({ value: option.value, label: copy(option.label) }))} />
+        </div>
+        <div data-slot="places-filters" className="flex flex-wrap items-center gap-2">
+          <SearchPill label="Search places" value={search} onChange={(value) => { setSearch(value); setPage(0); }} />
+          <Picker prefix={copy('Order')} label={copy('Sort places')} value={sortBy || 'default'} onChange={value => address.change('sort', value === 'default' ? '' : value)} options={[{ value: 'default', label: copy('Default') }, { value: 'likes', label: copy('Most liked first') }, { value: 'hype', label: copy('Hype first') }]} />
+          <Picker prefix={copy('Status')} label={copy('Any status')} value={statusFilter} onChange={(value) => { setStatusFilter(value); if (value === 'live' || value === 'not-shown') setMediaFilter('all'); setPage(0); }} options={[{ value: 'all', label: copy('Any') }, { value: 'live', label: copy('Live') }, { value: 'not-shown', label: copy('Hidden — incomplete') }, { value: 'active', label: copy('Any active place') }, { value: 'draft', label: copy('Draft') }, ...((data?.items ?? []).some(canDeactivatePlace) || statusFilter === 'inactive' ? [{ value: 'inactive', label: copy('Deactivated') }] : []), { value: 'deleted', label: copy('Deleted') }]} />
+          <Picker prefix={copy('City')} label={copy('Any city')} value={cityFilter} onChange={(value) => { setCityFilter(value); setPage(0); }} options={[{ value: 'all', label: copy('Any') }, ...(cityData?.items ?? []).map((city) => ({ value: city.id, label: pickName(city.name, city.nameEn, lang) }))]} />
+          <Picker prefix={copy('Category')} label={copy('Any category')} value={categoryFilter} onChange={(value) => { setCategoryFilter(value); setPage(0); }} options={[{ value: 'all', label: copy('Any') }, ...(categoryData ?? []).map((category) => ({ value: category.id, label: pickName(category.nameAr, category.nameEn, lang) }))]} />
+          <PlaceOwnerFilter value={ownerFilter} onChange={(value) => { setOwnerFilter(value); setPage(0); }} />
+          <Picker prefix={copy('Media')} label={copy('Any media')} value={mediaFilter} onChange={(value) => { setMediaFilter(value); setPage(0); }} options={[{ value: 'all', label: copy('Any') }, { value: 'with', label: copy('Has media') }, { value: 'without', label: copy('Needs media') }]} />
+          {hasActiveFilters && <Button data-ro-allow="true" variant="quiet" size="sm" onClick={clearFilters}><DashboardText>Clear filters</DashboardText></Button>}
+          {!isLoading && !isError && <span data-slot="place-count" className="ms-auto text-body tabular-nums text-hm-secondary">{(data?.total ?? 0).toLocaleString('en-US')} <DashboardText>places</DashboardText></span>}
+        </div>
+        <div data-slot="places-toolbar-caption" className="max-w-[72ch] text-meta text-tertiary">{windowCaption}{peopleCaption ? <> · {peopleCaption}</> : null}</div>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {isLoading ? <ListSkeleton rows={Math.min(PAGE_SIZE, 10)} />
+          : isError ? <ListError message="Failed to load places" onRetry={() => { void refetch(); }} />
+          : visibleItems.length > 0 ? (
             <>
-              <p className="text-sm tabular-nums text-muted-foreground">{data?.total ?? 0} <DashboardText>places</DashboardText></p>
-              <Table layout="places">
-                <TableHeader><TableRow>
-                  <TableHead data-place-field="identity"><div className="flex min-w-0 items-center gap-2">{canWrite && <Checkbox aria-label={copy('Select all places on this page')} disabled={bulkBusy || isLoading || isError || selected.filter(row => !visibleItems.some(place => place.id === row.id)).length + visibleItems.length > 100} indeterminate={visibleItems.some(place => selected.some(row => row.id === place.id)) && !visibleItems.every(place => selected.some(row => row.id === place.id))} checked={visibleItems.every(place => selected.some(row => row.id === place.id))} onCheckedChange={checked => setSelection({ key: filterKey, records: checked ? [...selected.filter(row => !visibleItems.some(place => place.id === row.id)), ...visibleItems].slice(0, 100) : selected.filter(row => !visibleItems.some(place => place.id === row.id)) })} />} <span className="block min-w-0 whitespace-nowrap" title={copy('Name')}><DashboardText>Name</DashboardText></span></div></TableHead>
-                  <TableHead data-place-field="city"><span className="block min-w-0 leading-4" title={`${copy('City')} ${copy('Category')}`}><span className="block"><DashboardText>City</DashboardText></span><span className="block"><DashboardText>Category</DashboardText></span></span></TableHead>
-                  <TableHead data-place-field="owner"><span className="block min-w-0 whitespace-nowrap" title={copy('Owner')}><DashboardText>Owner</DashboardText></span></TableHead>
-                  <TableHead data-place-field="price"><span className="block min-w-0 whitespace-nowrap" title={copy('Price')}><DashboardText>Price</DashboardText></span></TableHead>
-                  <TableHead data-place-field="status" column="status"><span className="block min-w-0 whitespace-nowrap" title={copy('Status')}><DashboardText>Status</DashboardText></span></TableHead>
-                  <TableHead data-place-field="hype" className="text-end"><span className="block min-w-0 whitespace-nowrap" title={copy('Hype')}><DashboardText>Hype</DashboardText></span></TableHead>
-                  <TableHead data-place-field="likes" className="text-end"><span className="block min-w-0 whitespace-nowrap" title={copy('Likes')}><DashboardText>Likes</DashboardText></span></TableHead><TableHead data-place-field="saves" className="text-end"><span className="block min-w-0 whitespace-nowrap" title={copy('Saves')}><DashboardText>Saves</DashboardText></span></TableHead>
-                  <TableHead data-place-field="views" className="text-end"><span className="block min-w-0 whitespace-nowrap" title={copy('Views')}><DashboardText>Views</DashboardText></span></TableHead>
-                  <TableHead data-place-field="directions" className="text-end"><span className="block min-w-0 whitespace-nowrap" title={copy('5argny taps')}><DashboardText>5argny taps</DashboardText></span></TableHead>
-                  <TableHead data-place-field="photos" className="text-end"><span className="block min-w-0 whitespace-nowrap" title={copy('Photos')}><DashboardText>Photos</DashboardText></span></TableHead>
-                  <TableHead data-place-field="actions" column="actions" className="text-end"><span className="block min-w-0 whitespace-nowrap" title={copy('Actions')}><DashboardText>Actions</DashboardText></span></TableHead>
-                </TableRow></TableHeader>
-                <TableBody>
-                  {visibleItems.map((place) => {
-                    const deletedAt = place.deletedAt ?? null;
-                    return (
-                    <TableRow key={place.id} data-place-id={place.id}>
-                      <TableCell data-place-field="identity"><div className="flex items-start gap-2">{canWrite && <Checkbox aria-label={`${copy('Select place')}: ${pickName(place.name, place.nameEn, lang)}`} checked={selected.some(row => row.id === place.id)} disabled={bulkBusy || isLoading || isError || selected.length >= 100 && !selected.some(row => row.id === place.id)} onCheckedChange={checked => select(place, Boolean(checked))} />}
-                        <Link href={`/dashboard/places/${place.id}`} className="min-w-0 flex-1 hover:text-primary font-medium" data-trace-id={`place-list-name-${place.id}`}>
-                          <RecordCell nameAr={place.name} nameEn={place.nameEn} thumbnail={placeCover(place)} />
-                        </Link></div><p data-slot="place-row-details" className="mt-1 line-clamp-2 text-xs leading-4 text-muted-foreground tabular-nums">
-                          <span data-place-detail="photos" title={`${copy('Photos')}: ${place._count?.images ?? copy('None')}`}>{copy('Photos')}: {place._count?.images ?? copy('None')}</span>
-                          <span data-place-detail="price" title={`${copy('Price')}: ${place.priceRange ? priceBandLabel(place.priceRange, lang) : '—'}`}>{copy('Price')}: {place.priceRange ? priceBandLabel(place.priceRange, lang) : '—'}</span>
-                          <span data-place-detail="owner" title={`${copy('Subscriber')}: ${place.subscriber?.name ?? '—'}`}>{copy('Subscriber')}: {place.subscriber?.name ?? '—'}</span>
-                          <span data-place-detail="city" title={`${pickName(place.city?.name, place.city?.nameEn, lang)} ${pickName(place.category?.nameAr, place.category?.nameEn, lang)}`}>{pickName(place.city?.name, place.city?.nameEn, lang)} {pickName(place.category?.nameAr, place.category?.nameEn, lang)}</span>
-                          <span data-place-detail="metrics">{copy('Likes')}: {shown(place, 'likes')} {copy('Saves')}: {shown(place, 'saves')} {copy('Views')}: {shown(place, 'views')} {copy('5argny taps')}: {shown(place, 'goes')}</span>
-                        </p>
-                      </TableCell>
-                      <TableCell data-place-field="city" className="text-muted-foreground"><p className="flex items-center gap-1.5 leading-4" title={pickName(place.city?.name, place.city?.nameEn, lang)}>{place.city && <GovIcon city={place.city} />}<span className="line-clamp-1 min-w-0">{pickName(place.city?.name, place.city?.nameEn, lang)}</span></p><p className="line-clamp-1 leading-4" title={pickName(place.category?.nameAr, place.category?.nameEn, lang)}>{pickName(place.category?.nameAr, place.category?.nameEn, lang)}</p></TableCell>
-                      <TableCell data-place-field="owner" className="text-muted-foreground">{place.subscriber ? <Link className="block truncate leading-4 hover:underline" title={place.subscriber.name} href={`/dashboard/money/owners/${place.subscriber.id}`}>{place.subscriber.name}</Link>: '—'}</TableCell>
-                      <TableCell data-place-field="price" className="text-muted-foreground">{place.priceRange ? priceBandLabel(place.priceRange, lang) : '—'}</TableCell>
-                      <TableCell data-place-field="status" column="status">
-                        <PlacePublicStatus place={place} />
-                      </TableCell>
-                      <TableCell data-place-field="hype" className="text-end tabular-nums font-medium">{place.hype ?? 0}<div className="mt-1"><HypeRank rank={place.hypeRank ? { ...place.hypeRank, areaRank: place.hypeRank.area, categoryRank: place.hypeRank.category } : null} area={place.region ?? undefined} category={pickName(place.category?.nameAr, place.category?.nameEn, lang)} /></div></TableCell>
-                      <TableCell data-place-field="likes" className="text-end tabular-nums text-muted-foreground">{shown(place, 'likes')}{repeatOf(place, 'likes') !== null && <span className="ms-1 text-xs" title={copy('Repeat')}>×{repeatOf(place, 'likes')}</span>}</TableCell>
-                      <TableCell data-place-field="saves" className="text-end tabular-nums text-muted-foreground">{shown(place, 'saves')}{repeatOf(place, 'saves') !== null && <span className="ms-1 text-xs" title={copy('Repeat')}>×{repeatOf(place, 'saves')}</span>}</TableCell>
-                      <TableCell data-place-field="views" className="text-end tabular-nums text-muted-foreground">{shown(place, 'views')}{repeatOf(place, 'views') !== null && <span className="ms-1 text-xs" title={copy('Repeat')}>×{repeatOf(place, 'views')}</span>}</TableCell>
-                      <TableCell data-place-field="directions" className="text-end tabular-nums text-muted-foreground">{shown(place, 'goes')}{repeatOf(place, 'goes') !== null && <span className="ms-1 text-xs" title={copy('Repeat')}>×{repeatOf(place, 'goes')}</span>}</TableCell>
-                      <TableCell data-place-field="photos" className="text-end text-muted-foreground tabular-nums">{place._count?.images ?? <DashboardText>None</DashboardText>}</TableCell>
-                      <TableCell data-place-field="metrics"><p data-slot="place-phone-metrics" className="text-xs leading-4 tabular-nums text-muted-foreground">{copy('Likes')}: {shown(place, 'likes')} {copy('Saves')}: {shown(place, 'saves')} {copy('Views')}: {shown(place, 'views')} {copy('5argny taps')}: {shown(place, 'goes')}</p></TableCell>
-                      <TableCell data-place-field="actions" column="actions" className="text-end">
-                        <RowActions recordName={pickName(place.name, place.nameEn, lang)} actions={[
-                          { label: canWrite ? 'Edit' : 'View', icon: <Pencil aria-hidden="true" />, href: `/dashboard/places/${place.id}`, traceId: `place-list-edit-${place.id}` },
-                          ...(publicUrl(place) ? [{ label: 'View on the site', icon: <ExternalLink aria-hidden="true" />, href: publicUrl(place)!, external: true }] : []),
-                          ...(canWrite ? [{ label: 'Edit pricing', icon: <Pencil aria-hidden="true" />, href: `/dashboard/places/${place.id}?tab=menu` }] : []),
-                          ...(deletedAt && isSuperadmin ? [{ label: 'Restore', icon: <RotateCcw aria-hidden="true" />, onClick: () => setPendingRestore({ id: place.id, name: place.name }), traceId: `place-list-restore-${place.id}` }] : !deletedAt && canWrite ? [{ label: 'Delete', icon: <Trash2 aria-hidden="true" />, destructive: true, onClick: () => setPendingDelete({ id: place.id, name: place.name }), traceId: `place-list-delete-${place.id}` }] : []),
-                        ]} />
-                      </TableCell>
-                    </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+              <div role="table" className="hm-grp min-w-0 overflow-hidden">
+                <div role="row" className="flex items-center gap-2 px-3 py-2 text-meta font-medium text-tertiary">
+                  <div data-place-field="identity" className="flex min-w-0 flex-1 items-center gap-2.5">
+                    {canWrite && <Checkbox label={<span className="sr-only">{copy('Select all places on this page')}</span>} disabled={bulkBusy || isLoading || isError || selected.filter(row => !visibleItems.some(place => place.id === row.id)).length + visibleItems.length > 100} checked={allOnPage} onChange={(checked) => setSelection({ key: filterKey, records: checked ? [...selected.filter(row => !visibleItems.some(place => place.id === row.id)), ...visibleItems].slice(0, 100) : selected.filter(row => !visibleItems.some(place => place.id === row.id)) })} />}
+                    <span className="truncate" title={copy('Name')}><DashboardText>Name</DashboardText></span>
+                  </div>
+                  {head('City', COL.city)}
+                  {head('Owner', COL.owner)}
+                  {head('Price', COL.price)}
+                  {head('Status', COL.status)}
+                  {head('Hype', COL.hype + ' text-end')}
+                  {head('Likes', COL.num)}{head('Saves', COL.num)}{head('Views', COL.num)}{head('5argny taps', COL.taps)}
+                  <span className={COL.actions} aria-hidden />
+                </div>
+                {visibleItems.map((place) => {
+                  const name = nameOf(place);
+                  const second = secondaryName(place);
+                  const cityName = pickName(place.city?.name, place.city?.nameEn, lang);
+                  const categoryName = pickName(place.category?.nameAr, place.category?.nameEn, lang);
+                  const rank = place.hypeRank;
+                  const status = statusOf(place);
+                  return (
+                    <div key={place.id} role="row" data-place-id={place.id} className="flex min-h-11 items-center gap-2 px-3 py-1 text-body transition-colors hover:bg-fill/50">
+                      <div data-place-field="identity" className="flex min-w-0 flex-1 items-center gap-2.5">
+                        {canWrite && <Checkbox label={<span className="sr-only">{`${copy('Select place')}: ${name}`}</span>} checked={selected.some(row => row.id === place.id)} disabled={bulkBusy || isLoading || isError || selected.length >= 100 && !selected.some(row => row.id === place.id)} onChange={(checked) => select(place, checked)} />}
+                        <Link href={`/dashboard/places/${place.id}`} className="flex min-w-0 flex-1 items-center gap-2.5" data-trace-id={`place-list-name-${place.id}`}>
+                          <PlacePhoto src={placeCover(place)} count={place._count?.images} label={`${copy('Photos')}: ${place._count?.images ?? 0}`} />
+                          <span className="min-w-0 flex-1 leading-4">
+                            <span className="block truncate font-semibold" title={name}>{name}</span>
+                            {second && <span lang={lang === 'ar' ? 'en' : 'ar'} dir="auto" style={{ textAlign: lang === 'ar' ? 'right' : 'left' }} className="hidden truncate text-meta text-hm-secondary lg:block" title={second}>{second}</span>}
+                            <span className="block truncate text-meta text-hm-secondary lg:hidden"><span className={`font-semibold sm:hidden ${STATUS_TEXT[status.tone]}`}>{status.label} · </span>{cityName} · {categoryName}</span>
+                          </span>
+                        </Link>
+                      </div>
+                      <div data-place-field="city" className={`${COL.city} truncate text-hm-secondary`} title={`${cityName} · ${categoryName}`}>{cityName} · {categoryName}</div>
+                      <div data-place-field="owner" className={`${COL.owner} truncate text-hm-secondary`}>{place.subscriber ? <Link className="hm-link" title={place.subscriber.name} href={`/dashboard/money/owners/${place.subscriber.id}`}>{place.subscriber.name}</Link> : '—'}</div>
+                      <div data-place-field="price" className={`${COL.price} truncate text-hm-secondary`}>{place.priceRange ? priceBandLabel(place.priceRange, lang) : '—'}</div>
+                      <div data-place-field="status" className={COL.status}>{statusChip(place)}</div>
+                      <div data-place-field="hype" className={COL.hype}>
+                        {(place.hype || rank) ? <span className="flex items-center justify-end gap-1.5 tabular-nums"><span className="font-medium">{place.hype ?? 0}</span>{rank && <Chip tone="lapis" className="tabular-nums" title={[rankText(rank, copy('of'), copy('top')), moveText(rank.moved)].filter(Boolean).join(' · ')}>#{rank.rank.toLocaleString('en-US')} · {rank.topPercent}%</Chip>}</span> : null}
+                      </div>
+                      <div data-place-field="likes" className={`${COL.num} text-hm-secondary`}>{metric(place, 'likes')}</div>
+                      <div data-place-field="saves" className={`${COL.num} text-hm-secondary`}>{metric(place, 'saves')}</div>
+                      <div data-place-field="views" className={`${COL.num} text-hm-secondary`}>{metric(place, 'views')}</div>
+                      <div data-place-field="directions" className={`${COL.taps} text-hm-secondary`}>{metric(place, 'goes')}</div>
+                      <div data-place-field="actions" className={COL.actions}>
+                        <ButtonLink href={`/dashboard/places/${place.id}`} variant="soft" size="sm" iconOnly icon={<Pencil aria-hidden />} label={`${copy(canWrite ? 'Edit' : 'View')}: ${name}`} data-trace-id={`place-list-edit-${place.id}`} />
+                        {moreActions(place).length > 0 && <Menu label={`${copy('More actions')}: ${name}`} items={moreActions(place)} trigger={<Button variant="soft" size="sm" iconOnly icon={<MoreHorizontal aria-hidden />} label={`${copy('More actions')}: ${name}`} />} />}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
 
               <Pager pageSizes={[10, 20, 50]} onPageSizeChange={size => address.change('limit', String(size))} skip={page * PAGE_SIZE} pageSize={PAGE_SIZE} total={data?.total ?? 0} count={visibleItems.length} onPrevious={() => setPage((current) => Math.max(0, current - 1))} onNext={() => setPage((current) => current + 1)} nextDisabled={page >= totalPages - 1} />
             </>
-          ) : (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">
-                {copy(statusFilter === 'deleted' ? 'No deleted places.' : 'No places found')}
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+          ) : statusFilter === 'deleted' ? <EmptyState title={copy('No deleted places.')} />
+          : hasActiveFilters ? <ListNoResults onClear={clearFilters} />
+          : <EmptyState title={copy('No places found')} />}
+      </div>
 
       <PlaceDeleteDialog
         placeId={pendingDelete?.id ?? null}

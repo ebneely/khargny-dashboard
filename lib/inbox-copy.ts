@@ -56,6 +56,8 @@ export const inboxCopy: Record<string, string> = {
   'Marked {name} as applied. Nothing was written to the place: make the change on the place page.': '{name} اتعلّم كمطبّق. ماكتبناش حاجة في المكان: اعمل التغيير من صفحة المكان.',
   'Rejected {name}. Your reply is kept with it.': '{name} اترفض. ردّك محفوظ معاه.',
   '{sent} sent · {applied} applied · {rejected} rejected': '{sent} أرسل · {applied} طُبّق · {rejected} رُفض',
+  'Order': 'الترتيب', 'View on the site': 'افتح على الموقع', 'Default': 'الافتراضي', 'Any': 'أي', 'Clear filters': 'امسح الفلاتر', 'Hidden · missing details': 'مخفي · بيانات ناقصة',
+  'Nothing matches this search or these filters.': 'مفيش حاجة بتطابق البحث أو الفلاتر دي.',
   'Show the next 100': 'عرض الـ 100 التالية', 'open corrections': 'تصحيحات مفتوحة',
   'Sender': 'المُرسِل', 'sent': 'أرسل', 'applied': 'طُبّق', 'rejected': 'رُفض',
   'A clear phone, name, pin or full week of hours replaces the place’s value at once. Anything else is marked applied, and you make the change on the place page.': 'رقم أو اسم أو موقع واضح أو مواعيد أسبوع كامل تحل محل قيمة المكان فوراً. غير ذلك يُعلَّم كمطبق، وتُجري التغيير من صفحة المكان.',
