@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import Link from '@/components/lang-link';
-import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
+import { Button, ButtonLink } from '@/components/hallmark/button';
 import { useDashboardReadOnly } from '@/components/auth/read-only-gate';
 import { DashboardText } from './dashboard-text';
 import { FormActionBar } from './form-action-bar';
@@ -36,15 +36,15 @@ export function PageActions({ actions, form = false, scope = 'page' }: { actions
   }, [scope]);
   const visible = actions.filter((action) => action.allowed !== false && (!viewer || action.readOnly || action.viewerAllowed));
   if (!visible.length) return null;
-  const buttons = (bottom: boolean) => visible.slice(0, 2).map((action, index) => <Button
-    key={action.label} type="button" variant={bottom && index === 0 ? 'default' : 'outline'}
-    nativeButton={!action.href} render={action.href ? <Link href={action.href} /> : undefined}
-    onClick={action.onClick} disabled={action.disabled} title={action.disabled ? action.disabledReason : undefined} data-ro-allow={action.readOnly || action.viewerAllowed ? 'true' : undefined}
-    data-trace-id={action.traceId}>
-    {action.icon}<DashboardText>{action.label}</DashboardText>
-  </Button>);
+  // Kit pills at 32 px: the first action is the one primary, the rest are soft; "Add …" gets the plus icon.
+  const buttons = () => visible.slice(0, 2).map((action, index) => {
+    const props = { variant: index === 0 ? 'primary' as const : 'soft' as const, icon: action.icon ?? (action.label.startsWith('Add ') ? <Plus aria-hidden="true" /> : undefined), 'data-ro-allow': action.readOnly || action.viewerAllowed ? 'true' : undefined, 'data-trace-id': action.traceId };
+    const text = <DashboardText>{action.label}</DashboardText>;
+    return action.href ? <ButtonLink key={action.label} href={action.href} {...props}>{text}</ButtonLink>
+      : <Button key={action.label} onClick={action.onClick} disabled={action.disabled} title={action.disabled ? action.disabledReason : undefined} {...props}>{text}</Button>;
+  });
   return <div ref={header} data-slot="page-actions" data-action-scope={scope} data-mirror={scope === 'record' ? "none" : "mobile-when-hidden"} className="print-hide flex flex-wrap items-center gap-2">
-    {buttons(false)}
-    {scope !== 'record' && !form && mirror && <FormActionBar dirty={false} saving={false}>{buttons(true)}</FormActionBar>}
+    {buttons()}
+    {scope !== 'record' && !form && mirror && <FormActionBar dirty={false} saving={false}>{buttons()}</FormActionBar>}
   </div>;
 }

@@ -80,4 +80,7 @@ export const inboxCopy: Record<string, string> = {
   'Hype and counts in': 'الرواج والأعداد في', 'Numbers': 'الأرقام', 'Every number here counts back from now:': 'كل رقم هنا يُعد رجوعاً من الآن:',
   'Answers, insights and hype count back from now; choose Live, 24 h, 7 days or 30 days to see them.': 'الإجابات والملاحظات والرواج تُعد رجوعاً من الآن؛ اختر مباشر أو 24 ساعة أو 7 أيام أو 30 يوماً لتراها.',
   'Who is here now, minute by minute': 'من هنا الآن، دقيقة بدقيقة', 'A custom range counts whole Cairo days, both dates included.': 'النطاق المخصص يعد أيام القاهرة كاملة، بما فيها اليومان.',
+  // 2a: pager, filter names
+  'Rows': 'الصفوف', 'Loading results': 'النتائج بتتحمّل', 'Could not load results': 'مقدرناش نحمّل النتائج', 'You are on the first page': 'إنت في أول صفحة', 'You are on the last page': 'إنت في آخر صفحة',
+  'State': 'الحالة', 'Role': 'الدور', 'Result': 'النتيجة', 'Payment method': 'طريقة الدفع', 'Type': 'النوع', 'Source': 'المصدر', 'Badge': 'الشارة', 'Badge family': 'عائلة الشارة', 'Badge state': 'حالة الشارة', 'Activity': 'النشاط', 'Waiting time': 'مدة الانتظار', 'Consent': 'الموافقة', 'Delivery': 'التسليم', 'Preview result': 'نتيجة المعاينة', 'Expiry': 'الانتهاء', 'Outcome': 'النتيجة', 'Keyword group': 'مجموعة الكلمات', 'Lister': 'المُدرِج', 'Level': 'المستوى', 'Link': 'الرابط', 'Renewal timing': 'موعد التجديد', 'Placement': 'المكان في الصفحة',
 };

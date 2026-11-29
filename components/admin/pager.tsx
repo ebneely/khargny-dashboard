@@ -1,10 +1,9 @@
 'use client';
 
 import { localeFor } from '@/lib/locale';
-import { useId } from 'react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/hallmark/button';
+import { Picker } from '@/components/hallmark/picker';
 import { useOptionalDashboardLang } from '@/lib/dashboard-lang';
 import { translateDashboardCopy } from '@/lib/dashboard-copy';
 
@@ -27,19 +26,22 @@ export function Pager({ skip, pageSize, total, count, onPrevious, onNext, previo
   onPageSizeChange?: (size: number) => void;
 }) {
   const lang = useOptionalDashboardLang()?.lang ?? 'en';
-  const sizeId = useId();
   const text = (value: string) => translateDashboardCopy(value, lang);
   const range = pageRange(skip, pageSize, total ?? skip + (count ?? pageSize), count);
   const number = (value: number) => value.toLocaleString(localeFor(lang));
   const PreviousIcon = lang === 'ar' ? ChevronRight : ChevronLeft;
   const NextIcon = lang === 'ar' ? ChevronLeft : ChevronRight;
   if (total !== undefined && total <= Math.min(...(pageSizes?.length ? pageSizes : [10])) && !busy && !error) return <p data-slot="list-count" data-total={total} aria-live="polite" aria-atomic="true" className="py-3 text-sm tabular-nums text-muted-foreground">{text('Records')}: {number(total)}</p>;
-  return <nav data-total={total} data-slot="pager" aria-label={text('Pagination')} className="print-hide flex flex-wrap items-center justify-between gap-3 border-t py-4">
-    <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite" aria-atomic="true">{busy || error ? text('Waiting for results') : `${number(range.start)} ${text('to')} ${number(range.end)}${total === undefined ? '' : ' ' + text('of') + ' ' + number(total)}`}</p>
+  const previousOff = busy || (previousDisabled ?? skip === 0);
+  const nextOff = busy || error || (nextDisabled ?? skip + pageSize >= (total ?? skip + pageSize));
+  // A disabled pill never shows a tooltip by itself, so the reason sits on its wrapper.
+  const reason = (off: boolean, last: string) => off ? (busy ? text('Loading results') : error ? text('Could not load results') : text(last)) : undefined;
+  return <nav data-total={total} data-slot="pager" aria-label={text('Pagination')} className="print-hide flex flex-wrap items-center justify-between gap-3 border-t border-line py-3">
+    <p className="text-body tabular-nums text-hm-secondary" aria-live="polite" aria-atomic="true">{busy || error ? text('Waiting for results') : `${number(range.start)} ${text('to')} ${number(range.end)}${total === undefined ? '' : ' ' + text('of') + ' ' + number(total)}`}</p>
     <div className="flex flex-wrap items-center gap-2">
-      {pageSizes && onPageSizeChange && <div className="flex items-center gap-2"><label htmlFor={sizeId} className="text-sm">{text('Rows per page')}</label><Select value={String(pageSize)} onValueChange={(value) => { if (value) onPageSizeChange(Number(value)); }}><SelectTrigger data-ro-allow="true" id={sizeId}><SelectValue /></SelectTrigger><SelectContent>{pageSizes.map((size) => <SelectItem key={size} value={String(size)}>{number(size)}</SelectItem>)}</SelectContent></Select></div>}
-      <Button data-ro-allow="true" type="button" variant="outline" size="sm" disabled={busy || (previousDisabled ?? skip === 0)} onClick={onPrevious} aria-label={text('Previous page')}><PreviousIcon aria-hidden="true" />{text('Previous')}</Button>
-      <Button data-ro-allow="true" type="button" variant="outline" size="sm" disabled={busy || error || (nextDisabled ?? skip + pageSize >= (total ?? skip + pageSize))} onClick={onNext} aria-label={text('Next page')}><NextIcon aria-hidden="true" />{text('Next')}</Button>
+      {pageSizes && onPageSizeChange && <Picker prefix={text('Rows')} label={text('Rows per page')} value={String(pageSize)} onChange={(value) => onPageSizeChange(Number(value))} options={pageSizes.map((size) => ({ value: String(size), label: number(size) }))} />}
+      <span title={reason(previousOff, 'You are on the first page')}><Button data-ro-allow="true" variant="soft" className="disabled:pointer-events-none" disabled={previousOff} onClick={onPrevious} aria-label={text('Previous page')} icon={<PreviousIcon aria-hidden="true" />}>{text('Previous')}</Button></span>
+      <span title={reason(nextOff, 'You are on the last page')}><Button data-ro-allow="true" variant="soft" className="disabled:pointer-events-none" disabled={nextOff} onClick={onNext} aria-label={text('Next page')} icon={<NextIcon aria-hidden="true" />}>{text('Next')}</Button></span>
     </div>
   </nav>;
 }
