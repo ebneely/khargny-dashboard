@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ChartLine, HeartHandshake, CornerDownLeft, Inbox, Keyboard, MapPin, Megaphone, Plus, Search, Settings, Store, Sun, UserPlus, Wallet, Layers, type LucideIcon } from 'lucide-react';
 import Link from '@/components/lang-link';
+import { Button } from '@/components/hallmark/button';
 import { ProfileHeader } from '@/components/auth/profile-header';
 import { DashboardLangToggle } from './dashboard-lang-toggle';
 import { useDashboardCopy } from './dashboard-text';
@@ -47,7 +48,7 @@ export function DashboardShell({ sections, children }: { sections: Section[]; ch
   useShortcuts(sections, () => setPalette(true), () => setKeys(true));
   return <InboxCountsContext.Provider value={counts}>
     <TopPanel sections={sections} counts={counts} pinned={palette || keys} onFind={() => setPalette(true)} />
-    <main className="mx-auto w-full max-w-[1392px] min-w-0 flex-1 px-4 pb-12 pt-[72px] sm:px-6">
+    <main className="hallmark w-full min-w-0 flex-1 px-4 pb-12 pt-[72px] sm:px-6 xl:px-8 2xl:px-10">
       <SectionTabs sections={sections} />
       {children}
     </main>
@@ -92,32 +93,33 @@ function TopPanel({ sections, counts, pinned, onFind }: { sections: Section[]; c
   return <>
     {/* The top edge brings the panel back for a mouse. */}
     <div aria-hidden="true" className="print-hide fixed inset-x-0 top-0 z-40 h-3" onMouseEnter={() => setHidden(false)} />
-    <header data-slot="top-panel" data-hidden={!show || undefined} onFocus={() => setFocusInside(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setFocusInside(false); }}
-      className={cn('print-hide fixed inset-x-0 top-0 z-50 h-14 bg-background/80 backdrop-blur-xl backdrop-saturate-150 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none', scrolled && 'shadow-[0_1px_0_var(--border)]', !show && '-translate-y-[calc(100%+2px)]')}>
-      <div className="mx-auto flex h-full max-w-[1392px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
+    <header data-slot="top-panel" className={cn('hallmark print-hide fixed inset-x-0 top-0 z-50 h-14 bg-background/80 backdrop-blur-xl backdrop-saturate-150 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none', scrolled && 'shadow-[0_1px_0_var(--border)]', !show && '-translate-y-[calc(100%+2px)]')} data-hidden={!show || undefined} onFocus={() => setFocusInside(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setFocusInside(false); }}>
+      <div className="flex h-full items-center gap-2 px-4 sm:gap-3 sm:px-6 xl:px-8 2xl:px-10">
         <button type="button" onClick={() => router.back()} aria-label={copy('Back')} title={copy('Back')} className="hidden size-[30px] shrink-0 place-items-center rounded-full bg-card text-foreground shadow-sm ring-1 ring-border transition-transform active:scale-95 sm:grid"><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /></button>
         <Link href="/dashboard" title={`${copy('Today')} (g t)`} aria-current={path === '/dashboard' ? 'page' : undefined} className="flex shrink-0 items-center gap-2 rounded-full pe-1.5 font-semibold text-foreground">
           <Image src="/khargny-logo.png" alt="" width={24} height={30} className="h-[30px] w-auto" />
           <span className={cn('hidden text-sm font-medium xl:inline', path === '/dashboard' ? 'text-foreground' : 'text-muted-foreground')}>{copy('Today')}</span>
         </Link>
-        <nav aria-label={copy('Dashboard')} className="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-[3px] [scrollbar-width:none]">
+        <nav aria-label={copy('Dashboard')} className="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-fill p-[3px] [scrollbar-width:none]">
           {sections.map((section) => {
             const Icon = ICONS[section.icon];
             const current = section.href === active;
             const badge = section.icon === 'inbox' && waiting > 0 ? waiting : 0;
             return <Link key={section.href} href={section.href} aria-current={current ? 'page' : undefined} title={`${copy(section.label)} (g ${section.key})`}
-              className={cn('relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors lg:px-3', current ? 'bg-card text-foreground shadow-[0_1px_3px_rgba(23,23,26,0.12)]' : 'text-muted-foreground hover:text-foreground')}>
-              <Icon className={cn('size-4 shrink-0', current && 'text-primary')} aria-hidden="true" />
+              className={cn('relative inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors lg:px-3', current ? 'bg-content font-semibold text-label shadow-[0_1px_3px_rgba(36,28,22,.2)]' : 'text-hm-secondary hover:text-label')}>
+              <Icon className={cn('size-4 shrink-0', current && 'text-tint')} aria-hidden="true" />
               <span className="sr-only lg:not-sr-only">{copy(section.label)}</span>
-              {badge > 0 && <span className="inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-primary-foreground" aria-label={`${badge} ${copy('waiting')}`}>{badge}</span>}
+              {badge > 0 && <span className="inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-tint px-1.5 text-[11px] font-semibold tabular-nums text-on-tint" aria-label={`${badge} ${copy('waiting')}`}>{badge}</span>}
             </Link>;
           })}
         </nav>
         <div className="flex-1" />
-        <button type="button" onClick={onFind} aria-label={copy('Find a place or jump to')} aria-keyshortcuts="/ Control+K Meta+K"
-          className="inline-flex h-[30px] shrink-0 items-center gap-2 rounded-full bg-card px-2.5 text-start text-[13px] text-muted-foreground shadow-sm ring-1 ring-border hover:ring-foreground/20 lg:w-64 lg:ps-3 lg:pe-1.5">
-          <Search className="size-4 shrink-0" aria-hidden="true" /><span className="hidden flex-1 truncate lg:inline">{copy('Find a place or jump to')}</span><kbd className="hidden h-[18px] min-w-[18px] place-items-center rounded-[5px] bg-card px-1 text-[10.5px] font-semibold shadow-[inset_0_0_0_1px_var(--border),0_1px_0_var(--border)] lg:inline-grid">/</kbd>
-        </button>
+        <Button type="button" variant="soft" onClick={onFind} aria-label={copy('Find a place or jump to')} aria-keyshortcuts="/ Control+K Meta+K"
+          className="h-8 w-fit shrink-0 gap-2 ps-3 pe-1.5 lg:w-64">
+          <Search className="size-4 shrink-0 text-tertiary" aria-hidden="true" />
+          <span className="hidden min-w-0 flex-1 truncate text-start lg:inline">{copy('Find a place or jump to')}</span>
+          <kbd className="hidden h-[18px] min-w-[18px] place-items-center rounded-[5px] bg-content px-1 text-[10.5px] font-semibold text-hm-secondary shadow-[inset_0_0_0_1px_var(--line),0_1px_0_var(--line)] lg:inline-grid">/</kbd>
+        </Button>
         <DashboardLangToggle className="hidden sm:inline-flex" />
         <ProfileHeader compact />
       </div>
