@@ -54,7 +54,7 @@ export function PlaceEventsTab({ placeId, canWrite }: { placeId: string; canWrit
     </div>
     {resource.loading ? <SkeletonCards cards={3} />
       : resource.error ? <ErrorState retryLabel={text('Try again', 'حاول تاني')} message={text('Could not load the events.', 'تعذر تحميل الفعاليات.')} onRetry={() => { void resource.refetch(); }} />
-      : !events.length ? <EmptyState title={emptyTitle} action={scope === 'upcoming' ? add : undefined} />
+      : !events.length ? <EmptyState title={emptyTitle} />
       : <div className="grid grid-cols-1 items-start gap-3 min-[1280px]:grid-cols-2">{events.map((event) => <EventCard key={event.id} event={event} lang={lang} text={text} actions={canWrite && scope === 'upcoming'} onEdit={() => setEditing(event)} onCancel={() => cancel(event)} />)}</div>}
     {editing && <EventSheet key={editing === 'new' ? 'new' : editing.id} placeId={placeId} event={editing === 'new' ? null : editing} name={name}
       onClose={() => setEditing(null)} onSaved={() => resource.refetch()} />}
@@ -63,14 +63,14 @@ export function PlaceEventsTab({ placeId, canWrite }: { placeId: string; canWrit
 }
 
 function EventCard({ event, lang, text, actions, onEdit, onCancel }: { event: PlaceEvent; lang: 'ar' | 'en'; text: Text; actions: boolean; onEdit: () => void; onCancel: () => void }) {
-  return <Group className="rounded-2xl bg-content p-1 shadow-[0_0_0_1px_var(--line)]">
+  return <Group>
     <Row>
       <div className="flex items-start gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- a signed cover URL from the API */}
         {event.imageUrl && <img src={event.imageUrl} alt="" className="size-14 shrink-0 rounded-xl bg-fill object-cover" />}
         <div className="min-w-0 flex-1">
-          <p dir="auto" className="text-body font-bold text-label">{event.titleAr}</p>
-          {event.titleEn && <p dir="auto" className="text-meta text-hm-secondary">{event.titleEn}</p>}
+          <p className="text-body font-bold text-label"><bdi>{event.titleAr}</bdi></p>
+          {event.titleEn && <p className="text-meta text-hm-secondary"><bdi>{event.titleEn}</bdi></p>}
         </div>
       </div>
     </Row>
@@ -142,6 +142,7 @@ function EventSheet({ placeId, event, name, onClose, onSaved }: { placeId: strin
   return <Sheet open onOpenChange={(open) => { if (!open && !busy) onClose(); }} width="lg"
     title={event ? text('Edit event', 'تعديل الفعالية') : text('Add event', 'إضافة فعالية')}
     footer={<>
+      {server && <Banner tone="error" live className="w-full">{server}</Banner>}
       <Button variant="quiet" disabled={busy} onClick={onClose}>{text('Back', 'رجوع')}</Button>
       <Button type="submit" form="place-event-form" variant="primary" pending={busy}>{busy ? text('Saving…', 'جارٍ الحفظ…') : text('Save', 'حفظ')}</Button>
     </>}>
@@ -172,7 +173,6 @@ function EventSheet({ placeId, event, name, onClose, onSaved }: { placeId: strin
           {media.isError && <p role="alert" className="text-meta font-medium text-danger">{text('Could not load the place photos.', 'تعذر تحميل صور المكان.')}</p>}
           {!media.loading && !media.isError && !media.images.length && <p className="hm-meta">{text('This place has no photos yet. Add some in the Media tab.', 'المكان ملوش صور لسه. أضف صور من تبويب الوسائط.')}</p>}
         </Field>
-        {server && <Banner tone="error" live>{server}</Banner>}
       </fieldset>
     </form>
   </Sheet>;
