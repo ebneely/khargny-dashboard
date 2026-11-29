@@ -135,6 +135,8 @@ function SectionTabs({ sections }: { sections: Section[] }) {
   const params = useSearchParams();
   const { section, tab } = locate(path, sections);
   if (!section || section.tabs.length < 2) return null;
+  // row 78 (owner): inside one place its own tabs lead (Details ... SEO ... Owner); the section row's SEO meant every place
+  if (/^\/dashboard\/places\/([0-9a-f-]{36}|new)(\/|$)/i.test(path)) return null;
   // Numbers keeps the chosen window and filters when moving between its pages.
   const carried = new URLSearchParams();
   if (section.icon === 'algorithm') for (const key of ['window', 'from', 'to', 'platform', 'cityId', 'who']) if (params.get(key)) carried.set(key, params.get(key)!);
