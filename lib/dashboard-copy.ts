@@ -17,6 +17,7 @@ import { appSettingsCopy } from '@/lib/app-settings-copy';
 import { systemCopy } from '@/lib/system-copy';
 import { placeSeoCopy } from '@/lib/place-seo-copy';
 import { ownerTabCopy } from '@/lib/owner-tab-copy';
+import { hallmarkCopy } from '@/lib/hallmark-copy';
 
 const round7RenewalsCopy: Record<string, string> = {
   'Renewals': 'التجديدات',
@@ -776,6 +777,7 @@ Object.assign(dashboardCopy, placeSeoCopy);
 Object.assign(dashboardCopy, ownerTabCopy);
 Object.assign(dashboardCopy, moodsCopy);
 Object.assign(dashboardCopy, appSettingsCopy);
+Object.assign(dashboardCopy, hallmarkCopy);
 
 export function translateDashboardCopy(value: string, lang: 'ar' | 'en') {
   if (lang === 'en') return value;

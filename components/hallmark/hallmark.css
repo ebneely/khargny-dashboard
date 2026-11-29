@@ -1,0 +1,345 @@
+/* ============================================================================
+   Hallmark — the GE ticker's kit (E:\GE\ge_ticker\web\src\app\globals.css), ported to the 5argny
+   dashboard and scoped under `.hallmark`. A redesigned page sets className="hallmark" on its root
+   (the shell root carries it) and imports only from components/hallmark/.
+
+   Colours are 5argny's, not GE's (owner's direction): tint/accent = --brand-600 #D9622A; the page is
+   the dashboard's own background; cards are white; text greys are the dashboard's --gray-* scale.
+   No navy and no gold anywhere. The reference's semantic tone pairs (lapis, faience, amber, amethyst,
+   malachite, carnelian, basalt — each with its `-b` background) stay: they are statuses, not brand.
+
+   Token names keep the reference's vocabulary with one exception: the kit's "secondary" role is
+   --hm-secondary (exposed as the Tailwind colour `hm-secondary`, e.g. text-hm-secondary), because
+   the dashboard already owns --secondary as a shadcn surface slot — redefining it under .hallmark
+   would repaint every secondary button in the shell.
+   ============================================================================ */
+
+.hallmark {
+  /* Page and surfaces: the dashboard's own background and cards. */
+  --window: var(--background);
+  --content: var(--card);
+  --grouped: var(--surface-sunken);
+  --glass: rgba(252, 250, 247, 0.72);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 0 1px rgba(36, 28, 22, 0.08), 0 8px 24px rgba(36, 28, 22, 0.08);
+
+  /* Text: the dashboard's grey scale. */
+  --label: var(--gray-900);
+  --hm-secondary: var(--gray-700);
+  --tertiary: var(--gray-500);
+
+  /* The one accent (owner: brand-600 #D9622A), with its readable-on-white text pair. */
+  --tint: var(--brand-600);
+  --tint-hover: var(--brand-700);
+  --on-tint: var(--white);
+  --tint-text: var(--brand-700);
+  --tint-text-hover: var(--brand-800);
+
+  /* Fills, hairlines, fields, rows. */
+  --fill: rgba(36, 28, 22, 0.07);
+  --fill-strong: rgba(36, 28, 22, 0.12);
+  --line: rgba(36, 28, 22, 0.09);
+  --field: var(--white);
+  --field-line: rgba(36, 28, 22, 0.22);
+  --field-line-hover: rgba(36, 28, 22, 0.36);
+  --row: rgba(255, 255, 255, 0.72);
+  --selected: rgba(217, 98, 42, 0.28);
+
+  --danger: var(--error);
+  --focus: var(--brand-700);
+  --scrim: rgba(36, 28, 22, 0.32);
+  --pop: rgba(255, 255, 255, 0.96);
+  --mark-off: var(--gray-100);
+  --mark-off-line: var(--gray-300);
+
+  /* Status tones (each colour with its `-b` background). */
+  --lapis-b: #e3eaf8; --lapis: #26457f;
+  --faience-b: #dcefec; --faience: #1f5a55;
+  --amber-b: #fbe6cb; --amber: #7e3f00;
+  --amethyst-b: #eee4f1; --amethyst: #5e2e6e;
+  --malachite-b: #ddefd9; --malachite: #22562c;
+  --carnelian-b: #f8ddd5; --carnelian: #8a2414;
+  --basalt-b: #e9e5dc; --basalt: #4a453b;
+}
+
+.dark .hallmark {
+  --window: var(--background);
+  --content: var(--card);
+  --grouped: var(--muted);
+  --glass: rgba(44, 38, 32, 0.78);
+  --glass-edge: inset 0 1px 0 rgba(255, 247, 240, 0.08), 0 0 0 1px rgba(255, 247, 240, 0.07), 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --label: var(--foreground);
+  --hm-secondary: var(--muted-foreground);
+  --tertiary: var(--gray-500);
+
+  --tint: var(--brand-500);
+  --tint-hover: var(--brand-400);
+  --on-tint: var(--gray-900);
+  --tint-text: var(--brand-400);
+  --tint-text-hover: var(--brand-100);
+
+  --fill: rgba(255, 247, 240, 0.08);
+  --fill-strong: rgba(255, 247, 240, 0.14);
+  --line: rgba(255, 247, 240, 0.09);
+  --field: var(--gray-900);
+  --field-line: rgba(255, 247, 240, 0.2);
+  --field-line-hover: rgba(255, 247, 240, 0.34);
+  --row: rgba(255, 247, 240, 0.04);
+  --selected: rgba(238, 111, 27, 0.22);
+
+  --danger: #f2a895;
+  --focus: var(--brand-400);
+  --scrim: rgba(0, 0, 0, 0.5);
+  --pop: rgba(58, 50, 44, 0.97);
+  --mark-off: var(--muted);
+  --mark-off-line: var(--gray-500);
+
+  --lapis-b: rgba(91, 130, 214, 0.22); --lapis: #b8ccf4;
+  --faience-b: rgba(64, 160, 160, 0.22); --faience: #a4dcd6;
+  --amber-b: rgba(226, 150, 40, 0.2); --amber: #f3c27a;
+  --amethyst-b: rgba(170, 110, 190, 0.24); --amethyst: #ddb8ea;
+  --malachite-b: rgba(80, 170, 110, 0.2); --malachite: #9fd9b0;
+  --carnelian-b: rgba(220, 90, 60, 0.2); --carnelian: #f2a895;
+  --basalt-b: rgba(255, 247, 240, 0.1); --basalt: var(--muted-foreground);
+}
+
+/* Tailwind colour utilities for the roles (inline: the utility emits the var itself, so it resolves
+   inside the .hallmark scope). `hm-secondary` avoids the dashboard's own `secondary` slot. */
+@theme inline {
+  --color-label: var(--label);
+  --color-hm-secondary: var(--hm-secondary);
+  --color-tertiary: var(--tertiary);
+  --color-tint: var(--tint);
+  --color-on-tint: var(--on-tint);
+  --color-tint-text: var(--tint-text);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-line: var(--line);
+  --color-grouped: var(--grouped);
+  --color-content: var(--content);
+  --color-row: var(--row);
+  --color-selected: var(--selected);
+  --color-danger: var(--danger);
+  --color-lapis: var(--lapis);
+  --color-lapis-b: var(--lapis-b);
+  --color-faience: var(--faience);
+  --color-faience-b: var(--faience-b);
+  --color-amber: var(--amber);
+  --color-amber-b: var(--amber-b);
+  --color-amethyst: var(--amethyst);
+  --color-amethyst-b: var(--amethyst-b);
+  --color-malachite: var(--malachite);
+  --color-malachite-b: var(--malachite-b);
+  --color-carnelian: var(--carnelian);
+  --color-carnelian-b: var(--carnelian-b);
+  --color-basalt: var(--basalt);
+  --color-basalt-b: var(--basalt-b);
+}
+
+/* Type scale (the reference's): meta 12, body 13, title 17, large title 26. */
+@theme {
+  --text-meta: 0.75rem;
+  --text-body: 0.8125rem;
+  --text-title: 1.0625rem;
+  --text-large: 1.625rem;
+}
+
+.hallmark ::selection {
+  background: var(--brand-100);
+  color: var(--gray-900);
+}
+.dark .hallmark ::selection {
+  background: rgba(238, 111, 27, 0.4);
+  color: var(--gray-50);
+}
+
+/* The kit's own focus ring: one ring, the accent (the reference's base rule, scoped to the kit). */
+.hallmark :is(button, input, textarea, select, [role='option'], [role='radio'], [role='checkbox']):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* One scroll look for every scroll box: thin, no arrow buttons, shown only while the pointer is over it. */
+  .hm-scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .hm-scroll-thin:hover,
+  .hm-scroll-thin:focus-within {
+    scrollbar-color: var(--fill-strong) transparent;
+  }
+  .hm-scroll-thin::-webkit-scrollbar-button {
+    display: none;
+  }
+  /* A soft edge instead of a hard cut, only on the sides that still have content; no effect where scroll timelines are unsupported. */
+  @supports (animation-timeline: scroll()) {
+    .hm-scroll-fade {
+      animation: hm-fade-t linear both, hm-fade-b linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range: 0 24px, calc(100% - 24px) 100%;
+      mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+    }
+  }
+  @property --fade-t {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --fade-b {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @keyframes hm-fade-t {
+    to {
+      --fade-t: 16px;
+    }
+  }
+  @keyframes hm-fade-b {
+    from {
+      --fade-b: 16px;
+    }
+  }
+
+  /* One pressable-text style for the whole kit: no underline; a pill of fill appears behind the text on
+     hover and darkens on press, instantly (apple-design: feedback on pointer-down). The negative margin
+     keeps the text exactly where it was, so nothing shifts when the pill shows. */
+  .hm-pill-hover,
+  .hm-link {
+    border-radius: 999px;
+    padding: 0.125rem 0.375rem;
+    margin: -0.125rem -0.375rem;
+    transition: background-color 120ms ease-out, transform 100ms ease-out;
+    text-decoration: none;
+  }
+  .hm-pill-hover:hover,
+  .hm-link:hover {
+    background: var(--fill);
+  }
+  .hm-pill-hover:active,
+  .hm-link:active {
+    background: var(--fill-strong);
+    transform: scale(0.97);
+    transition-duration: 0ms, 100ms;
+  }
+  .hm-pill-hover:focus-visible,
+  .hm-link:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 1px;
+  }
+  .hm-link {
+    color: var(--tint-text);
+    font-weight: 500;
+  }
+  .hm-link:hover {
+    color: var(--tint-text-hover);
+  }
+
+  /* Glass: the floating chrome material (pickers, menus, sheets, the ActionBar). */
+  .hm-glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+    box-shadow: var(--glass-edge);
+  }
+  .hm-sheet {
+    background: var(--content);
+    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(36, 28, 22, 0.04);
+  }
+  .hm-grp {
+    background: var(--row);
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .hm-grp > * + * {
+    border-top: 1px solid var(--line);
+  }
+  .hm-meta {
+    font-size: var(--text-meta);
+    color: var(--tertiary);
+    letter-spacing: 0.01em;
+  }
+  .hm-id {
+    font-weight: 600;
+    unicode-bidi: isolate;
+    direction: ltr;
+  }
+  .hm-code {
+    unicode-bidi: isolate;
+    direction: ltr;
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--fill);
+  }
+  .hm-msg {
+    unicode-bidi: plaintext;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* Fields: brighter than any surface they sit on, so they read as editable (one ring, no double border). */
+  .hm-field {
+    font: inherit;
+    width: 100%;
+    min-height: 2.125rem; /* 34px: the desktop control height */
+    padding: 0 0.75rem;
+    border-radius: 10px;
+    border: 0;
+    background: var(--field);
+    color: var(--label);
+    box-shadow: inset 0 0 0 1px var(--field-line);
+    transition: box-shadow 120ms ease-out;
+  }
+  .hm-field:hover:not(:disabled):not([aria-disabled='true']) {
+    box-shadow: inset 0 0 0 1px var(--field-line-hover);
+  }
+  .hm-field:focus-visible,
+  .hm-field:focus-within {
+    outline: none;
+    box-shadow: inset 0 0 0 1.5px var(--tint);
+  }
+  .hm-field:disabled,
+  .hm-field[aria-disabled='true'] {
+    background: var(--fill);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--tertiary);
+  }
+  textarea.hm-field {
+    padding: 0.5rem 0.75rem;
+    min-height: 4.5rem;
+    resize: vertical;
+  }
+  /* Arabic glyphs need room above and below: text boxes get 1.85 x the font size. */
+  :lang(ar) :is(.hm-field, textarea) {
+    line-height: 1.85;
+  }
+  .hm-field::placeholder {
+    color: var(--tertiary);
+  }
+  .hm-field[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 1.5px var(--danger);
+  }
+  @media (pointer: coarse) {
+    .hm-field {
+      min-height: 2.75rem;
+    }
+  }
+}
+
+/* Reduced transparency: glass turns solid. More contrast: solid fills with a 1 px border. */
+@media (prefers-reduced-transparency: reduce) {
+  .hallmark .hm-glass {
+    background: var(--grouped);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .hallmark :is(.hm-glass, .hm-sheet) {
+    background: var(--content) !important;
+    box-shadow: 0 0 0 1px var(--hm-secondary) !important;
+  }
+}
