@@ -153,10 +153,14 @@
   color: var(--gray-50);
 }
 
-/* The kit's own focus ring: one ring, the accent (the reference's base rule, scoped to the kit). */
-.hallmark :is(button, input, textarea, select, [role='option'], [role='radio'], [role='checkbox']):focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+/* The kit's own focus ring: one ring, the accent (the reference's base rule, scoped to the kit).
+   In the base layer on purpose: `.hallmark` sits on <body>, so legacy shadcn controls (dialogs, sheets) are
+   inside it too; they set `outline-none` and draw their own ring, which must win over this backstop. */
+@layer base {
+  .hallmark :is(button, input, textarea, select, [role='option'], [role='radio'], [role='checkbox']):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
