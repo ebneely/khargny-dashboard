@@ -52,10 +52,10 @@ export function PendingPhotos({ subscriberId, canWrite }: { subscriberId?: strin
         const oldest = photos.reduce((a, b) => (a.createdAt < b.createdAt ? a : b)).createdAt;
         return <QueueCard key={first.placeId} className="space-y-3">
           <CardHead name={<Link className="hm-link font-bold" href={`/dashboard/places/${first.placeId}`}>{placeName(first)}</Link>} chips={<Chip tone="lapis" className="tabular-nums">{photos.length} {photos.length === 1 ? text('photo', 'صورة') : text('photos', 'صور')}</Chip>} />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 min-[1280px]:grid-cols-2 min-[1920px]:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 min-[640px]:max-[1279px]:grid-cols-3">
             {photos.map((row, index) => <div key={row.id} className="min-w-0 space-y-1.5">
               <PrivatePhoto path={`/v1/admin/photo-submissions/${row.id}/image`} alt={text(`Photo for ${row.placeNameEn ?? row.placeName}`, `صورة لـ ${row.placeName}`)} />
-              <p className="truncate text-meta tabular-nums text-tertiary">{row.width}×{row.height} · {dashboardDateTime(row.createdAt, lang)}</p>
+              <p className="text-meta tabular-nums text-tertiary">{row.width}×{row.height} · {dashboardDateTime(row.createdAt, lang)}</p>
               {canWrite && <div className="flex flex-wrap items-center gap-1.5">
                 <KitButton size="sm" variant="primary" data-key={index === 0 ? 'a' : undefined} icon={<Check aria-hidden />} pending={busyId === row.id} onClick={() => approve(row)}>{text('Approve', 'قبول')}</KitButton>
                 <KitButton size="sm" variant="soft" data-key={index === 0 ? 'r' : undefined} icon={<X aria-hidden />} disabled={busyId === row.id} onClick={() => setAction({ title: text('Reject this photo?', 'رفض هذه الصورة؟'), destructive: true, description: text('The owner sees your reason in the portal.', 'يرى صاحب المكان السبب في البوابة.'), fields: [{ name: 'reason', label: text('Reason', 'السبب'), type: 'textarea', required: true }], submit: async (values) => { await review(row, 'reject', { reason: String(values.reason) }); } })}>{text('Reject', 'رفض')}</KitButton>

@@ -140,7 +140,7 @@ function QueueList({
                 chips={other !== pick(row.name, row.nameEn) ? <span className="min-w-0 truncate text-meta text-hm-secondary" dir="auto">{other}</span> : null}
                 actions={<ButtonLink href={href} size="sm" variant="soft" data-ro-allow="true" icon={<Eye aria-hidden="true" />} aria-label={`${copy("Open the edit page")}: ${pick(row.name, row.nameEn)}`}>{copy("Open the edit page")}</ButtonLink>}
               />
-              <div className="hm-grp">
+              <div className="hm-grp text-body">
                 <Row label={copy("City")}><span dir="auto">{pick(row.city.name, row.city.nameEn)}</span></Row>
                 <Row label={copy("Views (30 days)")}><span className="tabular-nums">{number(row.views)}</span></Row>
               </div>
@@ -151,7 +151,7 @@ function QueueList({
           );
         })}
       </QueueSection>
-      {!error && (
+      {!error && (busy || total > 0) && (
         <Pager
           skip={offset}
           pageSize={PAGE_SIZE}
