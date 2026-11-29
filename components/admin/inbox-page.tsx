@@ -24,6 +24,7 @@ import { PendingPhotos } from './subscriber-photos';
 import { CompleteToPublish, MissingCheck } from './complete-to-publish';
 import { HostPapers, TripReports } from './inbox-marketplace';
 import { RenewalsPage } from './renewals-page';
+import { OwnerEvents } from './inbox-owner-events';
 
 export function InboxPage({ canWrite }: { canWrite: boolean }) {
   return <React.Suspense fallback={<LoadingState />}><InboxContent canWrite={canWrite} /></React.Suspense>;
@@ -49,7 +50,7 @@ function InboxContent({ canWrite }: { canWrite: boolean }) {
   useInboxKeys(content);
   const item = (entry: (typeof QUEUES)[number]) => <button key={entry.id} type="button" data-ro-allow="true" aria-current={entry.id === queue ? 'page' : undefined} onClick={() => open(entry.id)}
     className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-start text-sm lg:w-full ${entry.id === queue ? 'bg-brand-50 font-medium text-primary' : 'text-foreground hover:bg-muted'}`}>
-    <span className="min-w-0 flex-1 truncate">{copy(entry.label)}</span><span className="tabular-nums text-xs font-semibold">{counts?.[entry.count] || ''}</span></button>;
+    <span className="min-w-0 flex-1 truncate">{copy(entry.label)}</span><span className="tabular-nums text-xs font-semibold">{counts?.[entry.count] || ''}{entry.id === 'owner-events' && counts?.owner_events_more ? '+' : ''}</span></button>;
   const empty = counts !== null && (counts[QUEUES.find((entry) => entry.id === queue)!.count] ?? 0) === 0;
   return <div className="min-w-0 space-y-5">
     <header><h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><Inbox className="size-5 text-primary" aria-hidden="true" />{copy('Inbox')}</h1><p className="mt-1 max-w-[72ch] text-sm text-muted-foreground">{copy('Everything waiting on a person, oldest first. We answer within 48 hours.')} <span className="hidden lg:inline">{copy('Keys: J and K move, A applies, R rejects.')}</span></p></header>
@@ -69,6 +70,7 @@ function InboxContent({ canWrite }: { canWrite: boolean }) {
         {queue === 'missing-price' && <MissingCheck check="price" />}
         {queue === 'no-hours' && <PlacesWithoutHours />}
         {queue === 'owner-requests' && <OwnerRequests canWrite={canWrite} />}
+        {queue === 'owner-events' && <OwnerEvents canWrite={canWrite} />}
         {queue === 'photos' && <PendingPhotos canWrite={canWrite} />}
         {queue === 'lister-documents' && <HostPapers />}
         {queue === 'trip-reports' && <TripReports />}

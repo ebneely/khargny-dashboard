@@ -15,12 +15,16 @@ export function useInboxCounts(key?: string) {
       adminApi.get<{ counts?: InboxCounts }>('/v1/admin/inbox', { type: 'corrections', limit: 1 }),
       adminApi.get<{ meta?: { total?: number } }>('/v1/admin/places/complete-to-publish', { limit: 1 }).catch(() => null),
       adminApi.get<{ meta?: { total?: number } }>('/v1/admin/places/missing-check', { check: 'price', limit: 1 }).catch(() => null),
-    ]).then(([res, queue, missingPrice]) => {
+      adminApi.get<{ items?: unknown[]; nextCursor?: string | null }>('/v1/admin/events', { status: 'pending' }).catch(() => null),
+    ]).then(([res, queue, missingPrice, events]) => {
       if (!live) return;
       setCounts({
         ...(res.counts ?? {}),
         complete_to_publish: queue?.meta?.total ?? 0,
         missing_price: missingPrice?.meta?.total ?? 0,
+        // The queue pages by 50: a next cursor means more than the count shows (the rail adds a +).
+        owner_events: events?.items?.length ?? 0,
+        owner_events_more: events?.nextCursor ? 1 : 0,
       });
     }).catch(() => undefined);
     return () => { live = false; };
@@ -32,6 +36,6 @@ export function useInboxCounts(key?: string) {
  * People waiting: every queue except the backlogs that are not people — places without
  * hours, and the two publish queues (297 + 115 places would drown the Inbox badge).
  */
-const BACKLOG_QUEUES = new Set(['no_hours', 'complete_to_publish', 'missing_price']);
+const BACKLOG_QUEUES = new Set(['no_hours', 'complete_to_publish', 'missing_price', 'owner_events_more']);
 export const waitingTotal = (counts: InboxCounts | null) =>
   Object.entries(counts ?? {}).reduce((sum, [queue, count]) => (BACKLOG_QUEUES.has(queue) ? sum : sum + (Number(count) || 0)), 0);

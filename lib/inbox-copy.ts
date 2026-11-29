@@ -13,6 +13,7 @@ export const inboxCopy: Record<string, string> = {
   // Inbox
   'Everything waiting on a person, oldest first. We answer within 48 hours.': 'كل ما ينتظر ردّ شخص، الأقدم أولاً. نرد خلال 48 ساعة.',
   'Inbox lists': 'قوائم الوارد', 'Corrections': 'التصحيحات', 'Reports': 'البلاغات', 'Places without hours': 'أماكن بلا مواعيد',
+  'Owner events': 'فعاليات الملاك', 'Review owner events': 'راجع فعاليات الملاك',
   'Owner requests': 'طلبات الملاك', 'Photo submissions': 'صور الملاك', 'Lister documents': 'مستندات المنظّمين', 'Trip reports': 'بلاغات الرحلات',
   'This list is not on the server yet. It fills in here as soon as the backend sends it.': 'هذه القائمة غير موجودة على الخادم بعد. ستظهر هنا فور أن يرسلها الخادم.',
   'This list is switched off on this server.': 'هذه القائمة متوقفة على هذا الخادم.',

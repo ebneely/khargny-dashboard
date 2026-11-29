@@ -28,6 +28,7 @@ export const QUEUES = [
   { id: 'renewals', count: 'renewals', label: 'Renewal receipts', job: 'Check renewal receipts' },
   { id: 'photos', count: 'photos', label: 'Owner photos', job: 'Approve owner photos' },
   { id: 'owner-requests', count: 'owner_requests', label: 'Owner requests', job: 'Answer owner requests' },
+  { id: 'owner-events', count: 'owner_events', label: 'Owner events', job: 'Review owner events' },
   { id: 'lister-documents', count: 'lister_documents', label: 'Host papers', job: 'Check host papers' },
   { id: 'trip-reports', count: 'trip_reports', label: 'Trip reports', job: 'Read trip reports' },
   { id: 'complete-to-publish', count: 'complete_to_publish', label: 'Complete to publish', job: 'Complete places to publish' },
