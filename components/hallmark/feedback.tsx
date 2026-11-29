@@ -46,10 +46,10 @@ export function Skeleton({ lines = 3, className }: { lines?: number; className?:
   );
 }
 
-export function ErrorState({ onRetry, message }: { onRetry?: () => void; message?: React.ReactNode }) {
+export function ErrorState({ onRetry, message, retryLabel }: { onRetry?: () => void; message?: React.ReactNode; retryLabel?: string }) {
   const t = useKitCopy();
   return (
-    <Banner tone="error" action={onRetry && <Button variant="soft" size="sm" className="bg-content" onClick={onRetry}>{t('Retry')}</Button>}>
+    <Banner tone="error" action={onRetry && <Button variant="soft" size="sm" className="bg-content" onClick={onRetry}>{retryLabel ?? t('Retry')}</Button>}>
       {message ?? t('Something did not load. Try again.')}
     </Banner>
   );

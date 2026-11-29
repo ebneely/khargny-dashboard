@@ -4,18 +4,18 @@ import * as React from 'react';
 import Link from '@/components/lang-link';
 import { Check, Clock, Inbox, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button as KitButton, buttonClass } from '@/components/hallmark/button';
+import { Chip } from '@/components/hallmark/chip';
+import { EmptyState, ErrorState } from '@/components/hallmark/feedback';
+import { Field, Input } from '@/components/hallmark/fields';
+import { Sheet } from '@/components/hallmark/sheet';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/lib/dash-router';
 import { QUEUES, useShellInboxCounts } from './dashboard-shell';
-import { RecordRow } from './record-list';
-import { RecordCell } from './record-cell';
 import { useDashboardCopy } from './dashboard-text';
-import { ActionDialog, LoadingState, RequestError, useSubscriberText, type ActionSpec } from './subscriber-ui';
+import { LoadingState, RequestError, useSubscriberText, type ActionField, type ActionSpec } from './subscriber-ui';
 import { AdminApiError } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
-import { placeCover } from '@/lib/place-list';
 import { applyCorrection, closeReport, loadInbox, rejectCorrection, replyOwnerRequest, type AppReportRow, type CorrectionRow, type InboxPage, type NoHoursRow } from '@/lib/api/inbox';
 import { loadSubmissions, type SubmissionRow } from '@/lib/api/submissions';
 import { SubmissionValue } from './submission-value';
@@ -27,6 +27,27 @@ import { RenewalsPage } from './renewals-page';
 import { AR_LOCALE } from '@/lib/locale';
 
 const PROMISE_HOURS = 48;
+
+/** One queue card on the page background: rounded, hairline edge, selection ring for J/K. */
+function QueueCard({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div data-inbox-row className={`rounded-2xl bg-content p-4 shadow-[0_0_0_1px_var(--line)] transition-shadow data-[selected=true]:shadow-[0_0_0_2px_var(--tint),0_0_0_1px_var(--line)] ${className ?? ''}`}>{children}</div>;
+}
+
+/** The card row that names the thing and carries its actions: bold name, chips, pills at the end. */
+function CardHead({ name, chips, actions }: { name: React.ReactNode; chips?: React.ReactNode; actions?: React.ReactNode }) {
+  return <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <span className="min-w-0 truncate text-body font-bold text-label">{name}</span>
+      {chips}
+    </div>
+    {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+  </div>;
+}
+
+/** The small chips under a card's facts: source, history, age, promise. */
+function CardMeta({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-1.5">{children}</div>;
+}
 
 export function InboxPage({ canWrite }: { canWrite: boolean }) {
   return <React.Suspense fallback={<LoadingState />}><InboxContent canWrite={canWrite} /></React.Suspense>;
@@ -55,8 +76,8 @@ function InboxContent({ canWrite }: { canWrite: boolean }) {
     <span className="min-w-0 flex-1 truncate">{copy(entry.label)}</span><span className="tabular-nums text-xs font-semibold">{counts?.[entry.count] || ''}</span></button>;
   const empty = counts !== null && (counts[QUEUES.find((entry) => entry.id === queue)!.count] ?? 0) === 0;
   return <div className="min-w-0 space-y-5">
-    <header><h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><Inbox className="size-5 text-primary" aria-hidden="true" />{copy('Inbox')}</h1><p className="mt-1 text-sm text-muted-foreground">{copy('Everything waiting on a person, oldest first. We answer within 48 hours.')} <span className="hidden lg:inline">{copy('Keys: J and K move, A applies, R rejects.')}</span></p></header>
-    {run && <div className="flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 px-4 py-2.5 text-sm" role="status"><span className="font-medium text-primary">{copy('Working through everything that waits, queue by queue.')}</span><span className="flex-1" />{nextQueue && <Button size="sm" variant="outline" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next queue')}: {copy(nextQueue.label)}</Button>}<Button size="sm" variant="ghost" data-ro-allow="true" onClick={() => open(queue, false)}>{copy('Stop')}</Button></div>}
+    <header><h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><Inbox className="size-5 text-primary" aria-hidden="true" />{copy('Inbox')}</h1><p className="mt-1 max-w-[72ch] text-sm text-muted-foreground">{copy('Everything waiting on a person, oldest first. We answer within 48 hours.')} <span className="hidden lg:inline">{copy('Keys: J and K move, A applies, R rejects.')}</span></p></header>
+    {run && <div className="flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 px-4 py-2.5 text-sm" role="status"><span className="font-medium text-primary">{copy('Working through everything that waits, queue by queue.')}</span><span className="flex-1" />{nextQueue && <KitButton size="sm" variant="soft" className="bg-content" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next queue')}: {copy(nextQueue.label)}</KitButton>}<KitButton size="sm" variant="quiet" data-ro-allow="true" onClick={() => open(queue, false)}>{copy('Stop')}</KitButton></div>}
     <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)]">
       <nav aria-label={copy('Inbox lists')} className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:block lg:space-y-0.5 lg:self-start lg:rounded-2xl lg:bg-card lg:p-2 lg:shadow-sm">
         <p className="hidden px-2.5 pt-1 pb-1.5 text-xs text-muted-foreground lg:block">{copy('Waiting on you, 48 hours each')}</p>
@@ -68,14 +89,14 @@ function InboxContent({ canWrite }: { canWrite: boolean }) {
         {queue === 'corrections' && <Corrections canWrite={canWrite} />}
         {queue === 'reports' && <Reports canWrite={canWrite} />}
         {queue === 'renewals' && <RenewalsPage canWrite={canWrite} />}
-        {queue === 'complete-to-publish' && <Card><CardHeader><CardTitle>{copy('Complete to publish')}</CardTitle></CardHeader><CardContent><CompleteToPublish /></CardContent></Card>}
-        {queue === 'missing-price' && <Card><CardHeader><CardTitle>{copy('Missing price')}</CardTitle></CardHeader><CardContent><MissingCheck check="price" /></CardContent></Card>}
+        {queue === 'complete-to-publish' && <LegacyCard title="Complete to publish"><CompleteToPublish /></LegacyCard>}
+        {queue === 'missing-price' && <LegacyCard title="Missing price"><MissingCheck check="price" /></LegacyCard>}
         {queue === 'no-hours' && <PlacesWithoutHours />}
         {queue === 'owner-requests' && <OwnerRequests canWrite={canWrite} />}
-        {queue === 'photos' && <Card><CardHeader><CardTitle>{copy('Owner photos')}</CardTitle></CardHeader><CardContent><PendingPhotos canWrite={canWrite} /></CardContent></Card>}
+        {queue === 'photos' && <LegacyCard title="Owner photos"><PendingPhotos canWrite={canWrite} /></LegacyCard>}
         {queue === 'lister-documents' && <GoTo title="Host papers" text="ID and license papers sent by hosts wait in the Marketplace." href="/dashboard/marketplace?tab=listers&listers-kyc=pending" action="Review the papers" />}
         {queue === 'trip-reports' && <GoTo title="Trip reports" text="Customer reports about trips are closed in the Marketplace." href="/dashboard/marketplace?tab=reports" action="Open trip reports" />}
-        {empty && nextQueue && <Button variant="outline" size="sm" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next')}: {copy(nextQueue.label)} ({counts?.[nextQueue.count]})</Button>}
+        {empty && nextQueue && <KitButton variant="soft" size="sm" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next')}: {copy(nextQueue.label)} ({counts?.[nextQueue.count]})</KitButton>}
       </div>
     </div>
   </div>;
@@ -106,23 +127,44 @@ function useInboxKeys(content: React.RefObject<HTMLDivElement | null>) {
   }, [content]);
 }
 
-/** A list card: loading, a missing route (backend not deployed yet), an error with Retry, empty, or rows; the count is the server's. */
+/** Skeleton cards shaped like the queue's cards: never a centred spinner (vimpeccable §0b). */
+function SkeletonCards({ cards = 4 }: { cards?: number }) {
+  return <div className="grid grid-cols-1 gap-3 min-[1280px]:grid-cols-2 min-[1920px]:grid-cols-3">
+    {Array.from({ length: cards }, (_, i) => (
+      <div key={i} role="status" className="rounded-2xl bg-grouped p-4">
+        <span className="block h-4 w-1/3 animate-pulse rounded-full bg-fill-strong motion-reduce:animate-none" />
+        <span className="mt-3 block h-9 animate-pulse rounded-xl bg-fill-strong motion-reduce:animate-none" style={{ width: '88%' }} />
+        <span className="mt-2 block h-9 animate-pulse rounded-xl bg-fill-strong motion-reduce:animate-none" style={{ width: '64%' }} />
+      </div>
+    ))}
+  </div>;
+}
+
+/**
+ * A list card: skeleton cards, a missing route (backend not deployed yet), an error with Try again,
+ * an empty state that teaches the next step, or rows; the count is the server's, shown as a chip.
+ * Rows render through `render` in the queue's grid (1 column, 2 from 1280 px, 3 from 1920 px).
+ */
 function InboxList<T>({ title, empty, resource, render, more }: { title: string; empty: string; resource: ReturnType<typeof useSubscriberResource<InboxPage<T>>>; render: (rows: T[]) => React.ReactNode; more?: () => void }) {
   const copy = useDashboardCopy();
   const rows = resource.data?.rows ?? [];
   const total = resource.data?.total ?? 0;
   const status = resource.error instanceof AdminApiError ? resource.error.status : 0;
-  return <Card><CardHeader><CardTitle>{copy(title)}{total > 0 && <span className="ms-2 font-normal text-muted-foreground tabular-nums">{total}</span>}</CardTitle></CardHeader><CardContent>
-    {resource.loading ? <LoadingState />
+  return <section aria-label={copy(title)} className="min-w-0 space-y-3">
+    <header className="flex flex-wrap items-center gap-2">
+      <h2 className="text-title font-bold">{copy(title)}</h2>
+      {total > 0 && <Chip tone="neutral" className="tabular-nums">{total}</Chip>}
+    </header>
+    {resource.loading ? <SkeletonCards />
       : status === 404 ? <p className="text-sm text-muted-foreground">{copy('This list is not on the server yet. It fills in here as soon as the backend sends it.')}</p>
       : status === 503 ? <p className="text-sm text-muted-foreground">{copy('This list is switched off on this server.')}</p>
-      : resource.error ? <RequestError message={copy('Could not load this list.')} retry={() => { void resource.refetch(); }} />
-      : !rows.length ? <p className="text-sm text-muted-foreground">{copy(empty)}</p>
-      : <div>{render(rows)}{more && rows.length < total && <Button className="mt-3" variant="outline" size="sm" data-ro-allow="true" onClick={more}>{copy('Show the next 100')}</Button>}</div>}
-  </CardContent></Card>;
+      : resource.error ? <ErrorState retryLabel={copy('Try again')} message={copy('Could not load this list.')} onRetry={() => { void resource.refetch(); }} />
+      : !rows.length ? <EmptyState title={copy(empty)} />
+      : <div className="grid grid-cols-1 gap-3 min-[1280px]:grid-cols-2 min-[1920px]:grid-cols-3">{render(rows)}{more && rows.length < total && <KitButton variant="soft" className="col-span-full w-fit" data-ro-allow="true" onClick={more}>{copy('Show the next 100')}</KitButton>}</div>}
+  </section>;
 }
 
-/** Age since it arrived; past the 48 h promise it turns red and says so (never colour alone). */
+/** Age since it arrived, with the clock icon; past the 48 h promise the words say so (never colour alone). */
 function Age({ createdAt }: { createdAt: string }) {
   const { text, lang } = useSubscriberText();
   const [now, setNow] = React.useState(() => Date.now());
@@ -132,14 +174,21 @@ function Age({ createdAt }: { createdAt: string }) {
   const late = hours >= PROMISE_HOURS;
   const age = hours < 1 ? text('Under 1 hour ago', 'من أقل من ساعة') : hours < 48 ? text(`${hours} h ago`, `من ${hours} ساعة`) : text(`${Math.floor(hours / 24)} days ago`, `من ${Math.floor(hours / 24)} يوم`);
   const full = new Intl.DateTimeFormat(lang === 'ar' ? AR_LOCALE : 'en-US', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short', hour12: true }).format(new Date(createdAt));
-  return <span title={full} className={`inline-flex items-center gap-1 ${late ? 'font-medium text-destructive' : 'text-muted-foreground'}`}><Clock className="size-3.5" aria-hidden="true" />{age}{late && <span>{text('Past the 48 h promise', 'تعدّى وعد الـ 48 ساعة')}</span>}</span>;
+  return <CardMeta>
+    <Chip tone={late ? 'carnelian' : 'basalt'} icon={<Clock aria-hidden />} title={full}>{age}</Chip>
+    {late && <Chip tone="carnelian" title={full}>{text('Past the 48 h promise', 'تعدّى وعد الـ 48 ساعة')}</Chip>}
+  </CardMeta>;
 }
 
 export const KIND_LABELS: Record<CorrectionRow['kind'], string> = { hours: 'Hours', location: 'Location', phone: 'Phone', closed: 'Closed for good', photos: 'Photos', prices: 'Prices', name: 'Name', other: 'Something else' };
 const SOURCE_LABELS: Record<CorrectionRow['source'], string> = { visit: 'Was there', staff: 'Works there', online: 'Saw it online' };
 
-/** The Apply and Reject dialogs of one customer correction. The Inbox and a place's Quality tab open the same ones, on the same rows. */
-export function correctionDialogs(copy: (value: string) => string, id: string, refetch: () => Promise<unknown>): { apply: ActionSpec; reject: ActionSpec } {
+/**
+ * The Apply and Reject dialogs of one customer correction. The Inbox and a place's Quality tab open
+ * the same ones, on the same rows. `name` (the Inbox passes the place's name) only makes the success
+ * toast name the place; without it the words are exactly as before.
+ */
+export function correctionDialogs(copy: (value: string) => string, id: string, refetch: () => Promise<unknown>, name?: string): { apply: ActionSpec; reject: ActionSpec } {
   const decide = async (run: () => Promise<unknown>, done: (result: unknown) => string) => {
     let result: unknown;
     try { result = await run(); }
@@ -151,8 +200,12 @@ export function correctionDialogs(copy: (value: string) => string, id: string, r
     await refetch();
   };
   return {
-    apply: { title: copy('Apply this correction?'), description: copy('A clear phone, name, pin or full week of hours replaces the place’s value at once. Anything else is marked applied, and you make the change on the place page.'), submit: () => decide(() => applyCorrection(id), (result) => (result as { written?: boolean } | null)?.written ? 'Applied. Live on the website now.' : 'Marked as applied. Nothing was written to the place: make the change on the place page.') },
-    reject: { title: copy('Reject this correction?'), description: copy('Your reply is kept with the correction. The sender cannot read replies yet.'), fields: [{ name: 'reply', label: copy('Reply (one line)'), required: true }], submit: (values) => decide(() => rejectCorrection(id, String(values.reply).trim()), () => 'Rejected. Your reply is kept with it.') },
+    apply: { title: copy('Apply this correction?'), description: copy('A clear phone, name, pin or full week of hours replaces the place’s value at once. Anything else is marked applied, and you make the change on the place page.'), submit: () => decide(() => applyCorrection(id), (result) => {
+      const written = (result as { written?: boolean } | null)?.written;
+      if (name) return written ? copy('Applied to {name}. Live on the website now.').replace('{name}', name) : copy('Marked {name} as applied. Nothing was written to the place: make the change on the place page.').replace('{name}', name);
+      return written ? 'Applied. Live on the website now.' : 'Marked as applied. Nothing was written to the place: make the change on the place page.';
+    }) },
+    reject: { title: copy('Reject this correction?'), description: copy('Your reply is kept with the correction. The sender cannot read replies yet.'), fields: [{ name: 'reply', label: copy('Reply (one line)'), required: true }], submit: (values) => decide(() => rejectCorrection(id, String(values.reply).trim()), () => name ? copy('Rejected {name}. Your reply is kept with it.').replace('{name}', name) : 'Rejected. Your reply is kept with it.') },
   };
 }
 
@@ -163,25 +216,45 @@ function Corrections({ canWrite }: { canWrite: boolean }) {
   const load = React.useCallback(() => loadInbox<CorrectionRow>('corrections', pages), [pages]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
-  const dialogs = (id: string) => correctionDialogs(copy, id, resource.refetch);
+  // The pressed queue's Apply pill stays busy while its dialog talks to the server.
+  const [savingId, setSavingId] = React.useState<string | null>(null);
+  const decide = (row: CorrectionRow, spec: ActionSpec) => setAction({ ...spec, submit: async (values, key) => { setSavingId(row.id); try { await spec.submit(values, key); } finally { setSavingId(null); } } });
+  const dialogs = (row: CorrectionRow) => correctionDialogs(copy, row.id, resource.refetch, pick(row.placeName ?? '', row.placeNameEn ?? null) || copy('Place'));
   return <>
-    <InboxList title="Corrections" empty="No corrections are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row, index) => {
+    <InboxList title="Corrections" empty="No corrections waiting. New ones land here." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
       const place = pick(row.placeName ?? '', row.placeNameEn ?? null) || copy('Place');
-      // Rows arrive grouped per place, the place with the most open corrections first.
-      const firstOfPlace = index === 0 || rows[index - 1].placeId !== row.placeId;
-      return <div key={row.id}>{firstOfPlace && <p className="flex items-center gap-2 pt-4 pb-1 text-sm font-semibold"><Link className="underline-offset-4 hover:underline" href={`/dashboard/places/${row.placeId}`}>{place}</Link>{(row.placeOpen ?? 1) > 1 && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-primary tabular-nums">{row.placeOpen} {copy('open corrections')}</span>}</p>}<div data-inbox-row className="-mx-2 rounded-lg border-b px-2 py-3 last:border-b-0 data-[selected=true]:bg-brand-50"><RecordRow actions={canWrite && <div className="flex gap-2">
-        <Button size="sm" variant="outline" data-key="a" onClick={() => setAction(dialogs(row.id).apply)}><Check aria-hidden="true" />{copy('Apply')}</Button>
-        <Button size="sm" variant="ghost" data-key="r" onClick={() => setAction(dialogs(row.id).reject)}><X aria-hidden="true" />{copy('Reject')}</Button>
-      </div>}>
-        <div className="flex min-w-0 gap-3"><div className="min-w-0 space-y-1.5">
-          <p className="text-sm"><Link className="font-medium underline-offset-4 hover:underline" href={`/dashboard/places/${row.placeId}`}>{place}</Link> <span className="text-muted-foreground">{copy(KIND_LABELS[row.kind] ?? 'Something else')}</span></p>
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm"><dt className="text-muted-foreground">{copy('Now')}</dt><dd className="min-w-0 break-words"><SubmissionValue value={row.current} /></dd><dt className="text-muted-foreground">{copy('Suggested')}</dt><dd className="min-w-0 break-words font-medium"><SubmissionValue value={row.answer} /></dd></dl>
-          <SubmissionMedia media={row.media ?? []} photoUrl={row.photoUrl} />
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm"><span className="text-muted-foreground">{copy(SOURCE_LABELS[row.source] ?? 'Saw it online')}</span>{row.reporter && <span className="text-muted-foreground tabular-nums">{copy('Sender')}: {row.reporter.total} {copy('sent')}, {row.reporter.applied} {copy('applied')}, {row.reporter.rejected} {copy('rejected')}</span>}<Age createdAt={row.createdAt} /></p>
-        </div></div>
-      </RecordRow></div></div>;
+      const busy = savingId === row.id;
+      return <QueueCard key={row.id} className="space-y-3">
+        <CardHead
+          name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.placeId}`}>{place}</Link>}
+          chips={<>
+            <Chip tone="lapis">{copy(KIND_LABELS[row.kind] ?? 'Something else')}</Chip>
+            {(row.placeOpen ?? 1) > 1 && <Chip tone="neutral" className="tabular-nums">{row.placeOpen} {copy('open corrections')}</Chip>}
+          </>}
+          actions={canWrite && <>
+            <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => decide(row, dialogs(row).apply)}>{copy('Apply')}</KitButton>
+            <KitButton variant="soft" size="sm" data-key="r" icon={<X aria-hidden />} disabled={busy} onClick={() => decide(row, dialogs(row).reject)}>{copy('Reject')}</KitButton>
+          </>}
+        />
+        <div className="hm-grp">
+          <div className="flex min-h-[2.375rem] items-center gap-3 px-3 py-1.5">
+            <span className="w-24 shrink-0 text-meta text-tertiary">{copy('Now')}</span>
+            <div className="min-w-0 flex-1 text-body tabular-nums"><SubmissionValue value={row.current} /></div>
+          </div>
+          <div className="flex min-h-[2.375rem] items-center gap-3 px-3 py-1.5">
+            <span className="w-24 shrink-0 text-meta text-tertiary">{copy('Suggested')}</span>
+            <div className="min-w-0 flex-1 text-body tabular-nums font-medium"><SubmissionValue value={row.answer} /></div>
+          </div>
+        </div>
+        <SubmissionMedia media={row.media ?? []} photoUrl={row.photoUrl} />
+        <CardMeta>
+          <Chip tone="faience">{copy(SOURCE_LABELS[row.source] ?? 'Saw it online')}</Chip>
+          {row.reporter && <Chip tone="neutral" className="tabular-nums">{copy('{sent} sent · {applied} applied · {rejected} rejected').replace('{sent}', String(row.reporter.total)).replace('{applied}', String(row.reporter.applied)).replace('{rejected}', String(row.reporter.rejected))}</Chip>}
+          <Age createdAt={row.createdAt} />
+        </CardMeta>
+      </QueueCard>;
     })} />
-    <ActionDialog action={action} onClose={() => setAction(null)} />
+    <KitActionDialog action={action} onClose={() => setAction(null)} />
   </>;
 }
 
@@ -193,34 +266,55 @@ function Reports({ canWrite }: { canWrite: boolean }) {
   const load = React.useCallback(() => loadInbox<AppReportRow>('reports', pages), [pages]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
+  const [savingId, setSavingId] = React.useState<string | null>(null);
   const close = (row: AppReportRow) => setAction({
     title: copy('Close this report?'),
     description: copy('A reply is optional and kept with the report. The sender cannot read replies yet.'),
     fields: [{ name: 'reply', label: copy('Reply (optional)') }],
     submit: async (values) => {
-      try { await closeReport(row.id, String(values.reply ?? '').trim()); }
-      catch (caught) { if (caught instanceof AdminApiError && caught.status === 409) { void resource.refetch(); throw new Error(copy('Someone already closed this report.')); } throw caught; }
-      toast.success(copy('Closed.'));
-      await resource.refetch();
+      setSavingId(row.id);
+      try {
+        try { await closeReport(row.id, String(values.reply ?? '').trim()); }
+        catch (caught) { if (caught instanceof AdminApiError && caught.status === 409) { void resource.refetch(); throw new Error(copy('Someone already closed this report.')); } throw caught; }
+        toast.success(copy('Closed.'));
+        await resource.refetch();
+      } finally { setSavingId(null); }
     },
   });
   return <>
-    <InboxList title="Reports" empty="No reports are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => <div key={row.id} className="border-b py-3 last:border-b-0"><RecordRow actions={canWrite && <Button size="sm" variant="outline" data-key="a" onClick={() => close(row)}><Check aria-hidden="true" />{copy('Close')}</Button>}><div className="flex min-w-0 gap-3"><div className="min-w-0 space-y-1">
-      <p className="text-sm font-medium">{copy(REPORT_LABELS[row.kind] ?? 'Something else')}</p>
-      <p dir="auto" className="whitespace-pre-line break-words text-sm">{row.text}</p>
-      <SubmissionMedia media={row.media ?? []} photoUrl={row.photoUrl} />
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm"><Age createdAt={row.createdAt} />{deviceText(row.device) && <span className="text-muted-foreground">{copy('Sent from')} <span dir="ltr">{deviceText(row.device)}</span></span>}</p>
-    </div></div></RecordRow></div>)} />
-    <ActionDialog action={action} onClose={() => setAction(null)} />
+    <InboxList title="Reports" empty="No reports are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
+      const busy = savingId === row.id;
+      return <QueueCard key={row.id} className="space-y-3">
+        <CardHead
+          name={copy(REPORT_LABELS[row.kind] ?? 'Something else')}
+          actions={canWrite && <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => close(row)}>{copy('Close')}</KitButton>}
+        />
+        <p dir="auto" className="hm-msg text-body text-hm-secondary">{row.text}</p>
+        <SubmissionMedia media={row.media ?? []} photoUrl={row.photoUrl} />
+        <CardMeta>
+          <Age createdAt={row.createdAt} />
+          {deviceText(row.device) && <Chip tone="basalt"><span dir="ltr">{deviceText(row.device)}</span></Chip>}
+        </CardMeta>
+      </QueueCard>;
+    })} />
+    <KitActionDialog action={action} onClose={() => setAction(null)} />
   </>;
 }
 
 function PlacesWithoutHours() {
   const copy = useDashboardCopy();
+  const { pick } = useSubscriberText();
   const [pages, setPages] = React.useState(1);
   const load = React.useCallback(() => loadInbox<NoHoursRow>('no_hours', pages), [pages]);
   const resource = useSubscriberResource(load);
-  return <InboxList title="Places without hours" empty="Every live place has its opening hours." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => <div key={row.id} className="border-b py-2 last:border-b-0"><RecordRow align="center" actions={<Button size="sm" variant="outline" data-ro-allow="true" nativeButton={false} render={<Link href={`/dashboard/places/${row.id}?tab=hours`} />}>{copy('Add hours')}</Button>}><RecordCell nameAr={row.name} nameEn={row.nameEn ?? null} thumbnail={placeCover(row)} /></RecordRow></div>)} />;
+  return <InboxList title="Places without hours" empty="Every live place has its opening hours." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => (
+    <QueueCard key={row.id}>
+      <CardHead
+        name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.id}`}>{pick(row.name, row.nameEn ?? null) || copy('Place')}</Link>}
+        actions={<Link className={buttonClass({ variant: 'soft', size: 'sm' })} data-ro-allow="true" href={`/dashboard/places/${row.id}?tab=hours`}>{copy('Add hours')}</Link>}
+      />
+    </QueueCard>
+  ))} />;
 }
 
 const REQUEST_LABELS: Record<'category' | 'location' | 'city' | 'other', string> = { category: 'Change the category', location: 'Move the pin', city: 'Change the city', other: 'Something else' };
@@ -232,22 +326,109 @@ function OwnerRequests({ canWrite }: { canWrite: boolean }) {
   const load = React.useCallback(() => loadSubmissions({ type: 'owner_request', status: 'open', sort: 'oldest' }, pages, 100), [pages]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
+  const [savingId, setSavingId] = React.useState<string | null>(null);
   const reply = (row: SubmissionRow, state: 'done' | 'declined') => setAction({
     title: copy(state === 'done' ? 'Mark this request done?' : 'Decline this request?'),
     description: copy('The owner sees your reply in the portal.'),
     destructive: state === 'declined',
     fields: [{ name: 'reply', label: copy('Reply (one line)'), required: true }],
-    submit: async (values) => { await replyOwnerRequest(row.id, state, String(values.reply).trim()); toast.success(copy('Reply sent to the owner.')); await resource.refetch(); },
+    submit: async (values) => {
+      setSavingId(row.id);
+      try { await replyOwnerRequest(row.id, state, String(values.reply).trim()); toast.success(copy('Reply sent to the owner.')); await resource.refetch(); }
+      finally { setSavingId(null); }
+    },
   });
   return <>
-    <InboxList title="Owner requests" empty="No owner requests are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => <div key={row.id} className="border-b py-3 last:border-b-0"><RecordRow actions={canWrite && <div className="flex gap-2"><Button size="sm" variant="outline" data-key="a" onClick={() => reply(row, 'done')}><Check aria-hidden="true" />{copy('Done')}</Button><Button size="sm" variant="ghost" data-key="r" onClick={() => reply(row, 'declined')}><X aria-hidden="true" />{copy('Decline')}</Button></div>}>
-      <div className="min-w-0 space-y-1"><p className="text-sm"><Link className="font-medium underline-offset-4 hover:underline" href={`/dashboard/places/${row.placeId}`}>{pick(row.placeName ?? '', row.placeNameEn) || copy('Open the place')}</Link> <span className="text-muted-foreground">{copy(REQUEST_LABELS[row.kind as keyof typeof REQUEST_LABELS] ?? 'Something else')}</span></p><p dir="auto" className="whitespace-pre-line break-words text-sm">{row.detail.message}</p><p className="text-sm"><Age createdAt={row.createdAt} /></p></div>
-    </RecordRow></div>)} />
-    <ActionDialog action={action} onClose={() => setAction(null)} />
+    <InboxList title="Owner requests" empty="No owner requests are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
+      const busy = savingId === row.id;
+      return <QueueCard key={row.id} className="space-y-3">
+        <CardHead
+          name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.placeId}`}>{pick(row.placeName ?? '', row.placeNameEn) || copy('Open the place')}</Link>}
+          chips={<Chip tone="amethyst">{copy(REQUEST_LABELS[row.kind as keyof typeof REQUEST_LABELS] ?? 'Something else')}</Chip>}
+          actions={canWrite && <>
+            <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => reply(row, 'done')}>{copy('Done')}</KitButton>
+            <KitButton variant="soft" size="sm" data-key="r" icon={<X aria-hidden />} disabled={busy} onClick={() => reply(row, 'declined')}>{copy('Decline')}</KitButton>
+          </>}
+        />
+        <p dir="auto" className="hm-msg text-body text-hm-secondary">{row.detail.message}</p>
+        <Age createdAt={row.createdAt} />
+      </QueueCard>;
+    })} />
+    <KitActionDialog action={action} onClose={() => setAction(null)} />
   </>;
+}
+
+/** The kit's Sheet/Dialog for the queue confirmations (Apply, Reject, Close, Done, Decline). */
+function KitActionDialog({ action, onClose }: { action: ActionSpec | null; onClose: () => void }) {
+  return action ? <ActiveKitActionDialog key={`${action.title}-${JSON.stringify(action.fields)}`} action={action} onClose={onClose} /> : null;
+}
+
+function ActiveKitActionDialog({ action, onClose }: { action: ActionSpec; onClose: () => void }) {
+  const [idempotencyKey] = React.useState(() => crypto.randomUUID());
+  const submitting = React.useRef(false);
+  const { text, lang } = useSubscriberText();
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
+  const [values, setValues] = React.useState<Record<string, string | boolean>>(() => Object.fromEntries((action.fields ?? []).map((field) => [field.name, field.value ?? (field.type === 'checkbox' ? false : '')])));
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!action || submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setError(''); setFieldErrors({});
+    try {
+      await action.submit(values, idempotencyKey);
+      onClose();
+    } catch (caught) {
+      const validation = subscriberInlineErrors(caught, lang);
+      setFieldErrors(validation.fields); setError(validation.message);
+    } finally { submitting.current = false; setBusy(false); }
+  };
+  return <Sheet open={Boolean(action)} onOpenChange={(open) => { if (!open && !busy) onClose(); }} title={action.title} description={action.description ?? text('Changes are saved only after confirmation.', 'لن يتم حفظ التغييرات إلا بعد التأكيد.')}
+    footer={<>
+      <KitButton variant="quiet" disabled={busy} onClick={onClose}>{text('Back', 'رجوع')}</KitButton>
+      <KitButton type="submit" form="kit-action-form" variant={action.destructive ? 'danger' : 'primary'} pending={busy}>{busy ? text('Saving…', 'جارٍ الحفظ…') : text('Confirm', 'تأكيد')}</KitButton>
+    </>}>
+    <form id="kit-action-form" onSubmit={submit} className="space-y-4">
+      <fieldset disabled={busy} className="space-y-4">
+        {(action.fields ?? []).map((field: ActionField) => <Field key={field.name} label={field.label} error={fieldErrors[field.name]} required={field.required} optional={!field.required && field.type !== 'checkbox' && undefined}>
+          {field.type === 'textarea' ? <textarea className="hm-field" required={field.required} value={String(values[field.name] ?? '')} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })} />
+            : field.type === 'checkbox' ? null
+            : <Input type={field.type ?? 'text'} placeholder={field.placeholder} required={field.required} dir={field.type === 'tel' ? 'ltr' : undefined} value={String(values[field.name] ?? '')} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })} />}
+        </Field>)}
+      </fieldset>
+      {error && <RequestError message={error} />}
+    </form>
+  </Sheet>;
+}
+
+/** Field errors inline under the field (VALIDATION_ERROR), anything else as one plain line. */
+function subscriberInlineErrors(error: unknown, lang: 'ar' | 'en') {
+  const fields: Record<string, string> = {};
+  let message = '';
+  if (error instanceof AdminApiError && error.code === 'VALIDATION_ERROR') {
+    for (const [name, messageText] of Object.entries(error.fields)) fields[name] = messageText;
+  } else if (error instanceof Error && error.message && error.message !== 'Failed to fetch') {
+    message = error.message;
+  }
+  const fallback = lang === 'ar' ? 'تعذر إكمال الطلب. تحقق من الاتصال ثم أعد المحاولة.' : 'Request failed. Check your connection and retry.';
+  return { fields, message: message || fallback };
+}
+
+/** The queues that keep their own page-level card until phase 2. */
+function LegacyCard({ title, children }: { title: string; children: React.ReactNode }) {
+  const copy = useDashboardCopy();
+  return <section className="min-w-0 space-y-3">
+    <header className="flex flex-wrap items-center gap-2"><h2 className="text-title font-bold">{copy(title)}</h2></header>
+    <div className="rounded-2xl bg-content p-4 shadow-[0_0_0_1px_var(--line)]">{children}</div>
+  </section>;
 }
 
 function GoTo({ title, text, href, action }: { title: string; text: string; href: string; action: string }) {
   const copy = useDashboardCopy();
-  return <Card><CardHeader><CardTitle>{copy(title)}</CardTitle></CardHeader><CardContent className="space-y-4"><p className="text-sm text-muted-foreground">{copy(text)}</p><Button variant="outline" data-ro-allow="true" nativeButton={false} render={<Link href={href} />}>{copy(action)}</Button></CardContent></Card>;
+  return <LegacyCard title={title}>
+    <p className="max-w-[72ch] text-sm text-muted-foreground">{copy(text)}</p>
+    <Link className={`${buttonClass({ variant: 'soft' })} mt-3`} data-ro-allow="true" href={href}>{copy(action)}</Link>
+  </LegacyCard>;
 }
