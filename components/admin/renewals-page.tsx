@@ -8,10 +8,14 @@ import { renewalsApi, type RenewalPreview, type RenewalOutcome, type RenewalStat
 import type { Subscriber } from '@/lib/api/subscribers';
 import { renewalError } from '@/lib/renewal-error';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
-import { Card, CardContent } from '@/components/ui/card';
+import { Clock } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button as KitButton } from '@/components/hallmark/button';
+import { Chip } from '@/components/hallmark/chip';
+import { Checkbox } from '@/components/hallmark/controls';
+import { Row } from '@/components/hallmark/list';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Badge } from '@/components/ui/badge';
+import { CARD_GRID, CardHead, CardMeta, QueueCard } from './inbox-cards';
 import { RecordList, useListAddress } from './record-list';
 import { RecordCell } from './record-cell';
 import { SubscriberBrand } from './subscriber-brand';
@@ -78,6 +82,8 @@ export function RenewalsPage({ canWrite }: { canWrite: boolean }) {
       else {
         const response = await renewalsApi.apply(preview.ids, preview.data.planDigest);
         setOutcomes(response.outcomes);
+        const done = response.outcomes.filter(row => row.status === 'confirmed').map(row => requests.find(request => request.id === row.id)).filter(request => request !== undefined);
+        if (done.length) toast.success(done.length === 1 ? text(`Renewal confirmed for ${pick(done[0].place.name, done[0].place.nameEn)}`, `اتأكّد تجديد ${pick(done[0].place.name, done[0].place.nameEn)}`) : text(`${done.length} renewals confirmed, including ${pick(done[0].place.name, done[0].place.nameEn)}`, `اتأكّد ${done.length} تجديدات منها ${pick(done[0].place.name, done[0].place.nameEn)}`));
         setSelected(current => current.filter(id => !response.outcomes.some(row => row.id === id && row.status === 'confirmed')));
         setPreview(null);
         if (!await resource.refreshAfterSave()) setError(text('Some requests were saved; refresh failed. Do not repeat confirmations.', 'حُفظت بعض الطلبات لكن تعذر التحديث. لا تكرر التأكيدات.'));
@@ -91,15 +97,35 @@ export function RenewalsPage({ canWrite }: { canWrite: boolean }) {
     <header className="flex flex-wrap justify-between gap-3"><div><h2 className="text-xl font-semibold">{text('Renewals', 'التجديدات')}</h2><p className="max-w-prose text-sm text-muted-foreground">{text('Oldest first. We promise a review within 24 hours; a submission is not a payment.', 'الأقدم أولاً. نلتزم بالمراجعة خلال 24 ساعة؛ إرسال الطلب ليس إثباتاً لاستلام المال.')}</p></div><PageActions form actions={[{ label: 'Record cash renewal', onClick: () => setCash(true), allowed: canWrite, disabled: busy }]} /></header>
     {resource.error && <RequestError message={renewalError(resource.error, lang)} retry={() => { void resource.refetch(); }} />}
     {context.error && <p role="status" className="text-sm text-muted-foreground">{text('Subscriber brand details could not load. The queue is still available.', 'تعذر تحميل تفاصيل علامات المشتركين. قائمة الطلبات ما زالت متاحة.')}</p>}
-    <Card><CardContent><RecordList scope="renewals" address={address} records={requests} busy={resource.loading} empty="No renewal requests match these choices." searchText={row => `${row.subscriber.name} ${row.place.name} ${row.place.nameEn ?? ''} ${row.note ?? ''}`} filters={[
+    <RecordList scope="renewals" address={address} records={requests} busy={resource.loading} empty="No renewal requests match these choices." searchText={row => `${row.subscriber.name} ${row.place.name} ${row.place.nameEn ?? ''} ${row.note ?? ''}`} filters={[
       { key: 'state', label: 'All renewal states', options: ['submitted', 'needs_proof', 'confirmed', 'rejected'].map(value => ({ value, label: statusText(value as RenewalStatus) })), value: row => row.status },
       { key: 'method', label: 'All payment methods', options: methods, value: row => row.method },
       { key: 'age', label: 'Any waiting time', options: [{ value: 'overdue', label: 'Older than 24 hours' }, { value: 'recent', label: 'Within 24 hours' }], value: row => row.olderThan24h ? 'overdue' : 'recent' },
-    ]} render={visible => <div className="divide-y">{visible.map(row => <article key={row.id} className="flex min-h-14 min-w-0 flex-wrap items-start gap-3 py-4" data-renewal-id={row.id}>
-      {canWrite && <Checkbox aria-label={`${text('Select renewal', 'اختيار التجديد')} ${row.subscriber.name}`} checked={selected.includes(row.id)} disabled={busy || row.status !== 'submitted' || selected.length >= 100 && !selected.includes(row.id)} onCheckedChange={checked => toggle(row.id, Boolean(checked))} />}
-      <div className="min-w-0 flex-1 basis-48"><Link href={`/dashboard/money/owners/${row.subscriberId}`}><RecordCell name={row.subscriber.name} chips={<SubscriberBrand isBrand={subscribers.get(row.subscriberId)?.isBrand} />} context={pick(row.place.name, row.place.nameEn)} /></Link><p className="mt-2 text-sm">{copy(row.plan === 'owner_plus' ? 'Owner Plus' : 'Owner')} {row.months} {text('months', 'أشهر')}</p><p className="text-sm"><MoneyText value={row.claimedAmount} /> {copy(methods.find(method => method.value === row.method)?.label ?? '')}</p><p className="text-sm text-muted-foreground"><time dateTime={row.createdAt}>{renewalSentLabel(row.createdAt, lang)}</time> {renewalWaitLabel(row.createdAt, lang)} {copy(row.olderThan24h ? 'Older than 24 hours' : 'Within 24 hours')}</p><p className="text-sm text-muted-foreground">{row.hasProof ? text('Private proof attached', 'إثبات خاص مرفق') : row.method === 'cash' ? text('No receipt picture attached.', 'لا توجد صورة إيصال مرفقة.') : text('No picture: sent on WhatsApp', 'لا توجد صورة: أُرسلت على واتساب')}</p></div>
-      <div className="flex flex-wrap items-center gap-2"><Badge variant={row.olderThan24h && row.status === 'submitted' ? 'destructive' : 'outline'}>{statusText(row.status)}</Badge><Button type="button" variant="outline" data-ro-allow="true" onClick={() => open(row.id)}>{text('Open request', 'فتح الطلب')}</Button></div>
-    </article>)}</div>} /></CardContent></Card>
+    ]} render={visible => <div className={CARD_GRID}>{visible.map(row => {
+      const late = row.olderThan24h && row.status === 'submitted';
+      const place = pick(row.place.name, row.place.nameEn);
+      const plan = `${copy(row.plan === 'owner_plus' ? 'Owner Plus' : 'Owner')} ${row.months} ${text('months', 'أشهر')}`;
+      return <QueueCard key={row.id} className="space-y-3" data-renewal-id={row.id}>
+        <CardHead
+          name={<span className="flex min-w-0 items-center gap-2">
+            {canWrite && <Checkbox label={<span className="sr-only">{`${text('Select renewal', 'اختيار التجديد')} ${row.subscriber.name}`}</span>} checked={selected.includes(row.id)} disabled={busy || row.status !== 'submitted' || selected.length >= 100 && !selected.includes(row.id)} onChange={checked => toggle(row.id, checked)} />}
+            <Link className="hm-link min-w-0 truncate font-bold" href={`/dashboard/money/owners/${row.subscriberId}`}>{row.subscriber.name}</Link>
+          </span>}
+          chips={<><SubscriberBrand isBrand={subscribers.get(row.subscriberId)?.isBrand} /><Chip tone={late || row.status === 'rejected' ? 'carnelian' : row.status === 'confirmed' ? 'malachite' : row.status === 'needs_proof' ? 'amber' : 'basalt'}>{statusText(row.status)}</Chip></>}
+          actions={<KitButton variant="primary" size="sm" data-key="a" data-ro-allow="true" onClick={() => open(row.id)}>{text('Open request', 'فتح الطلب')}</KitButton>}
+        />
+        <div className="hm-grp">
+          <Row label={text('Place', 'المكان')}>{place}</Row>
+          <Row label={text('Plan', 'الخطة')}>{plan}</Row>
+          <Row label={text('Amount', 'المبلغ')}><MoneyText value={row.claimedAmount} /> · {copy(methods.find(method => method.value === row.method)?.label ?? '')}</Row>
+        </div>
+        <CardMeta>
+          <Chip tone={late ? 'carnelian' : 'basalt'} icon={<Clock aria-hidden />}><time dateTime={row.createdAt}>{renewalSentLabel(row.createdAt, lang)}</time> {renewalWaitLabel(row.createdAt, lang)}</Chip>
+          <Chip tone={late ? 'carnelian' : 'neutral'}>{copy(row.olderThan24h ? 'Older than 24 hours' : 'Within 24 hours')}</Chip>
+          <Chip tone={row.hasProof ? 'malachite' : 'neutral'}>{row.hasProof ? text('Private proof attached', 'إثبات خاص مرفق') : row.method === 'cash' ? text('No receipt picture attached.', 'لا توجد صورة إيصال مرفقة.') : text('No picture: sent on WhatsApp', 'لا توجد صورة: أُرسلت على واتساب')}</Chip>
+        </CardMeta>
+      </QueueCard>;
+    })}</div>} />
     {!resource.loading && params.has('renewals-request') && !request && <RequestError message={text('This request is outside the current filters. Clear the state and age filters to find it.', 'هذا الطلب خارج المرشحات الحالية. امسح مرشحي الحالة والعمر للعثور عليه.')} />}
     {preview && <section className="space-y-3" data-slot="renewal-bulk-preview"><h3 className="font-semibold">{text('Bulk preview — no amount overrides', 'معاينة جماعية — دون تغيير المبالغ')}</h3><p className="text-sm text-muted-foreground">{text('Each amount and eligibility comes from the backend. Exact new dates are not supplied by this preview.', 'كل مبلغ وقرار أهلية صادر من الخادم. هذه المعاينة لا تعيد التواريخ الجديدة الدقيقة.')}</p><RecordList scope="renewal-preview" records={preview.data.items} searchText={row => requests.find(request => request.id === row.id)?.subscriber.name ?? row.id} filters={[{ key: 'eligible', label: 'All preview results', options: [{ value: 'yes', label: 'Ready to confirm' }, { value: 'no', label: 'Excluded' }], value: row => row.wouldConfirm ? 'yes' : 'no' }]} render={visible => <ul>{visible.map(row => <li key={row.id} className="flex min-h-14 flex-wrap items-center gap-3 border-b py-3"><RecordCell icon="receipt" name={requests.find(request => request.id === row.id)?.subscriber.name ?? row.id} context={row.wouldConfirm ? copy('Ready to confirm') : renewalError(row.reason, lang)} /><MoneyText value={row.amount} /></li>)}</ul>} /><p className="break-all text-xs text-muted-foreground">{text('Preview digest', 'بصمة المعاينة')}: <bdi>{preview.data.planDigest}</bdi></p></section>}
     {outcomes.length > 0 && <section className="space-y-3" data-slot="renewal-bulk-results"><h3 className="font-semibold">{text('Bulk results — each request is independent', 'نتائج المجموعة — كل طلب مستقل')}</h3><RecordList scope="renewal-results" records={outcomes} searchText={row => `${requests.find(request => request.id === row.id)?.subscriber.name ?? row.id} ${row.reason ?? ''}`} filters={[{ key: 'result', label: 'All results', options: [{ value: 'confirmed', label: 'Confirmed' }, { value: 'excluded', label: 'Excluded' }, { value: 'failed', label: 'Failed' }], value: row => row.status }]} render={visible => <ul>{visible.map(row => <li key={row.id} className="min-h-14 border-b py-3"><RecordCell icon="receipt" name={requests.find(request => request.id === row.id)?.subscriber.name ?? row.id} context={row.status === 'confirmed' ? copy('Confirmed') : renewalError(row.reason, lang)} /></li>)}</ul>} /><p className="text-sm text-muted-foreground">{text('Refresh and preview remaining work again. A failure never undoes a confirmed sibling.', 'حدّث الطلبات المتبقية وعاينها مرة أخرى. فشل طلب لا يلغي تأكيد طلب آخر.')}</p></section>}

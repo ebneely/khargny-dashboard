@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { PlaceCheckId, PlacePublish } from "@/lib/api/types";
+import { Chip } from "@/components/hallmark/chip";
 import { useDashboardCopy } from "./dashboard-text";
 
 export const PUBLISH_CHECKS: PlaceCheckId[] = [
@@ -96,14 +97,7 @@ export function MissingChips({
         const text = withProgress(check, publish?.counts, copy);
         return (
           <li key={check}>
-            <span
-              data-check={check}
-              title={text}
-              className="inline-flex h-5 max-w-[190px] items-center gap-1 rounded-md bg-muted px-1.5 text-[11px] leading-none text-muted-foreground"
-            >
-              <Icon className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">{text}</span>
-            </span>
+            <Chip tone="neutral" icon={<Icon aria-hidden="true" />} title={text} className="max-w-[190px]"><span className="truncate" data-check={check}>{text}</span></Chip>
           </li>
         );
       })}

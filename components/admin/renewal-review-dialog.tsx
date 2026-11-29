@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { toast } from 'sonner';
 import { renewalsApi, type RenewalRequest, type RenewalMethod } from '@/lib/api/renewals';
 import { cairoDate, decimalMoney, type Subscription } from '@/lib/api/subscribers';
 import { renewalError } from '@/lib/renewal-error';
@@ -43,6 +44,8 @@ export function RenewalReviewDialog({ request, canWrite, onClose, refresh }: { r
         if (mode === 'reject') { await renewalsApi.reject(request.id, reason.trim()); setClosed(true); }
         else { await renewalsApi.askProof(request.id, reason.trim()); setClosed(true); }
       }
+      const place = pick(request.place.name, request.place.nameEn);
+      toast.success(mode === 'confirm' ? text(`Renewal confirmed for ${place}`, `اتأكّد تجديد ${place}`) : mode === 'reject' ? text(`Renewal rejected for ${place}`, `اترفض تجديد ${place}`) : text(`Asked for a clearer proof for ${place}`, `طلبنا إثبات أوضح لـ ${place}`));
       setMode(null);
       if (!await refresh()) setError(text('Saved, but refresh failed. Do not submit again.', 'تم الحفظ لكن تعذر التحديث. لا ترسل الطلب مرة أخرى.'));
     } catch (caught) {
