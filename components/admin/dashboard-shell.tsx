@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, ChartLine, HeartHandshake, CornerDownLeft, Inbox, Keyboard, MapPin, Megaphone, Plus, Search, Settings, Store, Sun, UserPlus, Wallet, Layers, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ChartLine, ClipboardList, HeartHandshake, CornerDownLeft, Inbox, Keyboard, MapPin, Megaphone, Plus, Search, Settings, Store, Sun, UserPlus, Wallet, Layers, type LucideIcon } from 'lucide-react';
 import Link from '@/components/lang-link';
 import { Button } from '@/components/hallmark/button';
 import { ProfileHeader } from '@/components/auth/profile-header';
@@ -13,13 +13,14 @@ import { useRouter } from '@/lib/dash-router';
 import { useDashboardLang, useDashPath } from '@/lib/dashboard-lang';
 import { LIBRARY_TABS, locate, matchHref, type Section, type SectionIcon } from '@/lib/dashboard-sections';
 import { useInboxCounts, waitingTotal } from '@/lib/api/hooks/use-inbox-counts';
+import { useApplicationCounts } from '@/lib/api/hooks/use-application-counts';
 import { adminApi, toList } from '@/lib/api/admin-client';
 import { placeCover } from '@/lib/place-list';
 import { RecordThumbnail } from './record-cell';
 import { cn } from '@/lib/utils';
 import type { InboxCounts } from '@/lib/api/inbox';
 
-const ICONS: Record<SectionIcon, LucideIcon> = { today: Sun, inbox: Inbox, places: MapPin, moods: HeartHandshake, money: Wallet, marketplace: Store, algorithm: ChartLine, settings: Settings };
+const ICONS: Record<SectionIcon, LucideIcon> = { today: Sun, inbox: Inbox, places: MapPin, moods: HeartHandshake, money: Wallet, marketplace: Store, applications: ClipboardList, algorithm: ChartLine, settings: Settings };
 
 /** The Inbox queues, in the order the team works them (one list for the Inbox rail, Today and ⌘K). */
 export const QUEUES = [
@@ -44,11 +45,12 @@ export const useShellInboxCounts = () => React.useContext(InboxCountsContext);
 export function DashboardShell({ sections, children }: { sections: Section[]; children: React.ReactNode }) {
   const path = useDashPath();
   const counts = useInboxCounts(path);
+  const applications = useApplicationCounts(path);
   const [palette, setPalette] = React.useState(false);
   const [keys, setKeys] = React.useState(false);
   useShortcuts(sections, () => setPalette(true), () => setKeys(true));
   return <InboxCountsContext.Provider value={counts}>
-    <TopPanel sections={sections} counts={counts} pinned={palette || keys} onFind={() => setPalette(true)} />
+    <TopPanel sections={sections} counts={counts} applications={applications.data?.total ?? 0} pinned={palette || keys} onFind={() => setPalette(true)} />
     <main className="hallmark w-full min-w-0 flex-1 px-4 pb-12 pt-[72px] sm:px-6 xl:px-8 2xl:px-10">
       <SectionTabs sections={sections} />
       {children}
@@ -62,7 +64,7 @@ export function DashboardShell({ sections, children }: { sections: Section[]; ch
  * Hides when the page scrolls down and comes back when it scrolls up (the direction must hold
  * for 24 px, DIRECTION's one rule for bars), near the top, at the top edge, or with focus inside.
  */
-function TopPanel({ sections, counts, pinned, onFind }: { sections: Section[]; counts: InboxCounts | null; pinned: boolean; onFind: () => void }) {
+function TopPanel({ sections, counts, applications, pinned, onFind }: { sections: Section[]; counts: InboxCounts | null; applications: number; pinned: boolean; onFind: () => void }) {
   const copy = useDashboardCopy();
   const router = useRouter();
   const path = useDashPath();
@@ -105,7 +107,7 @@ function TopPanel({ sections, counts, pinned, onFind }: { sections: Section[]; c
           {sections.map((section) => {
             const Icon = ICONS[section.icon];
             const current = section.href === active;
-            const badge = section.icon === 'inbox' && waiting > 0 ? waiting : 0;
+            const badge = section.icon === 'inbox' && waiting > 0 ? waiting : section.icon === 'applications' && applications > 0 ? applications : 0;
             return <Link key={section.href} href={section.href} aria-current={current ? 'page' : undefined} title={`${copy(section.label)} (g ${section.key})`}
               className={cn('relative inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors lg:px-3', current ? 'bg-content font-semibold text-label shadow-[0_1px_3px_rgba(36,28,22,.2)]' : 'text-hm-secondary hover:text-label')}>
               <Icon className={cn('size-4 shrink-0', current && 'text-tint')} aria-hidden="true" />
