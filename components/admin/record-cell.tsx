@@ -20,7 +20,7 @@ const recordIcons = {
   override: { icon: SlidersHorizontal, en: 'Override', ar: 'استثناء' },
   key: { icon: KeyRound, en: 'API key', ar: 'مفتاح واجهة برمجية' },
   location: { icon: MapPin, en: 'Location', ar: 'موقع' },
-  category: { icon: Shapes, en: 'Category', ar: 'تصنيف' },
+  category: { icon: Shapes, en: 'Activity', ar: 'نشاط' },
   amenity: { icon: Sparkles, en: 'Amenity', ar: 'مرفق' },
   section: { icon: LayoutGrid, en: 'Section', ar: 'قسم' },
 } as const;

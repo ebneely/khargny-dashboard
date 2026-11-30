@@ -266,7 +266,7 @@ function PlacesWithoutHours() {
   ))} />;
 }
 
-const REQUEST_LABELS: Record<'category' | 'location' | 'city' | 'other', string> = { category: 'Change the category', location: 'Move the pin', city: 'Change the city', other: 'Something else' };
+const REQUEST_LABELS: Record<'category' | 'location' | 'city' | 'other', string> = { category: 'Change the activity', location: 'Move the pin', city: 'Change the city', other: 'Something else' };
 
 function OwnerRequests({ canWrite }: { canWrite: boolean }) {
   const copy = useDashboardCopy();

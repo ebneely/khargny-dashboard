@@ -161,7 +161,7 @@ export default function NewPlacePage() {
     setError('');
     setFieldErrors({});
     if (!name || !cityId || !categoryId) {
-      setError('Name, city, and category are required (Details tab).');
+      setError('Name, city, and activity are required (Details tab).');
       return;
     }
     if (!region) {
@@ -336,9 +336,9 @@ export default function NewPlacePage() {
                     </Select>{fieldError('cityId')}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="categoryId"><DashboardText>Category *</DashboardText></Label>
+                    <Label htmlFor="categoryId"><DashboardText>Activity *</DashboardText></Label>
                     <Select value={categoryId} onValueChange={(v) => v && setCategoryId(v)}>
-                      <SelectTrigger><SelectValue placeholder={controlCopy("Select category")} /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={controlCopy("Select activity")} /></SelectTrigger>
                       <SelectContent>
                         {categories.map((c) => (<SelectItem key={c.id} value={c.id}>{pick(c.nameAr, c.nameEn)}</SelectItem>))}
                       </SelectContent>

@@ -292,7 +292,7 @@ function EditPlaceContent() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="categoryId"><DashboardText>Category *</DashboardText></Label>
+                <Label htmlFor="categoryId"><DashboardText>Activity *</DashboardText></Label>
                 <Select value={categoryId} onValueChange={(v) => v && setCategoryId(v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>

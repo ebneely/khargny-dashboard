@@ -63,7 +63,7 @@ export default function EditCategoryPage() {
         setStatus(cat.status);
         setParents(Array.isArray(list) ? list : []);
       } catch {
-        setError('Failed to load category');
+        setError('Failed to load activity');
       } finally {
         setLoading(false);
       }
@@ -77,7 +77,7 @@ export default function EditCategoryPage() {
     setError('');
     setSlugError('');
     if (!nameEn.trim()) {
-      setError('English name is required — every category must have both languages.');
+      setError('English name is required — every activity must have both languages.');
       return;
     }
     if (!nameAr || !slug) {
@@ -102,7 +102,7 @@ export default function EditCategoryPage() {
       if (err.status === 409) {
         setSlugError('This slug is already in use. Please choose a different one.');
       } else {
-        setError(err.message || 'Failed to save category');
+        setError(err.message || 'Failed to save activity');
       }
     } finally {
       setSaving(false);
@@ -124,13 +124,13 @@ export default function EditCategoryPage() {
       <nav aria-label={controlCopy("Breadcrumb")} className="text-sm text-muted-foreground mb-2">
         <Link href="/dashboard" className="hover:text-foreground"><DashboardText>Dashboard</DashboardText></Link>
         <span className="mx-2">/</span>
-        <Link href="/dashboard/places/library/categories" className="hover:text-foreground"><DashboardText>Categories</DashboardText></Link>
+        <Link href="/dashboard/places/library/categories" className="hover:text-foreground"><DashboardText>Activities</DashboardText></Link>
         <span className="mx-2">/</span>
         <span className="text-foreground"><DashboardText>Edit</DashboardText></span>
       </nav>
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Edit Category</DashboardText></h1>
+        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Edit Activity</DashboardText></h1>
         <div className="flex gap-2">
           <PageActions form actions={[{ label: "Delete", onClick: () => setConfirmDelete(true), traceId: "edit-category-delete" }]} />
           <PageActions form actions={[{ label: "Cancel", href: "/dashboard/places/library/categories", traceId: "edit-category-cancel-top", readOnly: true }]} />
@@ -138,7 +138,7 @@ export default function EditCategoryPage() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle><DashboardText>Category Details</DashboardText></CardTitle></CardHeader>
+        <CardHeader><CardTitle><DashboardText>Activity Details</DashboardText></CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
@@ -196,7 +196,7 @@ export default function EditCategoryPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="parentId"><DashboardText>Parent category</DashboardText></Label>
+                <Label htmlFor="parentId"><DashboardText>Parent activity</DashboardText></Label>
                 <Select
                   value={parentId || '__none__'}
                   onValueChange={(v) => setParentId(v === '__none__' ? '' : v)}

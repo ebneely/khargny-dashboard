@@ -161,14 +161,14 @@ export default function PlacesSeoPage() {
               ]}
             />
             <FilterSelect
-              label="Any category"
+              label="Any activity"
               value={category || 'all'}
               onValueChange={(value) => {
                 setCategory(value === 'all' ? '' : value);
                 reset();
               }}
               options={[
-                { value: 'all', label: 'Any category' },
+                { value: 'all', label: 'Any activity' },
                 ...(categories ?? []).map((item) => ({
                   value: item.id,
                   label: (lang === 'ar' ? item.nameAr || item.nameEn : item.nameEn || item.nameAr) || '—',

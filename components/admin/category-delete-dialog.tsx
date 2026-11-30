@@ -44,11 +44,11 @@ export function CategoryDeleteDialog({ categoryId, categoryName, open, onOpenCha
     } catch (e: unknown) {
       const err = e as { status?: number; message?: string };
       if (err.status === 400) {
-        setError(err.message || 'This category could not be deleted.');
+        setError(err.message || 'This activity could not be deleted.');
       } else if (err.status === 404) {
-        setError('This category no longer exists.');
+        setError('This activity no longer exists.');
       } else {
-        setError(err.message || 'Failed to delete category.');
+        setError(err.message || 'Failed to delete activity.');
       }
     } finally {
       setSubmitting(false);
@@ -59,9 +59,9 @@ export function CategoryDeleteDialog({ categoryId, categoryName, open, onOpenCha
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent data-trace-id="category-delete-dialog">
         <DialogHeader>
-          <DialogTitle><DashboardText>Delete</DashboardText> {categoryName || 'this category'}?</DialogTitle>
+          <DialogTitle><DashboardText>Delete</DashboardText> {categoryName || 'this activity'}?</DialogTitle>
           <DialogDescription>
-            <DashboardText>Any child categories are reassigned to this category&apos;s parent. If places are still assigned to it, those places are set to</DashboardText> <strong><DashboardText>draft</DashboardText></strong> <DashboardText>(hidden from the site) and the category is removed from the dashboard rather than erased from the database — places must keep pointing at a category that exists.</DashboardText>
+            <DashboardText>Any child activities are reassigned to this activity&apos;s parent. If places are still assigned to it, those places are set to</DashboardText> <strong><DashboardText>draft</DashboardText></strong> <DashboardText>(hidden from the site) and the activity is removed from the dashboard rather than erased from the database — places must keep pointing at a activity that exists.</DashboardText>
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive" role="alert">{error}</p>}

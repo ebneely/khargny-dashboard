@@ -59,7 +59,7 @@ export default function NewCategoryPage() {
     setError('');
     setSlugError('');
     if (!nameEn.trim()) {
-      setError('English name is required — every category must have both languages.');
+      setError('English name is required — every activity must have both languages.');
       return;
     }
     if (!nameAr || !slug) {
@@ -85,7 +85,7 @@ export default function NewCategoryPage() {
         setSlugInput(slug);
         setSlugTouched(true);
       } else {
-        setError(err.message || 'Failed to create category');
+        setError(err.message || 'Failed to create activity');
       }
     } finally {
       setSaving(false);
@@ -97,18 +97,18 @@ export default function NewCategoryPage() {
       <nav aria-label={controlCopy("Breadcrumb")} className="text-sm text-muted-foreground mb-2">
         <Link href="/dashboard" className="hover:text-foreground"><DashboardText>Dashboard</DashboardText></Link>
         <span className="mx-2">/</span>
-        <Link href="/dashboard/places/library/categories" className="hover:text-foreground"><DashboardText>Categories</DashboardText></Link>
+        <Link href="/dashboard/places/library/categories" className="hover:text-foreground"><DashboardText>Activities</DashboardText></Link>
         <span className="mx-2">/</span>
         <span className="text-foreground"><DashboardText>New</DashboardText></span>
       </nav>
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>New Category</DashboardText></h1>
+        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>New Activity</DashboardText></h1>
         <PageActions form actions={[{ label: "Cancel", href: "/dashboard/places/library/categories", readOnly: true }]} />
       </div>
 
       <Card>
-        <CardHeader><CardTitle><DashboardText>Category Details</DashboardText></CardTitle></CardHeader>
+        <CardHeader><CardTitle><DashboardText>Activity Details</DashboardText></CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
@@ -162,7 +162,7 @@ export default function NewCategoryPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="parentId"><DashboardText>Parent category</DashboardText></Label>
+                <Label htmlFor="parentId"><DashboardText>Parent activity</DashboardText></Label>
                 <Select value={parentId || '__none__'} onValueChange={(v) => setParentId(v === '__none__' ? '' : v)}>
                   <SelectTrigger data-trace-id="create-category-parent">
                     <SelectValue placeholder={controlCopy("(none — top-level)")} />

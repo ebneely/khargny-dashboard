@@ -87,14 +87,14 @@ function Hype({ window }: { window: NumbersWindow }) {
   const res = useSubscriberResource(load);
   const rows = [...(res.data?.items ?? [])].sort((a: HypeItem, b: HypeItem) => (b[sort] ?? 0) - (a[sort] ?? 0) || b.points - a.points);
   const shown = all ? rows : rows.slice(0, 10);
-  // Decision 0009: the counts are the last 30 days, so the people are too. Areas, categories and collections have none.
+  // Decision 0009: the counts are the last 30 days, so the people are too. Areas, activities and collections have none.
   const people = usePeople('30d', kind === 'place' ? shown.map((r) => r.id) : [], mode !== 'all' && kind === 'place');
   const peopleCaption = usePeopleCaption(mode, people.data?.webEstimated);
   return <Card data-slot="numbers-hype">
     <CardHeader className="flex flex-wrap items-start justify-between gap-3">
       <div><CardTitle>{copy('Hype')}</CardTitle><p className="mt-1 text-sm text-muted-foreground">{copy('Views + loves + saves + shares + 5argny taps + Search points over the last 30 days, one point each, no cap. Team only.')}</p></div>
       <Toolbar caption={peopleCaption}><PeopleSwitch value={mode} onValueChange={setMode} />
-      <SegmentedControl label="Hype of" value={kind} onValueChange={(v) => { setKind(v as HypeKind); setAll(false); }} options={[{ value: 'place', label: 'Places' }, { value: 'area', label: 'Areas' }, { value: 'category', label: 'Categories' }, { value: 'collection', label: 'Collections' }]} /></Toolbar>
+      <SegmentedControl label="Hype of" value={kind} onValueChange={(v) => { setKind(v as HypeKind); setAll(false); }} options={[{ value: 'place', label: 'Places' }, { value: 'area', label: 'Areas' }, { value: 'category', label: 'Activities' }, { value: 'collection', label: 'Collections' }]} /></Toolbar>
     </CardHeader>
     <CardContent>
       {res.loading ? <Skeleton rows={5} /> : res.error || !res.data ? <RequestError message={copy('Could not load the hype.')} retry={() => { void res.refetch(); }} /> :

@@ -23,7 +23,7 @@ interface Finding { rule: string; section: string; severity: 'contradiction' | '
 interface Snapshot { sections: Section[]; findings: Finding[]; counts: { contradictions: number; needsFix: number; changed: number; neverChecked: number }; fullyVerified: boolean }
 interface MergePlan { planDigest: string; conflicts: (string | { code?: string; message?: string })[]; tables: Record<string, { moved?: number; deduplicated?: number }> }
 
-const SECTION_LABELS: Record<string, string> = { name: 'Name', category: 'Category', location: 'Location', contact: 'Contact', hours: 'Hours', media: 'Photos and videos', amenities: 'Amenities', keywords: 'Keywords', services: 'Services' };
+const SECTION_LABELS: Record<string, string> = { name: 'Name', category: 'Activity', location: 'Location', contact: 'Contact', hours: 'Hours', media: 'Photos and videos', amenities: 'Amenities', keywords: 'Keywords', services: 'Services' };
 const STATE_LABELS: Record<string, [string, string]> = { verified: ['Checked', 'active'], needs_fix: ['Needs a fix', 'paused'], not_checked: ['Not checked yet', 'draft'] };
 const SEVERITY: Record<Finding['severity'], string> = { contradiction: 'Says two different things', missing: 'Missing', implausible: 'Looks wrong' };
 /** A rule key read as words: "hours_overlap" → "Hours overlap". */

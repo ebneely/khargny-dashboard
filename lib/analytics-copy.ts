@@ -11,7 +11,7 @@ export const analyticsCopy: Record<string, string> = {
   'All cities': 'كل المدن',
   'Could not load cities.': 'تعذر تحميل المدن.',
   'Could not load places.': 'تعذر تحميل الأماكن.',
-  'All categories': 'كل التصنيفات',
+  'All activities': 'كل الأنشطة',
   'Name (Arabic)': 'الاسم بالعربية',
   'All statuses': 'كل الحالات',
   'Visible': 'ظاهر',

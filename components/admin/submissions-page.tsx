@@ -27,7 +27,7 @@ export const TYPE_LABELS: Record<SubmissionType, string> = { correction: 'Correc
 export const KIND_LABELS: Record<string, string> = {
   hours: 'Hours', location: 'Location', phone: 'Phone', closed: 'Closed for good', photos: 'Photos', prices: 'Prices', name: 'Name',
   bug: 'Something broke', wrong: 'Wrong information', slow: 'Slow', account: 'Saved places', idea: 'An idea',
-  category: 'Change the category', city: 'Change the city', photo: 'New photo', other: 'Something else',
+  category: 'Change the activity', city: 'Change the city', photo: 'New photo', other: 'Something else',
 };
 const SOURCE_LABELS: Record<string, string> = { visit: 'Was there', staff: 'Works there', online: 'Saw it online' };
 const STATUS_LABELS: Record<string, string> = { open: 'Waiting', pending: 'Waiting', applied: 'Applied', rejected: 'Rejected', closed: 'Closed', done: 'Done', declined: 'Declined', approved: 'Approved' };

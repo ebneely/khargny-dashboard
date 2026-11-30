@@ -23,7 +23,7 @@ export const badgeGivenBy: Record<BadgeKey, string> = { pricing: 'Automatic', pr
 export function achievementRuleText(rule: BadgeRule, lang: 'en' | 'ar') {
   const copy = (text: string) => translateDashboardCopy(text, lang);
   const number = (value: number) => value.toLocaleString(localeFor(lang));
-  return `${copy('Give it to the top')} ${number(rule.winners)} ${copy('places in each')} ${copy(rule.scope === 'city' ? 'City' : 'City and category')} ${copy('by')} ${copy(badgeMetric[rule.measure])} ${copy('over')} ${rule.windowDays === null ? copy('All time') : `${number(rule.windowDays)} ${copy('days')}`} ${copy('if they have at least')} ${number(rule.floor)}.`;
+  return `${copy('Give it to the top')} ${number(rule.winners)} ${copy('places in each')} ${copy(rule.scope === 'city' ? 'City' : 'City and activity')} ${copy('by')} ${copy(badgeMetric[rule.measure])} ${copy('over')} ${rule.windowDays === null ? copy('All time') : `${number(rule.windowDays)} ${copy('days')}`} ${copy('if they have at least')} ${number(rule.floor)}.`;
 }
 /** A timestamp as a 12-hour Cairo date and time. */
 export function cairoDateTime(value: string, lang: 'en' | 'ar') {

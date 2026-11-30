@@ -45,7 +45,7 @@ export const moodsCopy: Record<string, string> = {
     'اضغط على الشريحة لتغيير وزنها: إيقاف، ثم 1 و2 و3. الرقم على الشريحة هو الوزن.',
   Tags: 'الوسوم',
   Amenities: 'المرافق',
-  Categories: 'الفئات',
+  Activities: 'الأنشطة',
   Search: 'بحث',
   'No matches.': 'لا نتائج.',
   'Live preview follows your unsaved weights.': 'المعاينة الحية تتبع الأوزان قبل الحفظ.',

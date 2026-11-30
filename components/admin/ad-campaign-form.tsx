@@ -77,13 +77,13 @@ function SellFlow({ campaignId, initialPlaceId, canWrite }: { campaignId?: strin
   const city = lists.data?.cities.find((row) => row.id === place?.cityId);
   const category = lists.data?.categories.find((row) => row.id === place?.categoryId);
   const cityName = city ? pick(city.name, city.nameEn) : copy('its city');
-  const categoryName = category ? pick(category.nameAr ?? category.name, category.nameEn) : copy('its category');
+  const categoryName = category ? pick(category.nameAr ?? category.name, category.nameEn) : copy('its activity');
   const area = place?.region ?? '';
   const where: Record<Target, [string, string]> = {
     featured: [copy('Everyone in Egypt'), copy('Shown to people anywhere, in the home feed.')],
     city: [`${copy('People in')} ${cityName}`, copy('Shown to people looking at places in this city.')],
     area: [`${copy('People in')} ${area || copy('its area')}, ${cityName}`, copy('Shown to people looking at this area: the closest match.')],
-    category: [`${copy('People looking for')} ${categoryName}`, copy('Shown among places of the same kind.')],
+    category: [`${copy('People looking for')} ${categoryName}`, copy('Shown among places of the same activity.')],
   };
   const started = Boolean(campaign && campaign.state !== 'scheduled');
 
@@ -103,7 +103,7 @@ function SellFlow({ campaignId, initialPlaceId, canWrite }: { campaignId?: strin
   const radiusBad = radiusKm !== null && (!Number.isInteger(radiusKm) || radiusKm < 1 || radiusKm > 200);
   const stepError = [
     !place ? 'Choose the place to promote.' : '',
-    target === 'area' && !area ? 'This place has no area yet: choose its city or category.' : radiusBad ? 'Write a whole number of km from 1 to 200, or leave it empty.' : '',
+    target === 'area' && !area ? 'This place has no area yet: choose its city or activity.' : radiusBad ? 'Write a whole number of km from 1 to 200, or leave it empty.' : '',
     !days ? 'Choose a start and an end date, up to a year.' : !values.amount.trim() || !Number.isFinite(amount) || amount < 0 ? 'Write the amount for the whole period.' : '',
     !values.advertiserName.trim() ? 'Write who pays for the ad.' : '',
   ];

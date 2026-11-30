@@ -4,7 +4,7 @@ import type { PlanKey, PlanMonths, PlanCatalogueRow, PlanPatch } from './api/pla
 export const PLUS_PROMOTION_NOTE = 'Promotion for Owner Plus is not switched on yet';
 export const featureLabels = {
   portal_edit: 'Edit places in the subscriber portal', services_prices: 'Services and prices', badge_eligibility: 'Eligibility for earned badges', statistics: 'Place statistics',
-  area_category_promotion: 'Promotion in area and category lists', featured_rotation: 'Featured rotation', city_top10_rotation: 'City Top 10 rotation', monthly_report: 'Monthly report',
+  area_category_promotion: 'Promotion in area and activity lists', featured_rotation: 'Featured rotation', city_top10_rotation: 'City Top 10 rotation', monthly_report: 'Monthly report',
 };
 export const planMonths: PlanMonths[] = ['1', '2', '3', '6'];
 export const priceFields = { '1': 'price1Month', '2': 'price2Months', '3': 'price3Months', '6': 'price6Months' } as const;

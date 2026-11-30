@@ -96,7 +96,7 @@ function SubscriberPlaceTableContent({ value, persisted = value, onChange, subsc
       <table className="w-full table-fixed text-start text-sm">
         <thead className="sticky top-0 z-10 bg-muted"><tr>
           <th scope="col" data-linked-field="identity" className="p-2 text-start">{text('Place', 'المكان')}</th>
-          <th scope="col" data-linked-field="city" className="p-2 text-start">{text('City category', 'المدينة التصنيف')}</th>
+          <th scope="col" data-linked-field="city" className="p-2 text-start">{text('City category', 'المدينة النشاط')}</th>
           <th scope="col" data-linked-field="link" className="p-2 text-start">{text('Link state', 'حالة الربط')}</th>
         </tr></thead>
         <tbody>{visible.map((place) => {

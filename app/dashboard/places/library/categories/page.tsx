@@ -59,16 +59,16 @@ export default function CategoriesPage() {
       <nav aria-label={controlCopy("Breadcrumb")} className="text-sm text-muted-foreground mb-2">
         <Link href="/dashboard" className="hover:text-foreground"><DashboardText>Dashboard</DashboardText></Link>
         <span className="mx-2">/</span>
-        <span className="text-foreground"><DashboardText>Categories</DashboardText></span>
+        <span className="text-foreground"><DashboardText>Activities</DashboardText></span>
       </nav>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Categories</DashboardText></h1>
-        <PageActions actions={[{ label: 'Add Category', href: '/dashboard/places/library/categories/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: 'category-list-add' }]} />
+        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Activities</DashboardText></h1>
+        <PageActions actions={[{ label: 'Add Activity', href: '/dashboard/places/library/categories/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: 'category-list-add' }]} />
       </div>
 
       <Card>
-        <CardHeader><FilterBar filters={0}><FilterSearch label="Search categories..." value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} /></FilterBar></CardHeader>
+        <CardHeader><FilterBar filters={0}><FilterSearch label="Search activities..." value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} /></FilterBar></CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="space-y-3">
@@ -78,7 +78,7 @@ export default function CategoriesPage() {
             </div>
           ) : isError ? (
             <div className="text-center py-8">
-              <p className="text-muted-foreground mb-3" role="alert"><DashboardText>Failed to load categories</DashboardText></p>
+              <p className="text-muted-foreground mb-3" role="alert"><DashboardText>Failed to load activities</DashboardText></p>
               <Button variant="outline" onClick={() => refetch()}><DashboardText>Retry</DashboardText></Button>
             </div>
           ) : paged.length > 0 ? (
@@ -125,12 +125,12 @@ export default function CategoriesPage() {
           ) : (
             <div className="text-center py-8">
               <p className="text-muted-foreground">
-                {search ? 'No categories match your search.' : 'No categories found.'}
+                {search ? 'No activities match your search.' : 'No activities found.'}
               </p>
               {!search && (
                 <Link href="/dashboard/places/library/categories/new" className="inline-block mt-3">
                   <Button variant="outline" className="gap-2">
-                    <Plus className="w-4 h-4" /> <DashboardText>Add your first category</DashboardText>
+                    <Plus className="w-4 h-4" /> <DashboardText>Add your first activity</DashboardText>
                   </Button>
                 </Link>
               )}

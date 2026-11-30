@@ -71,7 +71,7 @@ export function InsightsSummary({ data, loading: isLoading, lang: requestedLangu
             loading={isLoading}
           />
           <StatTile
-            label="Categories"
+            label="Activities"
             value={t?.categories ?? 0}
             icon={Shapes}
             loading={isLoading}

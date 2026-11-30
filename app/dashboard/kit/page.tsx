@@ -120,8 +120,8 @@ export default function KitPage() {
         {section('Picker — the pill that morphs into a glass sheet', <>
           <Group>
             <Row label="City"><Picker prefix="City" label="City" value={pick} onChange={setPick} options={CITIES} className="self-start" /></Row>
-            <Row label="Searchable"><Picker prefix="Category" label="Category" value={pickMany} onChange={setPickMany} options={[
-              { value: 'all', label: 'Any category' }, { value: 'cafes', label: 'Cafes' }, { value: 'restaurants', label: 'Restaurants' },
+            <Row label="Searchable"><Picker prefix="Activity" label="Activity" value={pickMany} onChange={setPickMany} options={[
+              { value: 'all', label: 'Any activity' }, { value: 'cafes', label: 'Cafes' }, { value: 'restaurants', label: 'Restaurants' },
               { value: 'shops', label: 'Shops' }, { value: 'parks', label: 'Parks' }, { value: 'museums', label: 'Museums' },
               { value: 'gyms', label: 'Gyms' }, { value: 'salons', label: 'Salons' }, { value: 'clinics', label: 'Clinics' },
             ]} /></Row>

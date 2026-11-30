@@ -30,7 +30,7 @@ export const inboxCopy: Record<string, string> = {
   'Someone already decided this correction.': 'قرر أحدهم في هذا التصحيح بالفعل.',
   'Something broke': 'شيء لا يعمل', 'Wrong information': 'معلومة خاطئة', 'Slow': 'بطء', 'Saved places': 'الأماكن المحفوظة', 'An idea': 'فكرة',
   'Add hours': 'إضافة المواعيد',
-  'Change the category': 'تغيير التصنيف', 'Move the pin': 'نقل الدبوس', 'Change the city': 'تغيير المدينة', 'Open the place': 'فتح المكان',
+  'Change the activity': 'تغيير النشاط', 'Move the pin': 'نقل الدبوس', 'Change the city': 'تغيير المدينة', 'Open the place': 'فتح المكان',
   'Mark this request done?': 'تعليم الطلب كمنجز؟', 'Decline this request?': 'رفض هذا الطلب؟', 'The owner sees your reply in the portal.': 'يرى المالك ردك في البوابة.',
   'Reply sent to the owner.': 'أُرسل الرد إلى المالك.',
   "Owners' photos are reviewed on each subscriber's Account tab, beside the owner's photo permissions.": 'تُراجع صور الملاك في تبويب الحساب لكل مشترك، بجانب صلاحيات الصور.',

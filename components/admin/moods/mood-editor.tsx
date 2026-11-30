@@ -95,7 +95,7 @@ function MoodForm({ mood, cityId, canWrite, onSaved, onClose }: { mood: Mood | '
   const groups: { kind: keyof MoodWeights; title: string; items: Item[]; loading: boolean }[] = [
     { kind: 'tags', title: 'Tags', loading: tags.isLoading, items: (tags.data ?? []).map((tag) => ({ id: tag.id, ar: tag.name, en: tag.nameEn })) },
     { kind: 'amenities', title: 'Amenities', loading: amenities.isLoading, items: (amenities.data ?? []).map((amenity) => ({ id: amenity.id, ar: amenity.name, en: amenity.nameEn })) },
-    { kind: 'categories', title: 'Categories', loading: categories.isLoading, items: (categories.data ?? []).map((category) => ({ id: category.id, ar: category.nameAr, en: category.nameEn })) },
+    { kind: 'categories', title: 'Activities', loading: categories.isLoading, items: (categories.data ?? []).map((category) => ({ id: category.id, ar: category.nameAr, en: category.nameEn })) },
   ];
 
   return <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
