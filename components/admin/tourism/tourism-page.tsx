@@ -114,7 +114,7 @@ function Fact({ label, value }: { label: React.ReactNode; value: React.ReactNode
 
 export function useKindLabel() {
   const { text } = useTourismText();
-  return (kind: string) => ({ agency: text('Travel agency', 'شركة سياحة'), guide: text('Guide', 'مرشد'), individual: text('Organizer', 'منظّم') }[kind] ?? kind);
+  return (kind: string) => ({ agency: text('Travel Manager', 'مدير رحلات'), guide: text('Guide', 'مرشد'), individual: text('Organizer', 'منظّم') }[kind] ?? kind);
 }
 
 export function KycChip({ status }: { status: string }) {
