@@ -22,6 +22,7 @@ import {
 import { useAdminCategories } from '@/lib/api/hooks/use-admin-categories';
 import { StatusBadge } from '@/components/admin/subscriber-ui';
 import { CategoryDeleteDialog } from '@/components/admin/category-delete-dialog';
+import { IconPreview } from '@/components/icon-picker';
 
 const PAGE_SIZE = 20;
 
@@ -107,7 +108,9 @@ export default function CategoriesPage() {
                         </Link>
                       </TableCell>
                       <TableCell className="text-muted-foreground">{cat.slug}</TableCell>
-                      <TableCell className="text-muted-foreground">{cat.icon || '—'}</TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {cat.icon ? <span className="inline-flex items-center gap-2"><IconPreview name={cat.icon} size={16} /><span className="text-xs">{cat.icon}</span></span> : '—'}
+                      </TableCell>
                       <TableCell column="status"><StatusBadge status={cat.status} />
                       </TableCell>
                       <TableCell className="text-end"><LiveBadge live={cat.live} /></TableCell>
