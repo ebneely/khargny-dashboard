@@ -10,7 +10,7 @@ export const metadata = {
 export default function ChangePasswordPage() {
   return (
     <div className="mx-auto max-w-lg">
-      <Link href="/dashboard/settings" className="mb-3 inline-block text-sm text-muted-foreground underline underline-offset-4"><DashboardText>Back to settings</DashboardText></Link>
+      <Link href="/dashboard/settings" className="mb-3 inline-block text-sm text-muted-foreground "><DashboardText>Back to settings</DashboardText></Link>
       <h1 className="mb-2 font-display text-2xl font-semibold text-foreground">
         <DashboardText>Change password</DashboardText>
       </h1>

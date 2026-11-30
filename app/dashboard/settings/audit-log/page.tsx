@@ -46,7 +46,7 @@ function AuditLog() {
           return <li key={entry.id} className="flex min-h-14 flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3">
             <div className="min-w-0 space-y-1">
               <p className="font-medium"><span dir="ltr">{entry.admin?.email ?? copy('Deleted admin')}</span>{entry.apiKeyId && <span className="text-muted-foreground"> ({copy('through an API key')})</span>}</p>
-              <p className="text-sm text-muted-foreground">{words(entry.action)}, {words(entry.entityType)}{entry.entityId && <> {page ? <Link className="underline underline-offset-4" href={page + entry.entityId}>{copy('Open record')}</Link> : <span dir="ltr" className="font-mono text-xs">{entry.entityId.slice(0, 8)}</span>}</>}</p>
+              <p className="text-sm text-muted-foreground">{words(entry.action)}, {words(entry.entityType)}{entry.entityId && <> {page ? <Link className=" " href={page + entry.entityId}>{copy('Open record')}</Link> : <span dir="ltr" className="font-mono text-xs">{entry.entityId.slice(0, 8)}</span>}</>}</p>
             </div>
             <time dateTime={entry.createdAt} className="shrink-0 text-sm tabular-nums text-muted-foreground">{dashboardDateTime(entry.createdAt, lang)}</time>
           </li>;

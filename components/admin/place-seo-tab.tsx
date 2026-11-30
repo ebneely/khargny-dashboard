@@ -523,7 +523,7 @@ export function PlaceSeoTab({ placeId }: { placeId: string }) {
                   {meta?.description || copy('No description')}
                 </p>
                 <a
-                  className="inline-flex items-center gap-1 text-xs text-primary underline-offset-4 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-primary "
                   href={url}
                   target="_blank"
                   rel="noreferrer"

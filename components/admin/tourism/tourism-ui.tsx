@@ -70,7 +70,7 @@ export function LevelChip({ verified }: { verified: boolean }) {
 
 export function ListerName({ name, verified, href }: { name: string; verified: boolean; href?: string }) {
   const body = <span className="inline-flex items-center gap-1 font-medium">{name}{verified && <VerifiedSeal />}</span>;
-  return href ? <Link href={href} className="underline-offset-4 hover:underline focus-visible:underline">{body}</Link> : body;
+  return href ? <Link href={href} className=" ">{body}</Link> : body;
 }
 
 export function Rating({ rating, count }: { rating: number | null; count: number }) {

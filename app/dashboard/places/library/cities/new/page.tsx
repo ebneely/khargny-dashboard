@@ -153,7 +153,7 @@ export default function NewCityPage() {
                     <Button variant="ghost"
                       type="button"
                       onClick={() => pickCover(null)}
-                      className="mt-1 text-xs font-medium text-destructive hover:underline"
+                      className="mt-1 text-xs font-medium text-destructive "
                     >
                       <DashboardText>Remove</DashboardText>
                     </Button>

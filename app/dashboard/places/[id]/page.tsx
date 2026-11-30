@@ -440,7 +440,7 @@ function EditPlaceContent() {
               className="rounded-(--radius-ds-md) border border-dashed border-border bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground"
             >
               <p className="mb-2"><DashboardText>No amenities exist in the catalog yet.</DashboardText></p>
-              <Link href="/dashboard/places/library/features/amenities/new" className="text-[var(--brand-600)] underline-offset-4 hover:underline">
+              <Link href="/dashboard/places/library/features/amenities/new" className="text-[var(--brand-600)] ">
                 <DashboardText>Create amenities in catalog →</DashboardText>
               </Link>
             </div>
@@ -557,7 +557,7 @@ function EditPlaceContent() {
               className="rounded-(--radius-ds-md) border border-dashed border-border bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground"
             >
               <p className="mb-2"><DashboardText>No tags exist in the catalog yet.</DashboardText></p>
-              <Link href="/dashboard/places/library/features/keywords/new" className="text-[var(--brand-600)] underline-offset-4 hover:underline">
+              <Link href="/dashboard/places/library/features/keywords/new" className="text-[var(--brand-600)] ">
                 <DashboardText>Create tags in catalog →</DashboardText>
               </Link>
             </div>

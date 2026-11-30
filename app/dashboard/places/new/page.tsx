@@ -299,7 +299,7 @@ export default function NewPlacePage() {
                     <div className="min-w-0 text-sm text-muted-foreground">
                       <p className="break-all">{coverFile ? coverFile.name : 'Recommended 1200×800 (3:2). Auto-optimized to WebP.'}</p>
                       {coverFile && (
-                        <Button variant="ghost" type="button" onClick={() => pickCover(null)} className="mt-1 text-xs font-medium text-destructive hover:underline">
+                        <Button variant="ghost" type="button" onClick={() => pickCover(null)} className="mt-1 text-xs font-medium text-destructive ">
                           <DashboardText>Remove</DashboardText>
                         </Button>
                       )}
@@ -442,7 +442,7 @@ export default function NewPlacePage() {
                 {!allAmenities || allAmenities.length === 0 ? (
                   <div className="rounded-md border border-dashed border-border bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground">
                     <p className="mb-2"><DashboardText>No amenities exist in the catalog yet.</DashboardText></p>
-                    <Link href="/dashboard/places/library/features/amenities/new" className="text-[var(--brand-600)] underline-offset-4 hover:underline"><DashboardText>Create amenities →</DashboardText></Link>
+                    <Link href="/dashboard/places/library/features/amenities/new" className="text-[var(--brand-600)] "><DashboardText>Create amenities →</DashboardText></Link>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2" role="group" aria-label={controlCopy("Amenities")}>
@@ -474,7 +474,7 @@ export default function NewPlacePage() {
                 {!allTags || allTags.length === 0 ? (
                   <div className="rounded-md border border-dashed border-border bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground">
                     <p className="mb-2"><DashboardText>No tags exist in the catalog yet.</DashboardText></p>
-                    <Link href="/dashboard/places/library/features/keywords/new" className="text-[var(--brand-600)] underline-offset-4 hover:underline"><DashboardText>Create tags →</DashboardText></Link>
+                    <Link href="/dashboard/places/library/features/keywords/new" className="text-[var(--brand-600)] "><DashboardText>Create tags →</DashboardText></Link>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2" role="group" aria-label={controlCopy("Tags")}>

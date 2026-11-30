@@ -28,7 +28,7 @@ export function AlgorithmTodayPage() {
       <div><h2 id="algorithm-headline" className="text-xl font-semibold">{copy("Today's answer")}</h2><p className="mt-1 text-sm text-muted-foreground">{copy('Every number here counts back from now. The count switch changes the values that have people prepared.')}</p></div>
       {overview.isError ? <RequestError message={copy('Could not load analytics.')} retry={() => { void overview.refetch(); }} /> : <>
         <InsightsSummary data={overview.data} loading={overview.isLoading} people={site} mode={people} />
-        <Link href="/dashboard/places" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">{copy('Open the place list')}<ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>
+        <Link href="/dashboard/places" className="inline-flex items-center gap-1 text-sm font-medium text-primary ">{copy('Open the place list')}<ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>
       </>}
     </section>
     <LiveNow />

@@ -38,7 +38,7 @@ export function SubmissionValue({ value }: { value: unknown }) {
     const at = `${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}`;
     return <span className="inline-flex flex-wrap items-center gap-2"><span dir="ltr" className="tabular-nums">{at}</span><a className={buttonClass({ variant: 'soft', size: 'sm' })} href={`https://www.google.com/maps?q=${value.lat},${value.lng}`} target="_blank" rel="noreferrer"><MapPin aria-hidden="true" />{copy('Open the map')}</a></span>;
   }
-  if (typeof value.phone === 'string' && Object.keys(value).length === 1) return <a className="inline-flex items-center gap-1.5 underline underline-offset-4" href={`tel:${value.phone.replace(/\s+/g, '')}`}><Phone className="size-3.5" aria-hidden="true" /><span dir="ltr">{value.phone}</span></a>;
+  if (typeof value.phone === 'string' && Object.keys(value).length === 1) return <a className="inline-flex items-center gap-1.5 " href={`tel:${value.phone.replace(/\s+/g, '')}`}><Phone className="size-3.5" aria-hidden="true" /><span dir="ltr">{value.phone}</span></a>;
   if ('name' in value && Object.keys(value).every((key) => key === 'name' || key === 'nameEn')) return <span dir="auto">{String(value.name ?? '')}{value.nameEn ? <span className="text-muted-foreground"> ({String(value.nameEn)})</span> : null}</span>;
   if ('hours' in value && Object.keys(value).length === 1) return <SubmissionValue value={value.hours} />;
   // The apps send free text as { text } (hours, prices, phone typed by hand).

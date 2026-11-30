@@ -49,7 +49,7 @@ function HealthCheck({ route, title, description }: (typeof CHECKS)[number]) {
         <ul className="divide-y">{rows.map(row => {
           const placeId = row.placeId ?? row.id;
           return <li key={`${row.id}-${placeId}`} className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-            <Link className="font-medium underline-offset-4 hover:underline" href={`/dashboard/places/${placeId}?tab=photos`}>{row.placeName ?? pick(row.name ?? '', row.nameEn ?? null)}</Link>
+            <Link className="font-medium " href={`/dashboard/places/${placeId}?tab=photos`}>{row.placeName ?? pick(row.name ?? '', row.nameEn ?? null)}</Link>
             {detail(row) && <span className="text-sm tabular-nums text-muted-foreground">{detail(row)}</span>}
           </li>;
         })}</ul>

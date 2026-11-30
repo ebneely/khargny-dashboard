@@ -74,7 +74,7 @@ export function ProfileHeader({ compact }: { compact?: boolean } = {}) {
         <span className="text-sm text-muted-foreground">{copy('Session expired')}</span>
         <Link
           href="/login?redirect=/dashboard"
-          className="text-sm font-medium text-primary hover:underline"
+          className="text-sm font-medium text-primary "
           data-trace-id="auth-profile-signin"
         >
           {copy('Sign in')}

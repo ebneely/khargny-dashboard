@@ -77,7 +77,7 @@ export function AlgorithmPlacesPage() {
                 <tbody className="divide-y">{statuses.data.items.map((row: AlgorithmPlaceRow) => {
                   const rank = rankOf.get(row.placeId);
                   return <tr key={row.placeId} className="h-14 hover:bg-muted/40">
-                    <td className="py-2 pe-3"><Link href={`/dashboard/places/${row.placeId}`} className="font-medium hover:underline" dir="auto">{row.name}</Link>{row.nameEn && row.name !== row.nameEn ? <span className="block text-xs text-muted-foreground" dir="auto">{row.nameEn}</span> : null}</td>
+                    <td className="py-2 pe-3"><Link href={`/dashboard/places/${row.placeId}`} className="font-medium " dir="auto">{row.name}</Link>{row.nameEn && row.name !== row.nameEn ? <span className="block text-xs text-muted-foreground" dir="auto">{row.nameEn}</span> : null}</td>
                     <td className="py-2 pe-3"><span className={cn('inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium', statusClass(row.status))}><StatusIcon status={row.status} className="size-3.5" />{copy(ALGORITHM_STATUS_WORDS[row.status] ?? 'Normal')}</span></td>
                     <td className="hidden max-w-[320px] truncate py-2 pe-3 text-muted-foreground md:table-cell" title={row.reason ?? undefined}>{row.reason ?? '—'}</td>
                     <td className="py-2 text-end font-medium tabular-nums">{row.hype.toLocaleString('en-US')}<HypeRank className="mt-1 justify-end" rank={rank?.rank ? { rank: rank.rank, total: rank.total ?? 0, topPercent: rank.topPercent ?? 100, moved: rank.moved ?? null, areaRank: rank.areaRank, categoryRank: rank.categoryRank } : null} /></td>
@@ -131,7 +131,7 @@ function HypeTable({ rows, loading, error, retry, mode }: { rows: HypeItem[]; lo
             </tr></thead>
             <tbody className="divide-y">{visible.map((row, at) => <tr key={row.id} className="h-14 hover:bg-muted/40">
               <td className="py-2 text-xs text-muted-foreground tabular-nums">{start + at + 1}</td>
-              <td className="py-2 pe-3"><Link href={`/dashboard/places/${row.id}`} className="font-medium hover:underline" dir="auto">{pick(row.name, row.nameEn)}</Link><HypeRank className="mt-1" rank={row.rank ? { rank: row.rank, total: row.total ?? 0, topPercent: row.topPercent ?? 100, moved: row.moved ?? null, areaRank: row.areaRank, categoryRank: row.categoryRank } : null} /></td>
+              <td className="py-2 pe-3"><Link href={`/dashboard/places/${row.id}`} className="font-medium " dir="auto">{pick(row.name, row.nameEn)}</Link><HypeRank className="mt-1" rank={row.rank ? { rank: row.rank, total: row.total ?? 0, topPercent: row.topPercent ?? 100, moved: row.moved ?? null, areaRank: row.areaRank, categoryRank: row.categoryRank } : null} /></td>
               <td className="py-2 text-end font-medium tabular-nums">{row.points.toLocaleString('en-US')}</td>
               {METRICS.map((column) => <td key={column.key} className={cn('py-2 text-end tabular-nums text-muted-foreground', column.key !== 'searchTaps' && column.key !== 'views' && 'hidden lg:table-cell')}>{number(row, column.key, column.metric)}</td>)}
             </tr>)}</tbody>

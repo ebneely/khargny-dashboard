@@ -66,7 +66,7 @@ export function Insights({ window }: { window: NumbersWindow }) {
           <p className="font-medium">{lang === 'ar' ? card.sentenceAr : card.sentence}</p>
           <p className="text-sm text-muted-foreground">{lang === 'ar' ? card.whyAr : card.why}</p>
           <p className="text-xs text-muted-foreground">{copy('Compared:')} {lang === 'ar' ? card.comparedAr ?? card.compared : card.compared}</p>
-          <Link href={card.action.href} className="mt-auto inline-flex items-center gap-1 self-start text-sm font-medium text-primary hover:underline">{copy(card.action.label)}<ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>
+          <Link href={card.action.href} className="mt-auto inline-flex items-center gap-1 self-start text-sm font-medium text-primary ">{copy(card.action.label)}<ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>
         </CardContent>
       </Card>)}</div>}
   </section>;
@@ -103,7 +103,7 @@ function Hype({ window }: { window: NumbersWindow }) {
           <th className="py-2 text-start font-normal">{copy('Name')}</th>
           {COLUMNS.map((c) => <th key={c.key} aria-sort={sort === c.key ? 'descending' : undefined} className="py-2 text-end font-normal"><button type="button" data-ro-allow="true" onClick={() => setSort(c.key)} className={cn('-me-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 hover:bg-muted', sort === c.key && 'bg-muted font-medium text-foreground')}>{copy(c.label)}{sort === c.key && <ArrowDown aria-hidden="true" className="size-3" />}</button></th>)}
         </tr></thead><tbody className="divide-y">{shown.map((r) => <tr key={r.id} className="h-14 hover:bg-muted/40">
-          <td className="py-2 pe-3"><span className="font-medium" dir="auto">{kind === 'place' ? <Link href={`/dashboard/places/${r.id}`} className="hover:underline">{pick(r.name, r.nameEn)}</Link> : pick(r.name, r.nameEn)}</span></td>
+          <td className="py-2 pe-3"><span className="font-medium" dir="auto">{kind === 'place' ? <Link href={`/dashboard/places/${r.id}`} className="">{pick(r.name, r.nameEn)}</Link> : pick(r.name, r.nameEn)}</span></td>
           <td className="py-2 text-end"><span className="inline-flex min-w-12 items-center justify-end gap-2 font-semibold tabular-nums"><span aria-hidden="true" className="h-1.5 w-12 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${r.score}%` }} /></span>{r.score}</span><HypeRank className="mt-1 justify-end" rank={r.rank ? { rank: r.rank, total: r.total ?? 0, topPercent: r.topPercent ?? 100, moved: r.moved ?? null, areaRank: r.areaRank, categoryRank: r.categoryRank } : null} /></td>
           {COLUMNS.slice(1).map((c) => {
             const cell = people.data?.items[r.id]?.[c.key as PeopleMetric];

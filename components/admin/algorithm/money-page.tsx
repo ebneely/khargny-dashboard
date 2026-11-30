@@ -44,7 +44,7 @@ export function AlgorithmMoneyPage() {
     </section>
 
     <section aria-labelledby="algorithm-ads" className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 id="algorithm-ads" className="text-xl font-semibold">{copy('Running ads')}</h2><p className="mt-1 text-sm text-muted-foreground">{copy('Shown, taps and the amount recorded on each running ad.')}</p></div><Link href="/dashboard/money/ads" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">{copy('Open Money')}<ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link></div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 id="algorithm-ads" className="text-xl font-semibold">{copy('Running ads')}</h2><p className="mt-1 text-sm text-muted-foreground">{copy('Shown, taps and the amount recorded on each running ad.')}</p></div><Link href="/dashboard/money/ads" className="inline-flex items-center gap-1 text-sm font-medium text-primary ">{copy('Open Money')}<ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link></div>
       {ads.error ? <RequestError message={copy('Could not load the running ads.')} retry={() => { void ads.refetch(); }} />
         : <Card><CardContent>
           {ads.loading ? <div className="h-40 animate-pulse rounded-lg bg-muted" aria-busy="true" /> : !totals.top.length ? <p className="py-4 text-sm text-muted-foreground">{copy('No ads are running.')}</p>

@@ -125,7 +125,7 @@ export function LearnedKeywords() {
           render={(rows) => <ul className="divide-y">{rows.map((row) => <li key={`${row.term}|${row.placeId}`} className="space-y-3 py-4">
             <RecordRow actions={<RowActions actions={actions(row)} recordName={row.term} />}>
               <RecordCell icon="tag" name={row.term} chips={<StatusBadge status={row.status === 'learned' ? 'active' : row.status === 'promoted' ? 'scheduled' : 'disabled'}>{copy(STATUS_LABEL[row.status])}</StatusBadge>}
-                context={<Link className="underline underline-offset-4" href={`/dashboard/places/${row.placeId}`}><bdi>{lang === 'ar' ? row.placeName : row.placeNameEn || row.placeName}</bdi></Link>} />
+                context={<Link className=" " href={`/dashboard/places/${row.placeId}`}><bdi>{lang === 'ar' ? row.placeName : row.placeNameEn || row.placeName}</bdi></Link>} />
             </RecordRow>
             <LearnedEvidence row={row} />
           </li>)}</ul>} />}
@@ -144,8 +144,8 @@ export function TermKeywordPlaces({ term }: { term: string }) {
   return <Card><CardHeader><CardTitle>{copy('Places for this word')}</CardTitle><CardDescription>{copy('Team keywords count fully in search. Learned words count by their weight.')}</CardDescription></CardHeader>
     <CardContent className="space-y-6">{resource.error ? <RequestError message={copy('Could not load the places for this word.')} retry={() => { void resource.refetch(); }} /> : resource.loading ? <div role="status" className="h-24 animate-pulse rounded bg-muted"><span className="sr-only">{copy('Loading…')}</span></div> : <>
       <section className="space-y-2"><h3 className="flex items-center gap-2 text-sm font-semibold"><Star className="size-4 text-primary" aria-hidden="true" />{copy('Team keyword on')}</h3>
-        {resource.data?.team.length ? <ul className="divide-y">{resource.data.team.map((row) => <li key={row.placeId} className="py-3"><Link className="inline-block underline underline-offset-4" href={`/dashboard/places/${row.placeId}`}><RecordCell icon="location" name={row.placeName} context={row.keyword} /></Link></li>)}</ul> : <p className="text-sm text-muted-foreground">{copy('No place carries this word as a team keyword.')}</p>}</section>
+        {resource.data?.team.length ? <ul className="divide-y">{resource.data.team.map((row) => <li key={row.placeId} className="py-3"><Link className="inline-block " href={`/dashboard/places/${row.placeId}`}><RecordCell icon="location" name={row.placeName} context={row.keyword} /></Link></li>)}</ul> : <p className="text-sm text-muted-foreground">{copy('No place carries this word as a team keyword.')}</p>}</section>
       <section className="space-y-2"><h3 className="text-sm font-semibold">{copy('Learned for')}</h3>
-        {learned.length ? <ul className="divide-y">{learned.map((row) => <li key={row.placeId} className="space-y-3 py-3"><Link className="inline-block underline underline-offset-4" href={`/dashboard/places/${row.placeId}`}><RecordCell icon="location" nameAr={row.placeName} nameEn={row.placeNameEn ?? undefined} /></Link><LearnedEvidence row={row} /></li>)}</ul> : <p className="text-sm text-muted-foreground">{copy('No place has learned this word yet.')}</p>}</section>
+        {learned.length ? <ul className="divide-y">{learned.map((row) => <li key={row.placeId} className="space-y-3 py-3"><Link className="inline-block " href={`/dashboard/places/${row.placeId}`}><RecordCell icon="location" nameAr={row.placeName} nameEn={row.placeNameEn ?? undefined} /></Link><LearnedEvidence row={row} /></li>)}</ul> : <p className="text-sm text-muted-foreground">{copy('No place has learned this word yet.')}</p>}</section>
     </>}</CardContent></Card>;
 }
