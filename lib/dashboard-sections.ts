@@ -4,7 +4,7 @@
  * Money, Marketplace, Numbers, with Settings). Labels are English; the copy dictionary turns them
  * Arabic on /ar pages. `superAdminOnly` tabs are dropped on the server before they reach the page.
  */
-export type SectionIcon = 'today' | 'inbox' | 'places' | 'moods' | 'money' | 'marketplace' | 'algorithm' | 'settings';
+export type SectionIcon = 'today' | 'inbox' | 'places' | 'moods' | 'money' | 'marketplace' | 'applications' | 'algorithm' | 'settings';
 export interface SectionTab { href: string; label: string; superAdminOnly?: boolean; also?: string[] }
 export interface Section { href: string; label: string; icon: SectionIcon; key: string; tabs: SectionTab[] }
 
@@ -23,6 +23,7 @@ export const SECTIONS: Section[] = [
     { href: '/dashboard/money/plans', label: 'Plans and prices' },
   ] },
   { href: '/dashboard/marketplace', label: 'Marketplace', icon: 'marketplace', key: 'k', tabs: [] },
+  { href: '/dashboard/applications', label: 'Applications', icon: 'applications', key: 'r', tabs: [] },
   { href: '/dashboard/algorithm/today', label: 'Algorithm', icon: 'algorithm', key: 'a', tabs: [
     { href: '/dashboard/algorithm/today', label: 'Today' },
     { href: '/dashboard/algorithm/people', label: 'People' },

@@ -13,6 +13,7 @@ import { RecordCell } from '../record-cell';
 import { ActionDialog, LoadingState, RequestError, StatusBadge, type ActionSpec } from '../subscriber-ui';
 import { CalmLine, LevelChip, Metrics, PrivatePhoto, tourismError, useTourismAction, useTourismText, VerifiedSeal } from './tourism-ui';
 import { KycChip, useKindLabel } from './tourism-page';
+import { ListerDeal } from '../applications/lister-deal';
 
 const DOCUMENTS: [DocumentType, string, string][] = [['id_front', 'National ID, front', 'البطاقة، الوش'], ['id_back', 'National ID, back', 'البطاقة، الضهر'], ['selfie', 'Selfie', 'سيلفي'], ['license', 'License or commercial registry', 'الرخصة أو السجل التجاري']];
 
@@ -41,6 +42,7 @@ export function ListerPage({ listerId, canWrite, canSeeDocuments }: { listerId: 
     {resource.loading && !lister && <LoadingState />}
     {resource.error && <RequestError message={tourismError(resource.error, lang)} retry={() => { void resource.refetch(); }} />}
     {lister && <>
+      <ListerDeal key={lister.discountPercent ?? 'none'} lister={lister} listerId={listerId} canWrite={canWrite} onSaved={() => { void resource.refetch(); }} />
       {lister.kycStatus !== 'none' && <Card><CardHeader><CardTitle>{text('Documents', 'المستندات')}</CardTitle><CardDescription>{lister.kycStatus === 'pending' ? text('Check that the selfie matches the ID, the names match the license and the InstaPay, then verify. Verified listers get the seal, need your approval for each trip and can hand out cash rewards.', 'اتأكد إن السيلفي زي البطاقة، والأسامي زي الرخصة وحساب إنستاباي، وبعدين وثّق. المنظّم الموثّق بياخد العلامة، وكل رحلة له محتاجة موافقتك، ويقدر يسلّم مكافآت الكاش.') : lister.kycStatus === 'rejected' ? `${text('Rejected because: ', 'اترفض بسبب: ')}${lister.kycRejectionReason ?? '—'}` : text('Checked and verified.', 'اتراجعت واتوثّقت.')}</CardDescription></CardHeader><CardContent className="space-y-4">
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">{([[text('Owner name', 'اسم صاحب الحساب'), lister.ownerName], [text('National ID number', 'الرقم القومي'), lister.nationalId], [text('License number', 'رقم الرخصة'), lister.licenseNumber], [text('InstaPay (to pay back cash)', 'إنستاباي (لرجوع الكاش)'), lister.instapay], [text('Phone (team only)', 'الموبايل (للفريق بس)'), lister.phone]] as const).map(([label, value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium"><bdi>{value || '—'}</bdi></dd></div>)}<div><dt className="text-muted-foreground">{text('Sent on', 'اتبعتت يوم')}</dt><dd><DateCell value={lister.kycSubmittedAt} /></dd></div></dl>
         {canSeeDocuments ? <div className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">{DOCUMENTS.filter(([type]) => lister.documents.some((doc) => doc.type === type)).map(([type, en, ar]) => <PrivatePhoto key={type} path={`${TOURISM_API}/agencies/${listerId}/documents/${type}`} label={text(en, ar)} />)}</div>

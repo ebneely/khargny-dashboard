@@ -1,6 +1,7 @@
 /** Arabic for the new shell: top panel, section tabs, ⌘K, shortcuts and the rehomed pages (2026-11-14). */
 export const shellCopy: Record<string, string> = {
   'Marketplace': 'السوق',
+  'Applications': 'الطلبات',
   'Library': 'المكتبة',
   'Owners': 'الملّاك',
   'Plans and prices': 'الباقات والأسعار',

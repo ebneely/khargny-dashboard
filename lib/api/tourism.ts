@@ -34,6 +34,8 @@ export interface ListerRow {
   city: string;
   phone: string;
   status: 'active' | 'suspended';
+  approval: 'pending' | 'approved' | 'rejected' | 'suspended';
+  discountPercent: number | null;
   kycStatus: KycStatus;
   kycSubmittedAt: string | null;
   createdAt: string;
