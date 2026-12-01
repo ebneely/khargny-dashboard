@@ -12,7 +12,7 @@ import { useDashboardCopy } from './dashboard-text';
 type SegmentSize = 'default' | 'compact';
 export type SegmentOption = { value: string; label: string; icon?: React.ReactNode; count?: number; disabled?: boolean };
 const trackClass = 'inline-flex w-fit max-w-full items-center gap-0 rounded-full bg-muted p-0.5 text-muted-foreground';
-const thumbClass = 'inline-flex min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-normal whitespace-nowrap text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none data-active:bg-background data-active:text-foreground data-active:font-medium data-active:shadow-sm [&_svg]:size-4 [&_svg]:shrink-0';
+const thumbClass = 'inline-flex min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-normal whitespace-nowrap text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none data-active:bg-primary data-active:text-primary-foreground data-active:hover:bg-primary data-active:hover:text-primary-foreground data-active:font-medium data-active:shadow-sm [&_svg]:size-4 [&_svg]:shrink-0';
 const sizeClass = (size: SegmentSize) => size === 'compact' ? 'h-6 min-w-8 px-2 text-xs' : 'h-8';
 
 export function SegmentedNavigation({ label, options, value }: { label: string; value: string; options: (SegmentOption & { href: string })[] }) {
@@ -57,7 +57,7 @@ export function SegmentedControl({ label, value, options, onValueChange, size = 
   };
   return <div data-slot="segmented-control" data-size={size} role="radiogroup" aria-label={copy(label)} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={cn(trackClass, size === 'compact' ? 'h-7 shrink-0' : 'min-h-9 flex-wrap', className)}>
     {options.map((option) => <Button variant="ghost" key={option.value} ref={(button) => { if (button) buttons.current.set(option.value, button); else buttons.current.delete(option.value); }} type="button" role="radio" aria-checked={option.value === value} tabIndex={option.value === current ? 0 : -1} disabled={option.disabled} data-active={option.value === value ? '' : undefined} data-ro-allow="true" className={cn(thumbClass, sizeClass(size))} onClick={() => onValueChange(option.value)} onKeyDown={(event) => onKeyDown(event, option)}>
-      {option.icon}{copy(option.label)}{option.count !== undefined && <span className="tabular-nums text-muted-foreground">{option.count.toLocaleString(localeFor(lang))}</span>}
+      {option.icon}{copy(option.label)}{option.count !== undefined && <span className="tabular-nums opacity-80">{option.count.toLocaleString(localeFor(lang))}</span>}
     </Button>)}
   </div>;
 }

@@ -37,7 +37,7 @@ export function Segmented<T extends string>({
       className={cn('relative inline-flex items-center rounded-full bg-fill p-[3px]', stretch && 'flex w-full', className)}
     >
       <ToggleGroupHighlight
-        className="rounded-full bg-content shadow-[0_1px_3px_rgba(36,28,22,.2)] dark:bg-[rgba(255,247,240,.18)] dark:shadow-none"
+        className="rounded-full bg-primary shadow-[0_1px_3px_rgba(36,28,22,.2)] dark:shadow-none"
         transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
       >
         {options.map((o) => (
@@ -46,7 +46,7 @@ export function Segmented<T extends string>({
               value={o.value}
               aria-label={o.ariaLabel}
               className={cn(
-                'relative z-[1] inline-flex items-center justify-center gap-1.5 rounded-full px-3 font-medium text-hm-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] data-[pressed]:font-semibold data-[pressed]:text-label pointer-coarse:min-h-11 [&_svg]:size-4',
+                'relative z-[1] inline-flex items-center justify-center gap-1.5 rounded-full px-3 font-medium text-hm-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] data-[pressed]:font-semibold data-[pressed]:text-primary-foreground pointer-coarse:min-h-11 [&_svg]:size-4',
                 size === 'sm' ? 'min-h-7 text-meta' : 'min-h-[1.875rem] text-body',
                 stretch && 'flex-1',
               )}
