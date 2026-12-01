@@ -97,6 +97,7 @@ const GROUPS: Group[] = [
       f('feed.nearby.halfKm', 'Feed: half distance (km)'),
       f('feed.nearby.maxKm', 'Feed: max distance (km)'),
       f('feed.nearby.floor', 'Feed: lowest nearness'),
+      f('feed.blend.nearbyPerPopular', 'Feed: nearby posts per popular one'),
     ],
   },
   {

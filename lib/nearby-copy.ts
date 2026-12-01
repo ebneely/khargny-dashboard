@@ -26,6 +26,7 @@ export const nearbyCopy: Record<string, string> = {
   'Feed: half distance (km)': 'الفيد: نصف المسافة (كم)',
   'Feed: max distance (km)': 'الفيد: أقصى مسافة (كم)',
   'Feed: lowest nearness': 'الفيد: أقل قرب',
+  'Feed: nearby posts per popular one': 'الفيد: كام بوست قريب قبل كل بوست مشهور',
   'Ads: nearness weight': 'الإعلانات: وزن القرب',
   'Ads: half distance (km)': 'الإعلانات: نصف المسافة (كم)',
   'Ads: max distance (km)': 'الإعلانات: أقصى مسافة (كم)',
