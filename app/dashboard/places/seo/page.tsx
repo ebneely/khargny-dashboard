@@ -259,7 +259,7 @@ export default function PlacesSeoPage() {
                       <TableCell className="hidden text-end sm:table-cell">
                         <Button
                           size="sm"
-                          variant="ghost"
+                          variant="secondary"
                           nativeButton={false}
                           render={<Link href={`/dashboard/places/${item.id}?tab=seo`} />}
                         >
