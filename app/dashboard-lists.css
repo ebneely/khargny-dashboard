@@ -163,5 +163,5 @@
 
 /* Row 35: the page grows with the window, but a form keeps a readable measure (about 1200px), centred in its card. Dialogs are portalled outside main, so only page forms match. */
 @media (min-width: 1600px) {
-  main form { max-width: 1200px; margin-inline: auto; }
+  main form:not(.space-y-4) { max-width: 1200px; margin-inline: auto; }
 }
