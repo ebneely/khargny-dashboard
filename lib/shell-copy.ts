@@ -2,6 +2,7 @@
 export const shellCopy: Record<string, string> = {
   'Marketplace': 'السوق',
   'Applications': 'الطلبات',
+  'Accounts': 'الحسابات',
   'Library': 'المكتبة',
   'Owners': 'الملّاك',
   'Plans and prices': 'الباقات والأسعار',

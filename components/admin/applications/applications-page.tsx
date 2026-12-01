@@ -15,13 +15,35 @@ import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { dashboardDate } from '@/lib/dashboard-date';
 import { useSubscriberText } from '../subscriber-ui';
 import { ApplicationSheet, StateChip } from './application-sheet';
+import { MonetizeRequests } from '../accounts/monetize-requests';
+import { accountsApi } from '@/lib/api/accounts';
 import { useApplicationCounts } from '@/lib/api/hooks/use-application-counts';
 
 type Filter = ApplicationState | 'all';
 
+type Tab = ApplicationKind | 'monetize';
+
+// The tab row: Travel Managers, Place owners, and the monetize requests (the single approval that opens the managers).
 export function ApplicationsPage({ canWrite }: { canWrite: boolean }) {
   const { text, lang } = useSubscriberText();
-  const [kind, setKind] = React.useState<ApplicationKind>('mp');
+  const [tab, setTab] = React.useState<Tab>('monetize');
+  const [pending, setPending] = React.useState(0);
+  const loadPending = React.useCallback(() => { accountsApi.monetize('pending').then((r) => setPending(r.pending)).catch(() => undefined); }, []);
+  React.useEffect(loadPending, [loadPending]);
+  return <div className="space-y-4" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+    <PageHeader title={text('Applications', 'الطلبات')} sub={text('People who asked to monetize with 5argny, and place claims to review.', 'ناس طلبوا يكسبوا مع خرجني، وطلبات أماكن للمراجعة.')} />
+    <Segmented<Tab> label={text('Kind of request', 'نوع الطلب')} value={tab} onChange={setTab}
+      options={[
+        { value: 'monetize', label: <>{text('Monetize requests', 'طلبات الكسب')}{pending > 0 && <span className="ms-1.5 tabular-nums text-tint">{pending}</span>}</> },
+        { value: 'mp', label: text('Travel Managers', 'منظّمو الرحلات') },
+        { value: 'subs', label: text('Place owners', 'أصحاب الأماكن') },
+      ]} />
+    {tab === 'monetize' ? <MonetizeRequests canWrite={canWrite} onChanged={loadPending} /> : <ApplicationsList key={tab} kind={tab} canWrite={canWrite} />}
+  </div>;
+}
+
+function ApplicationsList({ kind, canWrite }: { kind: ApplicationKind; canWrite: boolean }) {
+  const { text, lang } = useSubscriberText();
   const [filter, setFilter] = React.useState<Filter>('pending');
   const [search, setSearch] = React.useState('');
   const [query, setQuery] = React.useState('');
@@ -34,14 +56,8 @@ export function ApplicationsPage({ canWrite }: { canWrite: boolean }) {
   const filtered = filter !== 'pending' || query.trim() !== '';
   const changed = () => { void resource.refetch(); counts.refetch(); };
 
-  return <div className="space-y-4" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-    <PageHeader title={text('Applications', 'الطلبات')} sub={text('People who asked to list their trips or their place with 5argny.', 'ناس طلبوا يعرضوا رحلاتهم أو مكانهم على خرجني.')} />
+  return <div className="space-y-4">
     <div className="flex flex-wrap items-center gap-3">
-      <Segmented<ApplicationKind> label={text('Kind of application', 'نوع الطلب')} value={kind} onChange={(next) => { setKind(next); setOpenId(null); }}
-        options={[
-          { value: 'mp', label: <>{text('Travel Managers', 'منظّمو الرحلات')}{counts.data && counts.data.mp > 0 && <span className="ms-1.5 tabular-nums text-tint">{counts.data.mp}</span>}</> },
-          { value: 'subs', label: <>{text('Place owners', 'أصحاب الأماكن')}{counts.data && counts.data.subs > 0 && <span className="ms-1.5 tabular-nums text-tint">{counts.data.subs}</span>}</> },
-        ]} />
       <Segmented<Filter> size="sm" label={text('State', 'الحالة')} value={filter} onChange={setFilter}
         options={[
           { value: 'pending', label: text('Waiting', 'مستني') }, { value: 'approved', label: text('Approved', 'موافق') },

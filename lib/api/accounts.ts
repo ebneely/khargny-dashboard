@@ -1,0 +1,50 @@
+import { adminApi } from './admin-client';
+
+/** Accounts: every 5argny user, the devices tied to them, the two options the team switches, and the monetize requests. */
+export const ACCOUNTS_API = '/v1/admin/accounts';
+export const MONETIZE_API = '/v1/admin/monetize-requests';
+
+export interface AccountRow {
+  id: string; name: string; email: string; phone: string; createdAt: string;
+  canListTrips: boolean; canListPlace: boolean; devices: number; lastSeenAt: string | null; saved: number;
+}
+export interface AccountDevice { guestId: string; platform: string | null; firstLinkedAt: string; linkedAt: string; lastSeenAt: string }
+export interface AccountAudit { id: string; action: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null; createdAt: string; adminEmail: string | null }
+export interface AccountDetail {
+  id: string; name: string; email: string; phone: string; createdAt: string;
+  options: { canListTrips: boolean; canListPlace: boolean; termsAcceptedAt: string | null; termsVersion: string | null };
+  devices: AccountDevice[];
+  activity: {
+    saved: number; placeLikes: number; tripLikes: number; placesViewed: number; sessions: number; searches: number;
+    recentSaved: { placeId: string; name: string; slug: string; savedAt: string }[];
+    lastArea: { cityAr: string | null; cityEn: string | null; region: string | null; country: string | null; at: string } | null;
+  };
+  audit: AccountAudit[];
+}
+export type MonetizeState = 'pending' | 'approved' | 'declined';
+export interface MonetizeRow {
+  id: string; state: MonetizeState; reason: string | null; createdAt: string; decidedAt: string | null;
+  userId: string; name: string; email: string; phone: string; canListTrips: boolean; canListPlace: boolean;
+}
+
+export const accountsApi = {
+  list: (q: string, offset = 0) => adminApi.get<{ items: AccountRow[]; total: number }>(ACCOUNTS_API, { q: q.trim() || undefined, limit: 50, offset }),
+  get: (id: string) => adminApi.get<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}`),
+  setOptions: (id: string, body: { canListTrips?: boolean; canListPlace?: boolean }) =>
+    adminApi.patch<{ canListTrips: boolean; canListPlace: boolean }>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/options`, body),
+  monetize: (state?: MonetizeState) => adminApi.get<{ items: MonetizeRow[]; pending: number }>(MONETIZE_API, { state }),
+  approveMonetize: (id: string, body: { canListTrips: boolean; canListPlace: boolean }) => adminApi.post<unknown>(`${MONETIZE_API}/${id}/approve`, body),
+  declineMonetize: (id: string, reason: string) => adminApi.post<unknown>(`${MONETIZE_API}/${id}/decline`, { reason }),
+};
+
+const MESSAGES: Record<string, [string, string]> = {
+  PHONE_TAKEN: ['This phone already has a subscriber account. Link the user to that subscriber first.', 'الرقم ده عليه حساب مشترك بالفعل. اربط المستخدم بالمشترك الأول.'],
+  REQUEST_DECIDED: ['This request was already decided. Reload.', 'الطلب ده اتقرر فيه بالفعل. حمّل تاني.'],
+  NOTHING_TO_ENABLE: ['Choose trips, place or both.', 'اختار الرحلات أو المكان أو الاتنين.'],
+  ACCOUNT_NOT_FOUND: ['This account no longer exists.', 'الحساب ده مش موجود.'],
+};
+export function accountError(error: unknown, lang: 'en' | 'ar'): string {
+  const known = MESSAGES[(error as { code?: string } | null)?.code ?? ''];
+  if (known) return known[lang === 'ar' ? 1 : 0];
+  return lang === 'ar' ? 'حصلت مشكلة. جرّب تاني.' : 'Something went wrong. Try again.';
+}
