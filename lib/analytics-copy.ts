@@ -36,6 +36,8 @@ export const analyticsCopy: Record<string, string> = {
   'Cairo time, both dates included': 'بتوقيت القاهرة، شاملة التاريخين',
   'Choose an ordered range of at most 401 days.': 'اختر فترة مرتبة لا تتجاوز 401 يومًا.',
   'Search records': 'ابحث في السجلات',
+  'Nothing here yet.': 'لسه مفيش حاجة هنا.',
+  'Items appear here as soon as there is something to list.': 'العناصر هتظهر هنا أول ما يبقى فيه حاجة تتعرض.',
   'No matching records.': 'لا توجد سجلات مطابقة. غيّر البحث أو المرشحات.',
   'All surfaces': 'كل مواضع العرض',
   'All sections': 'كل الأقسام',

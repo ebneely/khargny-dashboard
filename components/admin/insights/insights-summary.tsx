@@ -33,7 +33,7 @@ export function InsightsSummary({ data, loading: isLoading, lang: requestedLangu
         <h2 id="insights-engagement" className="sr-only">
           <DashboardText>Engagement</DashboardText>
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 min-[1800px]:grid-cols-9">
           <StatTile label="Views" value={value('views', t?.views)} hint={hintFor('views', t?.views)} icon={engagementMetrics[0].icon} loading={isLoading} />
           <StatTile label="Saves" value={value('saves', t?.saves)} hint={hintFor('saves', t?.saves)} icon={engagementMetrics[1].icon} loading={isLoading} />
           <StatTile
@@ -59,7 +59,7 @@ export function InsightsSummary({ data, loading: isLoading, lang: requestedLangu
         <h2 id="insights-catalogue" className="sr-only">
           <DashboardText>Catalogue</DashboardText>
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 min-[1800px]:grid-cols-9">
           <StatTile label="Cities" value={t?.cities ?? 0} icon={Building2} loading={isLoading} />
           {/* Areas = distinct regions that have at least one live place, since a city can hold
               many. Counted from the byRegion breakdown the endpoint already returns. */}

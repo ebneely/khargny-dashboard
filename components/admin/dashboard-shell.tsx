@@ -151,7 +151,7 @@ function SectionTabs({ sections }: { sections: Section[] }) {
     </nav>
     {library && <nav aria-label={copy('Library')} className="flex w-fit max-w-full flex-wrap gap-0.5 rounded-full bg-muted p-[3px]">
       {LIBRARY_TABS.map((entry) => <Link key={entry.href} href={entry.href} aria-current={entry.href === libraryTab ? 'page' : undefined}
-        className={cn('inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap', entry.href === libraryTab ? 'bg-card text-foreground shadow-[0_1px_3px_rgba(23,23,26,0.12)]' : 'text-muted-foreground hover:text-foreground')}>{copy(entry.label)}</Link>)}
+        className={cn('inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap', entry.href === libraryTab ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{copy(entry.label)}</Link>)}
     </nav>}
   </div>;
 }
