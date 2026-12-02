@@ -32,6 +32,7 @@ export const shellCopy: Record<string, string> = {
   'Start with the oldest': 'ابدأ بالأقدم',
   'Answer corrections': 'رد على التصحيحات',
   'Read reports': 'اقرأ البلاغات',
+  'Read messages': 'اقرأ الرسائل', 'Messages': 'الرسائل',
   'Check renewal receipts': 'راجع إيصالات التجديد',
   'Approve owner photos': 'وافق على صور الملّاك',
   'Answer owner requests': 'رد على طلبات الملّاك',

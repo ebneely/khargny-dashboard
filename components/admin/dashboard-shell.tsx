@@ -27,6 +27,7 @@ const ICONS: Record<SectionIcon, LucideIcon> = { today: Sun, inbox: Inbox, place
 export const QUEUES = [
   { id: 'corrections', count: 'corrections', label: 'Corrections', job: 'Answer corrections' },
   { id: 'reports', count: 'reports', label: 'Reports', job: 'Read reports' },
+  { id: 'messages', count: 'messages', label: 'Messages', job: 'Read messages' },
   { id: 'renewals', count: 'renewals', label: 'Renewal receipts', job: 'Check renewal receipts' },
   { id: 'photos', count: 'photos', label: 'Owner photos', job: 'Approve owner photos' },
   { id: 'owner-requests', count: 'owner_requests', label: 'Owner requests', job: 'Answer owner requests' },

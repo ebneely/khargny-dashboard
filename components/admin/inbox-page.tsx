@@ -25,6 +25,7 @@ import { CompleteToPublish, MissingCheck } from './complete-to-publish';
 import { HostPapers, TripReports } from './inbox-marketplace';
 import { RenewalsPage } from './renewals-page';
 import { OwnerEvents } from './inbox-owner-events';
+import { ContactMessages } from './inbox-messages';
 import { PageHeader } from '@/components/hallmark/list';
 
 export function InboxPage({ canWrite }: { canWrite: boolean }) {
@@ -66,6 +67,7 @@ function InboxContent({ canWrite }: { canWrite: boolean }) {
       <div ref={content} className="min-w-0 space-y-4">
         {queue === 'corrections' && <Corrections canWrite={canWrite} />}
         {queue === 'reports' && <Reports canWrite={canWrite} />}
+        {queue === 'messages' && <ContactMessages canWrite={canWrite} />}
         {queue === 'renewals' && <RenewalsPage canWrite={canWrite} />}
         {queue === 'complete-to-publish' && <CompleteToPublish />}
         {queue === 'missing-price' && <MissingCheck check="price" />}

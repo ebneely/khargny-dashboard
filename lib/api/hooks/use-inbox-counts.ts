@@ -16,7 +16,8 @@ export function useInboxCounts(key?: string) {
       adminApi.get<{ meta?: { total?: number } }>('/v1/admin/places/complete-to-publish', { limit: 1 }).catch(() => null),
       adminApi.get<{ meta?: { total?: number } }>('/v1/admin/places/missing-check', { check: 'price', limit: 1 }).catch(() => null),
       adminApi.get<{ items?: unknown[]; nextCursor?: string | null }>('/v1/admin/events', { status: 'pending' }).catch(() => null),
-    ]).then(([res, queue, missingPrice, events]) => {
+      adminApi.get<{ counts?: { new?: number } }>('/v1/admin/contact-messages', { status: 'new', limit: 1 }).catch(() => null),
+    ]).then(([res, queue, missingPrice, events, messages]) => {
       if (!live) return;
       setCounts({
         ...(res.counts ?? {}),
@@ -25,6 +26,7 @@ export function useInboxCounts(key?: string) {
         // The queue pages by 50: a next cursor means more than the count shows (the rail adds a +).
         owner_events: events?.items?.length ?? 0,
         owner_events_more: events?.nextCursor ? 1 : 0,
+        messages: messages?.counts?.new ?? 0,
       });
     }).catch(() => undefined);
     return () => { live = false; };
