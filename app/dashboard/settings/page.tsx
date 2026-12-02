@@ -1,6 +1,6 @@
 import { DashboardText } from '@/components/admin/dashboard-text';
 import Link from '@/components/lang-link';
-import { ChevronRight, Globe, HeartPulse, KeyRound, Lock, ScrollText, Smartphone, Users, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Globe, HeartPulse, KeyRound, Lock, MessageSquareText, ScrollText, Smartphone, Users, type LucideIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { PageHeader } from '@/components/hallmark/list';
@@ -24,6 +24,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     { href: '/dashboard/settings/app', title: 'App', description: 'Home order, feature switches and the rating prompt in the mobile app.', icon: Smartphone },
   ] },
   { title: 'Connections', rows: [
+    { href: '/dashboard/settings/sms', title: 'SMS sending', description: 'The phone that texts sign-up codes: which SIM, the gateway login and the daily limit.', icon: MessageSquareText },
     { href: '/dashboard/settings/api-keys', title: 'Connection keys', description: 'Give AI assistants scoped access. Create, copy once, and revoke your own keys.', icon: KeyRound },
   ] },
 ];

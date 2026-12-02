@@ -15,6 +15,7 @@ import { homeCopy } from '@/lib/home-copy';
 import { nearbyCopy } from '@/lib/nearby-copy';
 import { moodsCopy } from '@/lib/moods-copy';
 import { appSettingsCopy } from '@/lib/app-settings-copy';
+import { smsSettingsCopy } from '@/lib/sms-settings-copy';
 import { systemCopy } from '@/lib/system-copy';
 import { placeSeoCopy } from '@/lib/place-seo-copy';
 import { ownerTabCopy } from '@/lib/owner-tab-copy';
@@ -778,6 +779,7 @@ Object.assign(dashboardCopy, placeSeoCopy);
 Object.assign(dashboardCopy, ownerTabCopy);
 Object.assign(dashboardCopy, moodsCopy);
 Object.assign(dashboardCopy, appSettingsCopy);
+Object.assign(dashboardCopy, smsSettingsCopy);
 Object.assign(dashboardCopy, hallmarkCopy);
 Object.assign(dashboardCopy, r39Copy);
 

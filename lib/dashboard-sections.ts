@@ -47,6 +47,7 @@ export const SECTIONS: Section[] = [
     { href: '/dashboard/settings/api-keys', label: 'Connection keys' },
     { href: '/dashboard/settings/audit-log', label: 'Audit log', superAdminOnly: true },
     { href: '/dashboard/settings/media-health', label: 'Media health' },
+    { href: '/dashboard/settings/sms', label: 'SMS sending' },
     { href: '/dashboard/settings/password', label: 'Password' },
   ] },
 ];
