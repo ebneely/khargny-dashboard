@@ -8,8 +8,8 @@ import { call, forgetLearnedWord, learnedWord, seedLearnedWord, stamp, adminToke
 // - states: a newly learned word (the weekly queue), promoted to a team keyword, blocked, unblocked
 // - screens: the Learned words tab and the Search settings tab (the self-learning groups)
 
-const LEARNED = '/dashboard/numbers/searches?tab=learned';
-const SETTINGS = '/dashboard/numbers/searches?tab=settings';
+const LEARNED = '/dashboard/algorithm/searches?tab=learned';
+const SETTINGS = '/dashboard/algorithm/searches?tab=settings';
 const EVIDENCE = ['Different visitors', 'Pick rate', 'Weight vs a team keyword', 'Last tap'];
 
 describe('learned words: the admin reviews and decides', { session: 'admin', tags: ['e2e'], serial: true }, () => {

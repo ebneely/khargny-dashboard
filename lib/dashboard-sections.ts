@@ -33,6 +33,10 @@ export const SECTIONS: Section[] = [
     { href: '/dashboard/algorithm/moods', label: 'Moods' },
     { href: '/dashboard/algorithm/money', label: 'Money' },
     { href: '/dashboard/algorithm/movement', label: 'Movement' },
+    { href: '/dashboard/algorithm/live', label: 'Live' },
+    { href: '/dashboard/algorithm/searches', label: 'Searches' },
+    { href: '/dashboard/algorithm/keywords', label: 'Keywords' },
+    { href: '/dashboard/algorithm/missing-words', label: 'Missing words' },
     { href: '/dashboard/algorithm/health', label: 'Health' },
   ] },
   { href: '/dashboard/settings', label: 'Settings', icon: 'settings', key: 's', tabs: [

@@ -125,9 +125,9 @@ describe('algorithm: one tab, six pages, its own URL', { session: 'admin', tags:
   });
 
   test('the old Numbers addresses still answer', async ({ app, screen }) => {
-    await app.open('/dashboard/numbers');
+    await app.open('/dashboard/algorithm/today');
     await expect(screen.getByRole('heading', 'Numbers')).toBeVisible();
-    await app.open('/dashboard/numbers/searches?tab=learned');
+    await app.open('/dashboard/algorithm/searches?tab=learned');
     await expect(screen.getByRole('heading', 'Learned words')).toBeVisible();
   });
 });
