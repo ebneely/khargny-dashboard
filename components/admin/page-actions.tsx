@@ -38,7 +38,8 @@ export function PageActions({ actions, form = false, scope = 'page' }: { actions
   if (!visible.length) return null;
   // Kit pills at 32 px: the first action is the one primary, the rest are soft; "Add …" gets the plus icon.
   const buttons = () => visible.slice(0, 2).map((action, index) => {
-    const props = { variant: index === 0 ? 'primary' as const : 'soft' as const, icon: action.icon ?? (action.label.startsWith('Add ') ? <Plus aria-hidden="true" /> : undefined), 'data-ro-allow': action.readOnly || action.viewerAllowed ? 'true' : undefined, 'data-trace-id': action.traceId };
+    // Cancel and Back are never the orange primary (row 33 P4).
+    const props = { variant: index === 0 && !/^(Cancel|Back)/.test(action.label) ? 'primary' as const : 'soft' as const, icon: action.icon ?? (action.label.startsWith('Add ') ? <Plus aria-hidden="true" /> : undefined), 'data-ro-allow': action.readOnly || action.viewerAllowed ? 'true' : undefined, 'data-trace-id': action.traceId };
     const text = <DashboardText>{action.label}</DashboardText>;
     return action.href ? <ButtonLink key={action.label} href={action.href} {...props}>{text}</ButtonLink>
       : <Button key={action.label} onClick={action.onClick} disabled={action.disabled} title={action.disabled ? action.disabledReason : undefined} {...props}>{text}</Button>;

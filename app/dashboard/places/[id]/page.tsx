@@ -3,8 +3,9 @@
 import { PlaceStatusControl } from '@/components/admin/place-status-control';
 import { PlacePromotionReport } from '@/components/admin/place-promotion-report';
 import { useDashboardReadOnly } from '@/components/auth/read-only-gate';
-import { PageActions } from '@/components/admin/page-actions';
-import { PublishLine } from '@/components/admin/publish-missing';
+import { MissingGroup, PlaceStateChip } from '@/components/admin/publish-missing';
+import { PageHeader } from '@/components/hallmark/list';
+import { ButtonLink } from '@/components/hallmark/button';
 
 import { PlaceEngagement } from '@/components/admin/place-engagement';
 import { PlaceQualityTab } from '@/components/admin/place-quality-tab';
@@ -18,7 +19,7 @@ import { useFormChanges } from '@/lib/use-form-changes';
 import { useParams } from 'next/navigation';
 import { useRouter } from '@/lib/dash-router';
 import Link from '@/components/lang-link';
-import { X, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Trash2, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -235,10 +236,9 @@ function EditPlaceContent() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-        <div className="min-w-0 space-y-2"><div className="flex min-w-0 flex-wrap items-start gap-4"><h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Edit Place</DashboardText></h1><PlaceStatusControl place={place} value={status} onChange={setStatus} onApplied={(updated) => setAppliedStatus(updated.status)} disabled={saving || isSoftDeleted} /></div>{place && <PublishLine publish={place.publish} />}</div>
-        <PageActions form actions={[{ label: "Cancel", href: "/dashboard/places", readOnly: true }]} />
-      </div>
+      {/* One line: Back, the place name, one state chip, the status. Save lives only in the floating bar. */}
+      <PageHeader title={<span className="inline-flex items-center gap-2"><ButtonLink href="/dashboard/places" variant="quiet" iconOnly label={controlCopy('Back to places')} icon={<ArrowLeft className="rtl:rotate-180" aria-hidden="true" />} />{pick(place.name, place.nameEn)}</span>}
+        chips={<><PlaceStateChip place={place} /><PlaceStatusControl place={place} value={status} onChange={setStatus} onApplied={(updated) => setAppliedStatus(updated.status)} disabled={saving || isSoftDeleted} /></>} />
 
       <PlaceEngagement place={place} />
       <UrlTabs values={PLACE_TABS} renamed={RENAMED_PLACE_TABS}>
@@ -255,6 +255,7 @@ function EditPlaceContent() {
           <TabsTrigger value="submissions">{controlCopy("Submissions")}</TabsTrigger>
           <TabsTrigger value="owner">{controlCopy("Owner")}</TabsTrigger>
         </TabsList>
+        <MissingGroup publish={place.publish} />
 
         <TabsContent keepMounted value="details">
       <Card>

@@ -21,6 +21,10 @@ import {
 } from "lucide-react";
 import type { PlaceCheckId, PlacePublish } from "@/lib/api/types";
 import { Chip } from "@/components/hallmark/chip";
+import { Button } from "@/components/hallmark/button";
+import { ChevronDown } from "lucide-react";
+import { placePublicState } from "@/lib/place-public-state";
+import type { AdminPlace } from "@/lib/api/types";
 import { useDashboardCopy } from "./dashboard-text";
 
 export const PUBLISH_CHECKS: PlaceCheckId[] = [
@@ -170,6 +174,32 @@ export function PublishLine({
         <span className="text-muted-foreground">{copy("Missing")}:</span>
         <MissingChips publish={publish} max={8} />
       </p>
+    </div>
+  );
+}
+
+/** The place header's one state chip: "Live", "Hidden · 5 missing", "Draft"... */
+export function PlaceStateChip({ place }: { place: AdminPlace }) {
+  const copy = useDashboardCopy();
+  const state = placePublicState(place);
+  const missing = place.publish?.missing.length ?? 0;
+  if (state.tone === "live") return <Chip tone="malachite">{copy("Live")}</Chip>;
+  if (state.tone === "paused" && missing > 0) return <Chip tone="amber" title={copy(state.sentence)}>{copy("Hidden")} · {missing} {copy("missing")}</Chip>;
+  return <Chip tone={state.tone === "paused" ? "amber" : "neutral"} title={copy(state.sentence)}>{state.label === "Visibility unavailable" ? "—" : copy(state.label)}</Chip>;
+}
+
+/** The missing list, folded under the tabs: "Missing (5) ▾". */
+export function MissingGroup({ publish }: { publish: PlacePublish | undefined }) {
+  const copy = useDashboardCopy();
+  const [open, setOpen] = React.useState(false);
+  const count = publish?.missing.length ?? 0;
+  if (!publish || publish.publishable || count === 0) return null;
+  return (
+    <div data-slot="publish-line" data-state="hidden" role="status" className="mb-5 min-w-0 space-y-2">
+      <Button variant="soft" aria-expanded={open} aria-controls="publish-missing-list" onClick={() => setOpen((value) => !value)} icon={<ChevronDown className={open ? "rotate-180" : ""} aria-hidden="true" />}>
+        {copy("Missing")} ({count})
+      </Button>
+      {open && <div id="publish-missing-list" className="hm-grp p-3"><MissingChips publish={publish} max={count} /></div>}
     </div>
   );
 }

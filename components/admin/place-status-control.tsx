@@ -8,7 +8,6 @@ import { useDashboardCopy } from './dashboard-text';
 import { SegmentedControl } from './segmented-control';
 import { PageActions } from './page-actions';
 import { ActionDialog, type ActionSpec } from './subscriber-ui';
-import { PlacePublicStatus } from './place-public-status';
 import { adminApi } from '@/lib/api/admin-client';
 
 export function PlaceStatusControl({ place, value, onChange, onApplied, disabled }: { place: AdminPlace; value: string; onChange: (value: string) => void; onApplied?: (place: AdminPlace) => void; disabled?: boolean }) {
@@ -32,7 +31,7 @@ export function PlaceStatusControl({ place, value, onChange, onApplied, disabled
       <SegmentedControl label="Place status" value={value} onValueChange={change} options={(inactiveSupported ? [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Deactivated' }, { value: 'draft', label: 'Draft' }] : [{ value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }]).map((option) => ({ ...option, disabled: Boolean(readOnly || disabled) }))} />
       {value === 'draft' && <PageActions form actions={[{ label: 'Publish', onClick: () => change('active'), allowed: !readOnly, disabled }]} />}
     </div>
-    {value === effectivePlace.status ? <PlacePublicStatus place={effectivePlace} /> : <p className="max-w-prose text-sm text-muted-foreground" role="status">{copy('Save changes to apply this status.')}</p>}
+    {value !== effectivePlace.status && <p className="max-w-prose text-sm text-muted-foreground" role="status">{copy('Save changes to apply this status.')}</p>}
     <ActionDialog action={action} onClose={() => setAction(null)} />
   </div>;
 }
