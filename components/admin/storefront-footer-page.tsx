@@ -18,5 +18,5 @@ export function StorefrontFooterPage() {
     window.addEventListener('hashchange', redirect);
     return () => window.removeEventListener('hashchange', redirect);
   }, [router]);
-  return <div className="space-y-6"><PageHeader className="mb-0" title={<DashboardText>Storefront</DashboardText>} sub={<DashboardText>Manage the footer and social links shown to visitors.</DashboardText>} /><FooterSettingsCard /></div>;
+  return <div className="space-y-6"><PageHeader title={<DashboardText>Storefront</DashboardText>} sub={<DashboardText>Manage the footer and social links shown to visitors.</DashboardText>} /><FooterSettingsCard /></div>;
 }

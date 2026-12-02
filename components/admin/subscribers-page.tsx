@@ -66,7 +66,7 @@ function SubscribersContent({ canWrite }: { canWrite: boolean }) {
   const cities = useSubscriberResource(loadCities);
   const filter = (change: () => void) => { setSkip(0); change(); };
   return <ActionBarNavigation links={[]}><div className="space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-    <PageHeader className="mb-0" title={text('Owners', 'الملّاك')} sub={text('The owners who pay us: their places, plans, payments and portal accounts.', 'الملّاك اللي بيدفعوا لنا: أماكنهم وباقاتهم ومدفوعاتهم وحسابات البوابة.')} actions={<PageActions actions={[{ label: "New owner", href: "/dashboard/money/owners/new", allowed: canWrite, icon: <Plus className="size-4" aria-hidden="true" /> }]} />} />
+    <PageHeader title={text('Owners', 'الملّاك')} sub={text('The owners who pay us: their places, plans, payments and portal accounts.', 'الملّاك اللي بيدفعوا لنا: أماكنهم وباقاتهم ومدفوعاتهم وحسابات البوابة.')} actions={<PageActions actions={[{ label: "New owner", href: "/dashboard/money/owners/new", allowed: canWrite, icon: <Plus className="size-4" aria-hidden="true" /> }]} />} />
     <div className="space-y-6">
     {summary.loading ? <LoadingState /> : summary.error ? <RequestError message={subscriberError(summary.error, lang)} retry={() => { void summary.refetch(); }} /> : summary.data && <div className="grid gap-3 sm:grid-cols-3">{[
       { label: text('Active subscribers', 'المشتركون النشطون'), value: summary.data.active },

@@ -32,7 +32,7 @@ export function ListerPage({ listerId, canWrite, canSeeDocuments }: { listerId: 
   return <div className="space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
     <header className="space-y-3">
       <Link href="/dashboard/marketplace?tab=listers" className="inline-flex items-center gap-1 text-sm text-muted-foreground "><Back className="size-4" aria-hidden="true" />{text('Back to listers', 'رجوع للمنظّمين')}</Link>
-      <PageHeader className="mb-0" title={<>{lister?.name ?? text('Lister', 'المنظّم')}{lister?.verified && <VerifiedSeal size={22} />}</>}
+      <PageHeader title={<>{lister?.name ?? text('Lister', 'المنظّم')}{lister?.verified && <VerifiedSeal size={22} />}</>}
         sub={lister ? <>{kind(lister.kind)} {lister.city} {text('joined', 'انضم')} <DateCell value={lister.createdAt} /></> : undefined}
         chips={lister ? <><LevelChip verified={lister.verified} />{!lister.verified && <KycChip status={lister.kycStatus} />}<StatusBadge status={lister.status} /></> : undefined} />
     </header>

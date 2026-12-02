@@ -75,7 +75,7 @@ function MoodsContent({ canWrite }: { canWrite: boolean }) {
   const cityOptions = [{ value: '', label: copy('All cities') }, ...((cities.data?.items ?? []).map((city) => ({ value: city.id, label: pick(city.name, city.nameEn) })))];
 
   return <div className="min-w-0 space-y-5">
-    <PageHeader className="mb-0" title={copy('Moods')} sub={copy('What people are in the mood for. The row, the icons and the weights the app and the website rank by.')}
+    <PageHeader title={copy('Moods')} sub={copy('What people are in the mood for. The row, the icons and the weights the app and the website rank by.')}
       actions={<Button type="button" size="sm" disabled={!canWrite} onClick={() => setEditing('new')}><Plus aria-hidden="true" />{copy('New mood')}</Button>} />
 
     {resource.savedRefreshFailed && <SavedRefreshError retry={() => { void resource.refetch(); }} />}

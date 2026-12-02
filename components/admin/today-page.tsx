@@ -113,7 +113,7 @@ export function TodayPage() {
     { label: 'Actions', value: liveTotals?.actions, icon: Route },
   ];
   return <div className="space-y-5">
-    <PageHeader className="mb-0" title={copy('Today')} actions={total > 0 ? <Button nativeButton={false} render={<Link href="/dashboard/inbox?run=1" />}><ArrowRight className="rtl:rotate-180" aria-hidden="true" />{copy('Start with the oldest')}</Button> : undefined}
+    <PageHeader title={copy('Today')} actions={total > 0 ? <Button nativeButton={false} render={<Link href="/dashboard/inbox?run=1" />}><ArrowRight className="rtl:rotate-180" aria-hidden="true" />{copy('Start with the oldest')}</Button> : undefined}
       sub={<span suppressHydrationWarning>{stamp}. {counts === null ? '' : total ? `${n(total)} ${copy('things wait on you')}${late ? `, ${n(late)} ${copy('late')}` : ''}.` : copy('Nothing waits on you.')}</span>} />
 
     <section aria-labelledby="home-at-a-glance" className="space-y-3">

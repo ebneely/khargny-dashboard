@@ -29,7 +29,7 @@ function AlgorithmContent({ children }: { children: React.ReactNode }) {
   const windowCaption = useWindowCaption(true);
   const peopleCaption = usePeopleCaption(people);
   return <div className="min-w-0 space-y-5">
-    <PageHeader className="mb-0" title={copy('Algorithm')} sub={copy('The rules that decide what people see, and every number they move.')} chips={<Chip>{copy('Team only')}</Chip>}
+    <PageHeader title={copy('Algorithm')} sub={copy('The rules that decide what people see, and every number they move.')} chips={<Chip>{copy('Team only')}</Chip>}
       actions={<>
         <Button data-ro-allow="true" type="button" variant="soft" aria-haspopup="dialog" onClick={() => setPanel('how')}><Sparkles aria-hidden="true" />{copy('How it works')}</Button>
         <Button data-ro-allow="true" type="button" variant="soft" aria-haspopup="dialog" onClick={() => setPanel('settings')}><Settings2 aria-hidden="true" />{copy('Settings')}</Button>

@@ -70,7 +70,7 @@ function Content() {
   const report = resource.data;
 
   return <div className="space-y-6">
-    <PageHeader className="mb-0" title={copy('Location check')} sub={copy('Pins that cannot be trusted: more than 40 km from the city centre, shared with another place, or outside Egypt. Open a row to fix the pin.')} />
+    <PageHeader title={copy('Location check')} sub={copy('Pins that cannot be trusted: more than 40 km from the city centre, shared with another place, or outside Egypt. Open a row to fix the pin.')} />
 
     {resource.loading ? <LoadingState /> : resource.error || !report ? <RequestError message={copy('Could not load the location check.')} retry={() => { void resource.refetch(); }} /> : <>
       <Legend report={report} />

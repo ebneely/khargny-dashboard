@@ -18,7 +18,7 @@ function CollectionsContent({ canWrite }: { canWrite: boolean }) {
   const copy = useDashboardCopy();
   const adding = useSearchParams().get('add') === 'section';
   return <div className="min-w-0 space-y-6">
-    <PageHeader className="mb-0" title={copy('Collections')} sub={copy('Lists of places made by the team. Each has a title in Arabic and English, its places in order, and a cover from its first places\u2019 photos.')} actions={<PageActions form={adding && canWrite} actions={[{ label: 'New collection', href: '/dashboard/places/library/collections?add=section', allowed: canWrite, icon: <Plus className="size-4" aria-hidden="true" /> }]} />} />
+    <PageHeader title={copy('Collections')} sub={copy('Lists of places made by the team. Each has a title in Arabic and English, its places in order, and a cover from its first places\u2019 photos.')} actions={<PageActions form={adding && canWrite} actions={[{ label: 'New collection', href: '/dashboard/places/library/collections?add=section', allowed: canWrite, icon: <Plus className="size-4" aria-hidden="true" /> }]} />} />
     <HomeSections canWrite={canWrite} />
   </div>;
 }

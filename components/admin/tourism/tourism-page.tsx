@@ -32,7 +32,7 @@ const TABS = ['today', 'listers', 'trips', 'cash', 'reports'] as const;
 export function TourismPage({ canWrite }: { canWrite: boolean }) {
   const { text, lang } = useTourismText();
   return <div className="space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-    <PageHeader className="mb-0" title={text('Trips marketplace', 'سوق الرحلات')} sub={text('5argny is a free marketplace. Check listers, approve their trips, pay back the 250 EGP cash rewards and handle reports.', 'خرجني سوق مجاني. راجع المنظّمين، اقبل رحلاتهم، رجّع لهم الـ250 جنيه كاش، وتابع البلاغات.')}
+    <PageHeader title={text('Trips marketplace', 'سوق الرحلات')} sub={text('5argny is a free marketplace. Check listers, approve their trips, pay back the 250 EGP cash rewards and handle reports.', 'خرجني سوق مجاني. راجع المنظّمين، اقبل رحلاتهم، رجّع لهم الـ250 جنيه كاش، وتابع البلاغات.')}
       chips={!canWrite ? <Chip>{text('Read only', 'قراءة فقط')}</Chip> : undefined} />
     <UrlTabs values={TABS}>
       <TabsList aria-label={text('Trips marketplace sections', 'أقسام سوق الرحلات')}>

@@ -48,7 +48,7 @@ export function deviceText(device: Record<string, unknown> | null | undefined) {
 export function SubmissionsPage({ canWrite }: { canWrite: boolean }) {
   const copy = useDashboardCopy();
   return <div className="min-w-0 space-y-6">
-    <PageHeader className="mb-0" title={copy('Submissions')} sub={copy('Everything customers and owners sent about places: corrections, reports, owner requests and owner photos, with the screenshots and videos they attached.')} />
+    <PageHeader title={copy('Submissions')} sub={copy('Everything customers and owners sent about places: corrections, reports, owner requests and owner photos, with the screenshots and videos they attached.')} />
     <SubmissionsList canWrite={canWrite} />
   </div>;
 }

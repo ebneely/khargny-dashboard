@@ -12,7 +12,7 @@ export function MoneyPlansPage({ canWrite }: { canWrite: boolean }) {
   // One save bar at a time: the form edited last owns it.
   const [form, setForm] = React.useState<'contact' | 'plans'>('plans');
   return <div className="space-y-6">
-    <PageHeader className="mb-0" title={copy('Plans and prices')} sub={copy('What owners can buy, and who they contact to renew.')} />
+    <PageHeader title={copy('Plans and prices')} sub={copy('What owners can buy, and who they contact to renew.')} />
     <SubscriberPlans canWrite={canWrite} active={form === 'plans'} onEdit={() => setForm('plans')} />
     <SubscriberRenewalContact canWrite={canWrite} active={form === 'contact'} onEdit={() => setForm('contact')} />
   </div>;
