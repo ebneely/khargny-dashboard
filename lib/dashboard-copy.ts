@@ -3,6 +3,7 @@ import { adsLiveCopy } from '@/lib/ads-live-copy';
 import { round8Copy } from '@/lib/round8-copy';
 import { inboxCopy } from '@/lib/inbox-copy';
 import { uifixCopy } from '@/lib/uifix-copy';
+import { r39Copy } from '@/lib/r39-copy';
 import { qualityCopy } from '@/lib/quality-copy';
 import { badgesCopy } from '@/lib/badges-copy';
 import { submissionsCopy } from '@/lib/submissions-copy';
@@ -778,6 +779,7 @@ Object.assign(dashboardCopy, ownerTabCopy);
 Object.assign(dashboardCopy, moodsCopy);
 Object.assign(dashboardCopy, appSettingsCopy);
 Object.assign(dashboardCopy, hallmarkCopy);
+Object.assign(dashboardCopy, r39Copy);
 
 export function translateDashboardCopy(value: string, lang: 'ar' | 'en') {
   if (lang === 'en') return value;

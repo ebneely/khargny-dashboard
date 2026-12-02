@@ -19,6 +19,7 @@ import { useAdminAmenities } from '@/lib/api/hooks/use-admin-amenities';
 import { EntityDeleteDialog } from '@/components/admin/entity-delete-dialog';
 import { IconPreview } from '@/components/icon-picker';
 import { useDashboardLang } from '@/lib/dashboard-lang';
+import { PageHeader } from '@/components/hallmark/list';
 
 export function AmenitiesList() {
   const { lang, pick } = useDashboardLang();
@@ -29,10 +30,8 @@ export function AmenitiesList() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Amenities</DashboardText></h1>
-        <PageActions actions={[{ label: 'Add Amenity', href: '/dashboard/places/library/features/amenities/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: '' }]} />
-      </div>
+      <PageHeader title={<DashboardText>Amenities</DashboardText>} sub={<DashboardText>The features a place can list, such as parking or Wi-Fi.</DashboardText>}
+        actions={<PageActions actions={[{ label: 'Add Amenity', href: '/dashboard/places/library/features/amenities/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: '' }]} />} />
 
       <Card>
         <CardContent>

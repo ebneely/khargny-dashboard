@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from '@/components/lang-link';
-import { Check, Inbox as InboxIcon, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,6 +22,7 @@ import { SubmissionMedia } from './submission-media';
 import { SubmissionValue } from './submission-value';
 import { PrivatePhoto } from './subscriber-photos';
 import { ActionDialog, LoadingState, RequestError, StatusBadge, useSubscriberText, type ActionSpec } from './subscriber-ui';
+import { PageHeader } from '@/components/hallmark/list';
 
 export const TYPE_LABELS: Record<SubmissionType, string> = { correction: 'Correction', report: 'Report', owner_request: 'Owner request', photo: 'Owner photo' };
 export const KIND_LABELS: Record<string, string> = {
@@ -47,7 +48,7 @@ export function deviceText(device: Record<string, unknown> | null | undefined) {
 export function SubmissionsPage({ canWrite }: { canWrite: boolean }) {
   const copy = useDashboardCopy();
   return <div className="min-w-0 space-y-6">
-    <header><h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><InboxIcon className="size-5 text-primary" aria-hidden="true" />{copy('Submissions')}</h1><p className="mt-1 max-w-2xl text-sm text-muted-foreground">{copy('Everything customers and owners sent about places: corrections, reports, owner requests and owner photos, with the screenshots and videos they attached.')}</p></header>
+    <PageHeader className="mb-0" title={copy('Submissions')} sub={copy('Everything customers and owners sent about places: corrections, reports, owner requests and owner photos, with the screenshots and videos they attached.')} />
     <SubmissionsList canWrite={canWrite} />
   </div>;
 }

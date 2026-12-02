@@ -3,6 +3,7 @@ import Link from '@/components/lang-link';
 import { ChevronRight, Globe, HeartPulse, KeyRound, Lock, ScrollText, Smartphone, Users, type LucideIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
+import { PageHeader } from '@/components/hallmark/list';
 
 type Row = { href: string; title: string; description: string; icon: LucideIcon; superAdminOnly?: boolean };
 
@@ -35,10 +36,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Settings</DashboardText></h1>
-        <p className="mt-1 text-sm text-muted-foreground"><DashboardText>Rare changes: your account, the team, the website and connections.</DashboardText></p>
-      </div>
+      <PageHeader className="mb-0" title={<DashboardText>Settings</DashboardText>} sub={<DashboardText>Rare changes: your account, the team, the website and connections.</DashboardText>} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {GROUPS.map((group) => {

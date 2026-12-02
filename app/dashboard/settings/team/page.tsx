@@ -28,6 +28,7 @@ import { useAdmins } from '@/lib/api/hooks/use-admins';
 import { useCurrentSession } from '@/lib/api/hooks/use-current-session';
 import { adminApi } from '@/lib/api/admin-client';
 import type { Admin } from '@/lib/api/types';
+import { PageHeader } from '@/components/hallmark/list';
 
 
 function roleLabel(r: Admin['role']): string {
@@ -132,7 +133,7 @@ export default function AdminsPage() {
   if (!isLoading && session && !isSuperadmin) {
     return (
       <div>
-        <h1 className="font-display text-2xl font-semibold text-foreground mb-6"><DashboardText>Admins</DashboardText></h1>
+        <PageHeader title={<DashboardText>Admins</DashboardText>} />
         <Card>
           <CardContent className="py-12 text-center">
             <AlertTriangle className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
@@ -149,17 +150,8 @@ export default function AdminsPage() {
   return (
     <TooltipProvider>
       <div>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Admins</DashboardText></h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              <DashboardText>Manage who can sign in to the dashboard and what they can do.</DashboardText>
-            </p>
-          </div>
-          {isSuperadmin && (
-            <PageActions actions={[{ label: 'Add admin', href: '/dashboard/settings/team/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: 'admin-new-open' }]} />
-          )}
-        </div>
+        <PageHeader title={<DashboardText>Admins</DashboardText>} sub={<DashboardText>Manage who can sign in to the dashboard and what they can do.</DashboardText>}
+          actions={isSuperadmin ? <PageActions actions={[{ label: 'Add admin', href: '/dashboard/settings/team/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: 'admin-new-open' }]} /> : undefined} />
 
         {actionError && (
           <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">

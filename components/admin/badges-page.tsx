@@ -2,7 +2,6 @@
 
 import { localeFor } from '@/lib/locale';
 import * as React from 'react';
-import { Award } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { PageActions, type PageAction } from './page-actions';
@@ -34,6 +33,7 @@ import { BadgeOverrides } from './badge-overrides';
 import { BadgeOverrideDialog } from './badge-override-dialog';
 import { BadgeWordingDialog } from './badge-wording-dialog';
 import { ActionDialog, type ActionSpec, LoadingState, RequestError, StatusBadge, useSubscriberText } from './subscriber-ui';
+import { PageHeader } from '@/components/hallmark/list';
 
 export function BadgesPage({ canWrite }: { canWrite: boolean }) {
   return <React.Suspense fallback={<LoadingState />}><BadgesContent canWrite={canWrite} /></React.Suspense>;
@@ -150,7 +150,7 @@ function BadgesContent({ canWrite }: { canWrite: boolean }) {
   if (!catalogue) return null;
   const badges = [...catalogue.data].sort((first, second) => first.sortOrder - second.sortOrder || first.key.localeCompare(second.key));
   const card = (badge: ManagedBadge) => <BadgeCard key={badge.key} badge={badge} cityId={cityId} cities={cities.data?.items ?? []} revision={revision} canWrite={writable} switching={busy || !!toggleKey} fields={drafts[badge.key] ?? (badge.rule ? ruleControls(badge.rule) : null)} error={ruleErrors[badge.key]} onRuleChange={(fields) => { setDrafts((current) => ({ ...current, [badge.key]: fields })); setRuleErrors((current) => ({ ...current, [badge.key]: '' })); }} onToggle={(enabled) => { void toggle(badge, enabled); }} onEdit={() => { if (!writing.current) setWording(badge); }} onExclude={(place) => { if (!writing.current) setOverride({ badgeKey: badge.key, place }); }} onRemovePin={remove} onAwardPriceMatch={() => { if (!writing.current) setPriceMatchPicker(true); }} onRemovePriceMatch={(place) => priceMatch(place, false)} />;
-  return <div className="min-w-0 space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}><header><h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><Award className="size-5 text-primary" aria-hidden="true" />{copy('Badges')}</h1><p className="mt-1 max-w-2xl text-sm text-muted-foreground">{copy('The marks a place can carry on the website and the app. Status badges are given by the team; achievement badges are earned from visitor activity.')}</p></header>
+  return <div className="min-w-0 space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}><PageHeader className="mb-0" title={copy('Badges')} sub={copy('The marks a place can carry on the website and the app. Status badges are given by the team; achievement badges are earned from visitor activity.')} />
     {error && <RequestError message={error} />}{resource.savedRefreshFailed && <RequestError message={copy('Saved, but the page could not refresh')} retry={() => { void resource.refetch(); }} />}
     <BadgeCatalogueCard catalogue={catalogue} badges={badges} />
     <UrlTabs values={['status', 'achievements', 'overrides']}><TabsList aria-label={copy('Badge sections')}><TabsTrigger value="status">{copy('Status badges')}</TabsTrigger><TabsTrigger value="achievements">{copy('Achievement badges')}</TabsTrigger><TabsTrigger value="overrides">{copy('Overrides')}</TabsTrigger></TabsList>

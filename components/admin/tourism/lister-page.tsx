@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from '@/components/lang-link';
-import { ArrowLeft, ArrowRight, Banknote, Check, Map as MapIcon, UserCheck, UserX, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Banknote, Check, UserCheck, UserX, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { adminApi } from '@/lib/api/admin-client';
@@ -14,6 +14,7 @@ import { ActionDialog, LoadingState, RequestError, StatusBadge, type ActionSpec 
 import { CalmLine, LevelChip, Metrics, PrivatePhoto, tourismError, useTourismAction, useTourismText, VerifiedSeal } from './tourism-ui';
 import { KycChip, useKindLabel } from './tourism-page';
 import { ListerDeal } from '../applications/lister-deal';
+import { PageHeader } from '@/components/hallmark/list';
 
 const DOCUMENTS: [DocumentType, string, string][] = [['id_front', 'National ID, front', 'البطاقة، الوش'], ['id_back', 'National ID, back', 'البطاقة، الضهر'], ['selfie', 'Selfie', 'سيلفي'], ['license', 'License or commercial registry', 'الرخصة أو السجل التجاري']];
 
@@ -31,13 +32,9 @@ export function ListerPage({ listerId, canWrite, canSeeDocuments }: { listerId: 
   return <div className="space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
     <header className="space-y-3">
       <Link href="/dashboard/marketplace?tab=listers" className="inline-flex items-center gap-1 text-sm text-muted-foreground "><Back className="size-4" aria-hidden="true" />{text('Back to listers', 'رجوع للمنظّمين')}</Link>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><MapIcon className="size-5 text-primary" aria-hidden="true" />{lister?.name ?? text('Lister', 'المنظّم')}{lister?.verified && <VerifiedSeal size={22} />}</h1>
-          {lister && <p className="mt-1 text-sm text-muted-foreground">{kind(lister.kind)} {lister.city} {text('joined', 'انضم')} <DateCell value={lister.createdAt} /></p>}
-        </div>
-        {lister && <div className="flex flex-wrap items-center gap-2"><LevelChip verified={lister.verified} />{!lister.verified && <KycChip status={lister.kycStatus} />}<StatusBadge status={lister.status} /></div>}
-      </div>
+      <PageHeader className="mb-0" title={<>{lister?.name ?? text('Lister', 'المنظّم')}{lister?.verified && <VerifiedSeal size={22} />}</>}
+        sub={lister ? <>{kind(lister.kind)} {lister.city} {text('joined', 'انضم')} <DateCell value={lister.createdAt} /></> : undefined}
+        chips={lister ? <><LevelChip verified={lister.verified} />{!lister.verified && <KycChip status={lister.kycStatus} />}<StatusBadge status={lister.status} /></> : undefined} />
     </header>
     {resource.loading && !lister && <LoadingState />}
     {resource.error && <RequestError message={tourismError(resource.error, lang)} retry={() => { void resource.refetch(); }} />}

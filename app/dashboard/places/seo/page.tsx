@@ -2,13 +2,7 @@
 
 import * as React from 'react';
 import Link from '@/components/lang-link';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  CircleHelp,
-  Search,
-  XCircle,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -34,6 +28,7 @@ import { useAdminCategories } from '@/lib/api/hooks/use-admin-categories';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { adminApi } from '@/lib/api/admin-client';
 import { localeFor } from '@/lib/locale';
+import { PageHeader } from '@/components/hallmark/list';
 
 interface SeoListItem {
   id: string;
@@ -129,17 +124,7 @@ export default function PlacesSeoPage() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-semibold text-foreground">
-            <Search className="size-5 text-primary" aria-hidden="true" />
-            {copy('SEO')}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {copy('Every place, weakest SEO score first. Open a place to see its Google numbers and fixes.')}
-          </p>
-        </div>
-      </div>
+      <PageHeader title={copy('SEO')} sub={copy('Every place, weakest SEO score first. Open a place to see its Google numbers and fixes.')} />
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">

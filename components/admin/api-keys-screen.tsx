@@ -20,6 +20,7 @@ import { useApiKeys } from '@/lib/api/hooks/use-api-keys';
 import { useCurrentSession } from '@/lib/api/hooks/use-current-session';
 import { revokeApiKey, type ApiKey } from '@/lib/api/api-keys';
 import { CreateApiKeyDialog } from './create-api-key-dialog';
+import { PageHeader } from '@/components/hallmark/list';
 
 export function ApiKeysScreen() {
   const controlCopy = useDashboardCopy();
@@ -51,13 +52,8 @@ export function ApiKeysScreen() {
     <div className="flex flex-col gap-6">
       <div>
         <Link href="/dashboard/settings" className="text-sm text-muted-foreground hover:text-foreground"><DashboardText>← Settings</DashboardText></Link>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-2xl font-semibold"><DashboardText>API keys</DashboardText></h1>
-            <p className="mt-2 text-sm text-muted-foreground"><DashboardText>Connect AI assistants without sharing your admin password.</DashboardText></p>
-          </div>
-          <PageActions actions={[{ label: 'Create key', onClick: () => setCreating(true), allowed: canCreate, viewerAllowed: true, traceId: 'api-keys-create', icon: <Plus className="size-4" aria-hidden="true" /> }]} />
-        </div>
+        <PageHeader className="mt-3 mb-0" title={<DashboardText>API keys</DashboardText>} sub={<DashboardText>Connect AI assistants without sharing your admin password.</DashboardText>}
+          actions={<PageActions actions={[{ label: 'Create key', onClick: () => setCreating(true), allowed: canCreate, viewerAllowed: true, traceId: 'api-keys-create', icon: <Plus className="size-4" aria-hidden="true" /> }]} />} />
       </div>
       <Card>
         <CardHeader>

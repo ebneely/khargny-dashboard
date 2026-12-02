@@ -1,5 +1,7 @@
 'use client';
 
+import { Chip } from '@/components/hallmark/chip';
+import { PageHeader } from '@/components/hallmark/list';
 /**
  * Settings → App: the remote config the mobile app reads at start
  * (GET /v1/app-config). The order of Home's sections, the three feature
@@ -8,22 +10,7 @@
 
 import * as React from 'react';
 import { toast } from 'sonner';
-import {
-  ArrowDown,
-  ArrowUp,
-  Award,
-  Compass,
-  Eye,
-  EyeOff,
-  GripVertical,
-  Layers,
-  MapPin,
-  Sparkles,
-  Smartphone,
-  Star,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Award, Compass, Eye, EyeOff, GripVertical, Layers, MapPin, Sparkles, Star, Users, type LucideIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -255,21 +242,11 @@ export function AppSettingsPage({ canWrite }: { canWrite: boolean }) {
   return (
     <div className="flex flex-col gap-6" data-slot="app-settings-page">
       <div>
-        <h1 className="flex items-center gap-2 font-display text-2xl font-semibold text-foreground">
-          <Smartphone className="size-5 text-primary" aria-hidden="true" />
-          {copy('App')}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {copy('Home order, feature switches and the rating prompt in the mobile app.')}
-        </p>
-        <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+        <PageHeader className="mb-3" title={copy('App')} sub={copy('Home order, feature switches and the rating prompt in the mobile app.')}
+          chips={!canWrite ? <Chip title={copy('Your role can view these settings but not change them.')}>{copy('Read only')}</Chip> : undefined} />
+        <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
           {copy('The app reads these settings when it starts, so a change shows on the next app start.')}
         </p>
-        {!canWrite && (
-          <p className="mt-3 text-sm text-muted-foreground">
-            {copy('Your role can view these settings but not change them.')}
-          </p>
-        )}
       </div>
 
       {loading ? (

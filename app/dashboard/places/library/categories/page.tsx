@@ -9,7 +9,7 @@ import { RowActions } from '@/components/admin/row-actions';
 import { FilterBar, FilterSearch } from '@/components/admin/filter-bar';
 import { RecordCell } from '@/components/admin/record-cell';
 import { Pager } from '@/components/admin/pager';
-import { DashboardText, useDashboardCopy } from '@/components/admin/dashboard-text';
+import { DashboardText } from '@/components/admin/dashboard-text';
 import { useState, useMemo } from 'react';
 import Link from '@/components/lang-link';
 import { Plus, Trash2, Pencil } from 'lucide-react';
@@ -23,11 +23,11 @@ import { useAdminCategories } from '@/lib/api/hooks/use-admin-categories';
 import { StatusBadge } from '@/components/admin/subscriber-ui';
 import { CategoryDeleteDialog } from '@/components/admin/category-delete-dialog';
 import { IconPreview } from '@/components/icon-picker';
+import { PageHeader } from '@/components/hallmark/list';
 
 const PAGE_SIZE = 20;
 
 export default function CategoriesPage() {
-  const controlCopy = useDashboardCopy();
   const readOnly = useDashboardReadOnly();
   const address = useListAddress('categories');
   const search = address.get('q', '');
@@ -57,16 +57,8 @@ export default function CategoriesPage() {
 
   return (
     <div>
-      <nav aria-label={controlCopy("Breadcrumb")} className="text-sm text-muted-foreground mb-2">
-        <Link href="/dashboard" className="hover:text-foreground"><DashboardText>Dashboard</DashboardText></Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground"><DashboardText>Activities</DashboardText></span>
-      </nav>
 
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Activities</DashboardText></h1>
-        <PageActions actions={[{ label: 'Add Activity', href: '/dashboard/places/library/categories/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: 'category-list-add' }]} />
-      </div>
+      <PageHeader title={<DashboardText>Activities</DashboardText>} actions={<PageActions actions={[{ label: 'Add Activity', href: '/dashboard/places/library/categories/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: 'category-list-add' }]} />} />
 
       <Card>
         <CardHeader><FilterBar filters={0}><FilterSearch label="Search activities..." value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} /></FilterBar></CardHeader>

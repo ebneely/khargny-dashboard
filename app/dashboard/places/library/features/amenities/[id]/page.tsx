@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { IconPicker } from '@/components/icon-picker';
 import { useAdminAmenity } from '@/lib/api/hooks/use-admin-amenities';
 import { adminApi } from '@/lib/api/admin-client';
+import { PageHeader } from '@/components/hallmark/list';
 
 type AmenityDraft = { name: string; nameEn: string; icon: string };
 
@@ -59,10 +60,7 @@ export default function EditAmenityPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Edit Amenity</DashboardText></h1>
-        <PageActions form actions={[{ label: "Cancel", href: "/dashboard/places/library/features", readOnly: true }]} />
-      </div>
+      <PageHeader title={<DashboardText>Edit Amenity</DashboardText>} actions={<PageActions form actions={[{ label: "Cancel", href: "/dashboard/places/library/features", readOnly: true }]} />} />
 
       <Card>
         <CardHeader><CardTitle><DashboardText>Amenity Details</DashboardText></CardTitle></CardHeader>

@@ -3,7 +3,6 @@
 import * as React from 'react';
 import { PageActions } from './page-actions';
 import { ActionBarNavigation } from './form-action-bar';
-import { ContactRound } from 'lucide-react';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { UrlTabs, UrlTabsContent } from '@/components/ui/url-tabs';
 import { adminApi } from '@/lib/api/admin-client';
@@ -21,6 +20,7 @@ import { SubscriberPlacesOverview } from './subscriber-places-overview';
 import { PlaceMenuEditor } from './place-menu-editor';
 import { useDashboardCopy } from './dashboard-text';
 import { LoadingState, SavedRefreshError, MoneyText, RequestError, StatusBadge, subscriberError, useSubscriberText } from './subscriber-ui';
+import { PageHeader } from '@/components/hallmark/list';
 
 export function SubscriberPage({ subscriberId, canWrite: mayWrite }: { subscriberId?: string; canWrite: boolean }) {
   const { text, lang, pick } = useSubscriberText();
@@ -32,13 +32,8 @@ export function SubscriberPage({ subscriberId, canWrite: mayWrite }: { subscribe
   return <ActionBarNavigation fallback={!canWrite} links={[{ label: 'Back to subscribers', href: '/dashboard/money/owners' }]}><div className="space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
     <header>
       <PageActions form actions={[{ label: 'Back to subscribers', href: "/dashboard/money/owners", readOnly: true }]} />
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-2xl">
-          <h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><ContactRound className="size-5 text-primary" aria-hidden="true" />{subscriber?.name ?? text(subscriberId ? 'Subscriber' : 'New subscriber', subscriberId ? 'المشترك' : 'مشترك جديد')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{text('Manage details, places, subscriptions, visits, account and pricing.', 'إدارة البيانات والأماكن والاشتراكات والزيارات والحساب والأسعار.')}</p>
-        </div>
-        {subscriber && <div className="flex flex-wrap items-center gap-3"><SubscriberBrand isBrand={subscriber.isBrand} /><StatusBadge status={subscriber.status} /><PlanChip plan={subscriber.currentSubscription?.plan} /><TrialBadge planName={subscriber.currentSubscription?.planName} planKind={subscriber.currentSubscription?.planKind} /><span className="text-sm">{text('Paid total', 'إجمالي المدفوع')}: <MoneyText value={subscriber.paidTotal} /></span></div>}
-      </div>
+      <PageHeader className="mt-3 mb-0" title={subscriber?.name ?? text(subscriberId ? 'Subscriber' : 'New subscriber', subscriberId ? 'المشترك' : 'مشترك جديد')} sub={text('Manage details, places, subscriptions, visits, account and pricing.', 'إدارة البيانات والأماكن والاشتراكات والزيارات والحساب والأسعار.')}
+        chips={subscriber ? <><SubscriberBrand isBrand={subscriber.isBrand} /><StatusBadge status={subscriber.status} /><PlanChip plan={subscriber.currentSubscription?.plan} /><TrialBadge planName={subscriber.currentSubscription?.planName} planKind={subscriber.currentSubscription?.planKind} /><span className="text-sm">{text('Paid total', 'إجمالي المدفوع')}: <MoneyText value={subscriber.paidTotal} /></span></> : undefined} />
     </header>
     {subscriberId && resource.loading && <LoadingState />}
     {resource.error && (resource.savedRefreshFailed ? <SavedRefreshError retry={() => { void resource.refetch(); }} /> : <RequestError message={subscriberError(resource.error, lang)} retry={() => { void resource.refetch(); }} />)}

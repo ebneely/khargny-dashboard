@@ -7,7 +7,6 @@ import { useState, useEffect } from 'react';
 import { FormActionBar } from '@/components/admin/form-action-bar';
 import { useFormChanges } from '@/lib/use-form-changes';
 import { useRouter } from '@/lib/dash-router';
-import Link from '@/components/lang-link';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +18,7 @@ import { IconPicker } from '@/components/icon-picker';
 import { adminApi } from '@/lib/api/admin-client';
 import { autoSlug } from '@/lib/utils/slug';
 import type { AdminApiError } from '@/lib/api/admin-client';
+import { PageHeader } from '@/components/hallmark/list';
 
 type ParentOption = { id: string; nameAr: string };
 
@@ -94,18 +94,8 @@ export default function NewCategoryPage() {
 
   return (
     <div>
-      <nav aria-label={controlCopy("Breadcrumb")} className="text-sm text-muted-foreground mb-2">
-        <Link href="/dashboard" className="hover:text-foreground"><DashboardText>Dashboard</DashboardText></Link>
-        <span className="mx-2">/</span>
-        <Link href="/dashboard/places/library/categories" className="hover:text-foreground"><DashboardText>Activities</DashboardText></Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground"><DashboardText>New</DashboardText></span>
-      </nav>
 
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>New Activity</DashboardText></h1>
-        <PageActions form actions={[{ label: "Cancel", href: "/dashboard/places/library/categories", readOnly: true }]} />
-      </div>
+      <PageHeader title={<DashboardText>New Activity</DashboardText>} actions={<PageActions form actions={[{ label: "Cancel", href: "/dashboard/places/library/categories", readOnly: true }]} />} />
 
       <Card>
         <CardHeader><CardTitle><DashboardText>Activity Details</DashboardText></CardTitle></CardHeader>

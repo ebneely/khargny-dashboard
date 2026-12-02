@@ -19,6 +19,7 @@ import { IconPreview } from '@/components/icon-picker';
 import { MoodEditor } from './mood-editor';
 import { MoodPreview } from './mood-preview';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/hallmark/list';
 
 /**
  * Moods (PLACES-DIRECTION §5): the eight recommended moods, their order, their look and the
@@ -74,13 +75,8 @@ function MoodsContent({ canWrite }: { canWrite: boolean }) {
   const cityOptions = [{ value: '', label: copy('All cities') }, ...((cities.data?.items ?? []).map((city) => ({ value: city.id, label: pick(city.name, city.nameEn) })))];
 
   return <div className="min-w-0 space-y-5">
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="font-display text-2xl font-semibold">{copy('Moods')}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{copy('What people are in the mood for. The row, the icons and the weights the app and the website rank by.')}</p>
-      </div>
-      <Button type="button" size="sm" disabled={!canWrite} onClick={() => setEditing('new')}><Plus aria-hidden="true" />{copy('New mood')}</Button>
-    </header>
+    <PageHeader className="mb-0" title={copy('Moods')} sub={copy('What people are in the mood for. The row, the icons and the weights the app and the website rank by.')}
+      actions={<Button type="button" size="sm" disabled={!canWrite} onClick={() => setEditing('new')}><Plus aria-hidden="true" />{copy('New mood')}</Button>} />
 
     {resource.savedRefreshFailed && <SavedRefreshError retry={() => { void resource.refetch(); }} />}
     {error && <RequestError message={error} retry={() => { void resource.refetch(); }} />}

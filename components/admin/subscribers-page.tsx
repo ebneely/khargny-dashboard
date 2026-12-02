@@ -18,7 +18,7 @@ import { DateCell } from './date-cell';
 import { RecordList, useListAddress } from './record-list';
 import * as React from 'react';
 import Link from '@/components/lang-link';
-import { Plus, ContactRound } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { adminApi } from '@/lib/api/admin-client';
@@ -26,6 +26,7 @@ import { lastSubscriberPage, type Subscriber, type SubscriberSummary } from '@/l
 import { loadAllCities } from '@/lib/api/hooks/use-admin-cities';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { LoadingState, MoneyText, RequestError, StatusBadge, subscriberError, useSubscriberText } from './subscriber-ui';
+import { PageHeader } from '@/components/hallmark/list';
 
 export function SubscribersPage({ canWrite }: { canWrite: boolean }) {
   return <React.Suspense fallback={<LoadingState />}><SubscribersContent canWrite={canWrite} /></React.Suspense>;
@@ -65,7 +66,7 @@ function SubscribersContent({ canWrite }: { canWrite: boolean }) {
   const cities = useSubscriberResource(loadCities);
   const filter = (change: () => void) => { setSkip(0); change(); };
   return <ActionBarNavigation links={[]}><div className="space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-    <header className="flex flex-wrap items-start justify-between gap-3"><div className="max-w-2xl"><h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><ContactRound className="size-5 text-primary" aria-hidden="true" />{text('Owners', 'الملّاك')}</h1><p className="mt-1 text-sm text-muted-foreground">{text('The owners who pay us: their places, plans, payments and portal accounts.', 'الملّاك اللي بيدفعوا لنا: أماكنهم وباقاتهم ومدفوعاتهم وحسابات البوابة.')}</p></div><PageActions  actions={[{ label: "New owner", href: "/dashboard/money/owners/new", allowed: canWrite, icon: <Plus className="size-4" aria-hidden="true" /> }]} /></header>
+    <PageHeader className="mb-0" title={text('Owners', 'الملّاك')} sub={text('The owners who pay us: their places, plans, payments and portal accounts.', 'الملّاك اللي بيدفعوا لنا: أماكنهم وباقاتهم ومدفوعاتهم وحسابات البوابة.')} actions={<PageActions actions={[{ label: "New owner", href: "/dashboard/money/owners/new", allowed: canWrite, icon: <Plus className="size-4" aria-hidden="true" /> }]} />} />
     <div className="space-y-6">
     {summary.loading ? <LoadingState /> : summary.error ? <RequestError message={subscriberError(summary.error, lang)} retry={() => { void summary.refetch(); }} /> : summary.data && <div className="grid gap-3 sm:grid-cols-3">{[
       { label: text('Active subscribers', 'المشتركون النشطون'), value: summary.data.active },

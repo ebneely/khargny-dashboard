@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/select';
 import { adminApi } from '@/lib/api/admin-client';
 import { ADMIN_ROLES, type AdminRole } from '@/lib/api/types';
+import { PageHeader } from '@/components/hallmark/list';
 
 interface FieldErrors {
   email?: string;
@@ -88,12 +89,7 @@ export default function NewAdminPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-semibold text-foreground">
-          <DashboardText>Add admin</DashboardText>
-        </h1>
-        <PageActions form actions={[{ label: "Cancel", href: "/dashboard/settings/team", traceId: "admin-new-cancel", readOnly: true }]} />
-      </div>
+      <PageHeader title={<DashboardText>Add admin</DashboardText>} actions={<PageActions form actions={[{ label: "Cancel", href: "/dashboard/settings/team", traceId: "admin-new-cancel", readOnly: true }]} />} />
 
       <Card>
         <CardHeader>

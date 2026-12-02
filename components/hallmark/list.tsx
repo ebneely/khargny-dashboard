@@ -27,15 +27,18 @@ export function Row({ label, children, className }: { label?: React.ReactNode; c
   );
 }
 
-export function PageHeader({ title, sub, actions, chips }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode; chips?: React.ReactNode }) {
+export function PageHeader({ title, sub, actions, chips, className }: { title: React.ReactNode; sub?: React.ReactNode; actions?: React.ReactNode; chips?: React.ReactNode; className?: string }) {
+  // One page header: 22 px title, state chips beside it, one grey line, the page's one primary pill at the end edge.
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        {chips && <div className="mb-2 flex flex-wrap items-center gap-2">{chips}</div>}
-        <h1 tabIndex={-1} data-page-heading className="text-large font-bold leading-tight outline-none">
-          {title}
-        </h1>
-        {sub && <p className="mt-1 text-hm-secondary">{sub}</p>}
+    <header className={cn('mb-5 flex flex-wrap items-start justify-between gap-x-3 gap-y-2', className)}>
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 tabIndex={-1} data-page-heading className="text-[1.375rem] font-bold leading-8 outline-none">
+            {title}
+          </h1>
+          {chips && <div className="flex flex-wrap items-center gap-2">{chips}</div>}
+        </div>
+        {sub && <p className="mt-0.5 text-body text-hm-secondary">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

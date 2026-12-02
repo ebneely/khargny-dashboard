@@ -7,7 +7,7 @@ import { useDashboardReadOnly } from '@/components/auth/read-only-gate';
 import { RowActions } from '@/components/admin/row-actions';
 import { RecordCell } from '@/components/admin/record-cell';
 import { LiveBadge } from '@/components/admin/live-badge';
-import { DashboardText, useDashboardCopy } from '@/components/admin/dashboard-text';
+import { DashboardText } from '@/components/admin/dashboard-text';
 import { useState } from 'react';
 import Link from '@/components/lang-link';
 import { Plus, Trash2, RotateCcw, Pencil } from 'lucide-react';
@@ -23,9 +23,9 @@ import { StatusBadge } from '@/components/admin/subscriber-ui';
 import { GovIcon } from '@/components/gov-icon';
 import { CityDeleteDialog } from '@/components/admin/city-delete-dialog';
 import { CityRestoreDialog } from '@/components/admin/city-restore-dialog';
+import { PageHeader } from '@/components/hallmark/list';
 
 export default function CitiesPage() {
-  const controlCopy = useDashboardCopy();
   const readOnly = useDashboardReadOnly();
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const [pendingRestore, setPendingRestore] = useState<{ id: string; name: string } | null>(null);
@@ -38,16 +38,8 @@ export default function CitiesPage() {
 
   return (
     <div>
-      <nav aria-label={controlCopy("Breadcrumb")} className="text-sm text-muted-foreground mb-2">
-        <Link href="/dashboard" className="hover:text-foreground"><DashboardText>Dashboard</DashboardText></Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground"><DashboardText>Cities</DashboardText></span>
-      </nav>
 
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Cities</DashboardText></h1>
-        <PageActions actions={[{ label: 'Add City', href: '/dashboard/places/library/cities/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: 'city-list-add' }]} />
-      </div>
+      <PageHeader title={<DashboardText>Cities</DashboardText>} actions={<PageActions actions={[{ label: 'Add City', href: '/dashboard/places/library/cities/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: 'city-list-add' }]} />} />
 
       <Card>
         <CardContent>

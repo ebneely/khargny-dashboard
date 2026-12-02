@@ -9,6 +9,7 @@ import { LoadingState, RequestError } from '@/components/admin/subscriber-ui';
 import { adminApi } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { useDashboardLang } from '@/lib/dashboard-lang';
+import { PageHeader } from '@/components/hallmark/list';
 
 type HealthRow = { id: string; placeId?: string; name?: string; nameEn?: string | null; placeName?: string; width?: number | null; height?: number | null; type?: 'image' | 'video'; occurrences?: number; distinctPlaceCount?: number };
 interface HealthPage { data: HealthRow[]; meta: { total: number; totalGroups?: number } }
@@ -24,8 +25,7 @@ export default function MediaHealthPage() {
   return <div className="flex flex-col gap-6">
     <div>
       <Link href="/dashboard/settings" className="text-sm text-muted-foreground hover:text-foreground"><DashboardText>← Settings</DashboardText></Link>
-      <h1 className="mt-3 font-display text-2xl font-semibold"><DashboardText>Media health</DashboardText></h1>
-      <p className="mt-2 text-sm text-muted-foreground"><DashboardText>Places whose photos need work. Open a place to fix its Media tab.</DashboardText></p>
+      <PageHeader className="mt-3 mb-0" title={<DashboardText>Media health</DashboardText>} sub={<DashboardText>Places whose photos need work. Open a place to fix its Media tab.</DashboardText>} />
     </div>
     {CHECKS.map(check => <HealthCheck key={check.route} {...check} />)}
   </div>;

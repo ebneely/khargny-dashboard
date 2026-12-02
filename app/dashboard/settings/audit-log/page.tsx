@@ -11,6 +11,7 @@ import { adminApi } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { useOptionalDashboardLang } from '@/lib/dashboard-lang';
 import { dashboardDateTime } from '@/lib/dashboard-date';
+import { PageHeader } from '@/components/hallmark/list';
 
 interface AuditEntry { id: string; action: string; entityType: string; entityId: string | null; apiKeyId: string | null; createdAt: string; admin: { id: string; email: string } | null }
 interface AuditPage { data: AuditEntry[]; meta: { total: number } }
@@ -35,8 +36,7 @@ function AuditLog() {
   return <div className="flex flex-col gap-6">
     <div>
       <Link href="/dashboard/settings" className="text-sm text-muted-foreground hover:text-foreground"><DashboardText>← Settings</DashboardText></Link>
-      <h1 className="mt-3 font-display text-2xl font-semibold"><DashboardText>Audit log</DashboardText></h1>
-      <p className="mt-2 text-sm text-muted-foreground"><DashboardText>Every change the team made, newest first. Times are Cairo time.</DashboardText></p>
+      <PageHeader className="mt-3 mb-0" title={<DashboardText>Audit log</DashboardText>} sub={<DashboardText>Every change the team made, newest first. Times are Cairo time.</DashboardText>} />
     </div>
     <Card><CardContent>
       {resource.loading && !resource.data ? <LoadingState /> : resource.error ? <RequestError message={copy(forbidden ? 'Only a super admin can read the audit log.' : 'Could not load the audit log.')} retry={forbidden ? undefined : () => { void resource.refetch(); }} /> : <>

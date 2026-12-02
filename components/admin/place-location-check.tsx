@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/hallmark/list';
 /**
  * Places → Location check (owner rule, 2026-11-25): the pins the team should fix, so the map, the
  * distance ranking and the ads all start from a pin that is really where the place is. Three
@@ -69,10 +70,7 @@ function Content() {
   const report = resource.data;
 
   return <div className="space-y-6">
-    <header>
-      <h1 className="font-display text-2xl font-semibold">{copy('Location check')}</h1>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{copy('Pins that cannot be trusted: more than 40 km from the city centre, shared with another place, or outside Egypt. Open a row to fix the pin.')}</p>
-    </header>
+    <PageHeader className="mb-0" title={copy('Location check')} sub={copy('Pins that cannot be trusted: more than 40 km from the city centre, shared with another place, or outside Egypt. Open a row to fix the pin.')} />
 
     {resource.loading ? <LoadingState /> : resource.error || !report ? <RequestError message={copy('Could not load the location check.')} retry={() => { void resource.refetch(); }} /> : <>
       <Legend report={report} />

@@ -35,6 +35,7 @@ import { useAdminTags } from '@/lib/api/hooks/use-admin-tags';
 import { HoursEditor } from '@/components/admin/hours-editor';
 import type { PlaceHour } from '@/lib/api/hooks/use-place-hours';
 import type { AdminCity, AdminCategory, AdminOptions } from '@/lib/api/types';
+import { PageHeader } from '@/components/hallmark/list';
 
 /**
  * Turn a place name into a URL slug: lowercase ASCII, hyphen-separated. Arabic characters
@@ -257,10 +258,7 @@ export default function NewPlacePage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>New Place</DashboardText></h1>
-        <PageActions form actions={[{ label: "Cancel", onClick: () => router.push(subscriberReturnPath() ?? '/dashboard/places'), readOnly: true }]} />
-      </div>
+      <PageHeader title={<DashboardText>New Place</DashboardText>} actions={<PageActions form actions={[{ label: "Cancel", onClick: () => router.push(subscriberReturnPath() ?? '/dashboard/places'), readOnly: true }]} />} />
 
       <form onSubmit={handleSubmit}>
         {error && <p className="mb-4 text-sm text-destructive" role="alert">{error}</p>}

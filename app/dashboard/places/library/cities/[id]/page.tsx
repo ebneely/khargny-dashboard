@@ -2,7 +2,7 @@
 
 import { PageActions } from '@/components/admin/page-actions';
 
-import { DashboardText, useDashboardCopy } from '@/components/admin/dashboard-text';
+import { DashboardText } from '@/components/admin/dashboard-text';
 import { useState } from 'react';
 import { FormActionBar } from '@/components/admin/form-action-bar';
 import { useFormChanges } from '@/lib/use-form-changes';
@@ -30,6 +30,7 @@ import { CityLiveAreas } from '@/components/admin/city-live-areas';
 import { CityImageUpload } from '@/components/admin/city-image-upload';
 import { StatusBadge } from '@/components/admin/subscriber-ui';
 import type { AdminApiError } from '@/lib/api/admin-client';
+import { PageHeader } from '@/components/hallmark/list';
 
 type CityDraft = {
   name: string;
@@ -44,7 +45,6 @@ type CityDraft = {
 };
 
 export default function EditCityPage() {
-  const controlCopy = useDashboardCopy();
   const router = useRouter();
   const params = useParams();
   const id = params.id as string;
@@ -147,32 +147,15 @@ export default function EditCityPage() {
 
   return (
     <div>
-      <nav aria-label={controlCopy("Breadcrumb")} className="text-sm text-muted-foreground mb-2">
-        <Link href="/dashboard" className="hover:text-foreground"><DashboardText>Dashboard</DashboardText></Link>
-        <span className="mx-2">/</span>
-        <Link href="/dashboard/places/library/cities" className="hover:text-foreground"><DashboardText>Cities</DashboardText></Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground">{city.name}</span>
-      </nav>
 
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Edit City</DashboardText></h1>
-          {deletedAt ? (
-            <StatusBadge status="deleted" data-trace-id="edit-city-status-deleted" />
-          ) : (
-            <StatusBadge status={city.status} />
-          )}
-        </div>
-        <div className="flex gap-2">
+      <PageHeader title={<DashboardText>Edit City</DashboardText>} chips={deletedAt ? <StatusBadge status="deleted" data-trace-id="edit-city-status-deleted" /> : <StatusBadge status={city.status} />} actions={<>
           {deletedAt && isSuperadmin ? (
             <PageActions form actions={[{ label: "Restore", onClick: () => setRestoreOpen(true), traceId: "edit-city-restore" }]} />
           ) : !deletedAt ? (
             <PageActions form actions={[{ label: "Delete", onClick: () => setDeleteOpen(true), traceId: "edit-city-delete" }]} />
           ) : null}
           <PageActions form actions={[{ label: "Cancel", href: "/dashboard/places/library/cities", readOnly: true }]} />
-        </div>
-      </div>
+        </>} />
 
       <Card>
         <CardHeader><CardTitle><DashboardText>City Details</DashboardText></CardTitle></CardHeader>

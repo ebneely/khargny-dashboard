@@ -26,6 +26,7 @@ import { QUEUES, useShellInboxCounts } from './dashboard-shell';
 import { useDashboardCopy } from './dashboard-text';
 import { RequestError } from './subscriber-ui';
 import { SystemStatusCard } from './system-status-card';
+import { PageHeader } from '@/components/hallmark/list';
 
 const PROMISE_HOURS = 48;
 /** The home's engagement band counts the last seven Cairo days (engagement #30). */
@@ -112,10 +113,8 @@ export function TodayPage() {
     { label: 'Actions', value: liveTotals?.actions, icon: Route },
   ];
   return <div className="space-y-5">
-    <header className="flex flex-wrap items-end justify-between gap-3">
-      <div><h1 className="font-display text-2xl font-semibold">{copy('Today')}</h1><p className="mt-1 text-sm text-muted-foreground" suppressHydrationWarning>{stamp}. {counts === null ? '' : total ? `${n(total)} ${copy('things wait on you')}${late ? `, ${n(late)} ${copy('late')}` : ''}.` : copy('Nothing waits on you.')}</p></div>
-      {total > 0 && <Button nativeButton={false} render={<Link href="/dashboard/inbox?run=1" />}><ArrowRight className="rtl:rotate-180" aria-hidden="true" />{copy('Start with the oldest')}</Button>}
-    </header>
+    <PageHeader className="mb-0" title={copy('Today')} actions={total > 0 ? <Button nativeButton={false} render={<Link href="/dashboard/inbox?run=1" />}><ArrowRight className="rtl:rotate-180" aria-hidden="true" />{copy('Start with the oldest')}</Button> : undefined}
+      sub={<span suppressHydrationWarning>{stamp}. {counts === null ? '' : total ? `${n(total)} ${copy('things wait on you')}${late ? `, ${n(late)} ${copy('late')}` : ''}.` : copy('Nothing waits on you.')}</span>} />
 
     <section aria-labelledby="home-at-a-glance" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">

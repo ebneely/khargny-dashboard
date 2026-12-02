@@ -8,7 +8,6 @@ import { FormActionBar } from '@/components/admin/form-action-bar';
 import { useFormChanges } from '@/lib/use-form-changes';
 import { useParams } from 'next/navigation';
 import { useRouter } from '@/lib/dash-router';
-import Link from '@/components/lang-link';
 
 
 import { Input } from '@/components/ui/input';
@@ -21,6 +20,7 @@ import { CategoryDeleteDialog } from '@/components/admin/category-delete-dialog'
 import { IconPicker } from '@/components/icon-picker';
 import { adminApi, AdminApiError } from '@/lib/api/admin-client';
 import type { AdminCategory } from '@/lib/api/types';
+import { PageHeader } from '@/components/hallmark/list';
 
 type ParentOption = { id: string; nameAr: string };
 
@@ -121,21 +121,11 @@ export default function EditCategoryPage() {
 
   return (
     <div>
-      <nav aria-label={controlCopy("Breadcrumb")} className="text-sm text-muted-foreground mb-2">
-        <Link href="/dashboard" className="hover:text-foreground"><DashboardText>Dashboard</DashboardText></Link>
-        <span className="mx-2">/</span>
-        <Link href="/dashboard/places/library/categories" className="hover:text-foreground"><DashboardText>Activities</DashboardText></Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground"><DashboardText>Edit</DashboardText></span>
-      </nav>
 
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Edit Activity</DashboardText></h1>
-        <div className="flex gap-2">
+      <PageHeader title={<DashboardText>Edit Activity</DashboardText>} actions={<>
           <PageActions form actions={[{ label: "Delete", onClick: () => setConfirmDelete(true), traceId: "edit-category-delete" }]} />
           <PageActions form actions={[{ label: "Cancel", href: "/dashboard/places/library/categories", traceId: "edit-category-cancel-top", readOnly: true }]} />
-        </div>
-      </div>
+        </>} />
 
       <Card>
         <CardHeader><CardTitle><DashboardText>Activity Details</DashboardText></CardTitle></CardHeader>

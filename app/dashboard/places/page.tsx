@@ -21,6 +21,7 @@ import { Checkbox } from '@/components/hallmark/controls';
 import { EmptyState } from '@/components/hallmark/feedback';
 import { Menu, type MenuEntry } from '@/components/hallmark/menu';
 import { Picker } from '@/components/hallmark/picker';
+import { PageHeader } from '@/components/hallmark/list';
 import { Segmented } from '@/components/hallmark/segmented';
 import { useAdminPlaces } from '@/lib/api/hooks/use-admin-places';
 import { useAdminCities } from '@/lib/api/hooks/use-admin-cities';
@@ -205,12 +206,9 @@ export default function PlacesPage() {
 
   return (
     <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold text-foreground"><DashboardText>Places</DashboardText></h1>
-        <div className="flex flex-wrap items-center gap-3">
-          <PageActions actions={[{ label: 'Add Place', href: '/dashboard/places/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: '' }]} />
-        </div>
-      </div>
+      <PageHeader title={<DashboardText>Places</DashboardText>} sub={<DashboardText>Every place on 5argny, hidden ones included.</DashboardText>}
+        chips={!isLoading && !isError ? <Chip><span className="tabular-nums">{(data?.total ?? 0).toLocaleString('en-US')}</span> <DashboardText>places</DashboardText></Chip> : undefined}
+        actions={<PageActions actions={[{ label: 'Add place', href: '/dashboard/places/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: '' }]} />} />
 
       {canWrite && <PlaceBulkStatus key={filterKey} selected={selected.map(place => place.id)} records={selected} disabled={isLoading || isError} onBusy={setBulkBusy} refresh={refetch} onSelection={ids => setSelection({ key: filterKey, records: selected.filter(place => ids.includes(place.id)) })} />}
 
@@ -228,7 +226,6 @@ export default function PlacesPage() {
           <PlaceOwnerFilter value={ownerFilter} onChange={(value) => { setOwnerFilter(value); setPage(0); }} />
           <Picker prefix={copy('Media')} label={copy('Any media')} value={mediaFilter} onChange={(value) => { setMediaFilter(value); setPage(0); }} options={[{ value: 'all', label: copy('Any') }, { value: 'with', label: copy('Has media') }, { value: 'without', label: copy('Needs media') }]} />
           {hasActiveFilters && <Button data-ro-allow="true" variant="quiet" size="sm" onClick={clearFilters}><DashboardText>Clear filters</DashboardText></Button>}
-          {!isLoading && !isError && <span data-slot="place-count" className="ms-auto text-body tabular-nums text-hm-secondary">{(data?.total ?? 0).toLocaleString('en-US')} <DashboardText>places</DashboardText></span>}
         </div>
         <div data-slot="places-toolbar-caption" className="max-w-[72ch] text-meta text-tertiary">{windowCaption}{peopleCaption ? <> · {peopleCaption}</> : null}</div>
       </div>

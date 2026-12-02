@@ -23,6 +23,7 @@ import { useAdmin } from '@/lib/api/hooks/use-admins';
 import { useCurrentSession } from '@/lib/api/hooks/use-current-session';
 import { adminApi } from '@/lib/api/admin-client';
 import { ADMIN_ROLES, ADMIN_STATUSES, type AdminRole, type AdminStatus } from '@/lib/api/types';
+import { PageHeader } from '@/components/hallmark/list';
 
 export default function EditAdminPage() {
   const { lang } = useDashboardLang();
@@ -54,7 +55,7 @@ export default function EditAdminPage() {
   if (!isLoading && session && !isSuperadmin) {
     return (
       <div>
-        <h1 className="font-display text-2xl font-semibold text-foreground mb-6"><DashboardText>Edit admin</DashboardText></h1>
+        <PageHeader title={<DashboardText>Edit admin</DashboardText>} />
         <Card>
           <CardContent className="py-12 text-center">
             <AlertTriangle className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
@@ -130,12 +131,7 @@ export default function EditAdminPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-semibold text-foreground">
-          <DashboardText>Edit admin</DashboardText>
-        </h1>
-        <PageActions form actions={[{ label: "Cancel", href: "/dashboard/settings/team", traceId: "admin-edit-cancel", readOnly: true }]} />
-      </div>
+      <PageHeader title={<DashboardText>Edit admin</DashboardText>} actions={<PageActions form actions={[{ label: "Cancel", href: "/dashboard/settings/team", traceId: "admin-edit-cancel", readOnly: true }]} />} />
 
       <Card>
         <CardHeader>

@@ -26,6 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/hallmark/list';
 
 type Target = 'featured' | 'city' | 'area' | 'category';
 type Named = { id: string; name: string; nameEn: string | null };
@@ -134,7 +135,7 @@ function SellFlow({ campaignId, initialPlaceId, canWrite }: { campaignId?: strin
   const locked = !canWrite || busy;
 
   return <div className="mx-auto max-w-3xl space-y-6">
-    <header><h1 className="font-display text-2xl font-semibold">{copy(campaignId ? 'Change this ad' : 'Sell an ad')}</h1><p className="mt-1 text-sm text-muted-foreground">{copy('Four steps. Nothing is saved before the last one.')}</p></header>
+    <PageHeader className="mb-0" title={copy(campaignId ? 'Change this ad' : 'Sell an ad')} sub={copy('Four steps. Nothing is saved before the last one.')} />
     <ol className="flex flex-wrap gap-2" aria-label={copy('Steps')}>{STEPS.map((label, at) => <li key={label} aria-current={at === step ? 'step' : undefined} className={cn('inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium', at === step ? 'bg-primary text-primary-foreground' : at < step ? 'bg-brand-50 text-primary' : 'bg-muted text-muted-foreground')}>{at < step ? <Check className="size-3.5" aria-hidden="true" /> : <span className="tabular-nums">{n(at + 1)}</span>}{copy(label)}</li>)}</ol>
     {lists.loading ? <LoadingState /> : lists.error ? <RequestError message={copy('Could not load this ad.')} retry={() => { void lists.refetch(); }} /> : <Card><CardHeader><CardTitle>{copy(STEPS[step])}</CardTitle></CardHeader><CardContent className="space-y-4">
       {step === 0 && <>{place && <RecordCell nameAr={place.name} nameEn={place.nameEn ?? null} thumbnail={placeCover(place)} />}<AdsPlaceChoices selected={place ? [place.id] : []} disabled={locked || Boolean(campaignId)} onChange={(summary) => { void choosePlace(summary); }} /></>}

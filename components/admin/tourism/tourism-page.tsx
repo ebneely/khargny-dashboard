@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from '@/components/lang-link';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { Map as MapIcon, Check, X, EyeOff, UserX, Flag, Banknote, Eye } from 'lucide-react';
+import { Check, X, EyeOff, UserX, Flag, Banknote, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,17 +24,16 @@ import { RowActions } from '../row-actions';
 import { SegmentedControl } from '../segmented-control';
 import { ActionDialog, LoadingState, RequestError, StatusBadge, type ActionSpec } from '../subscriber-ui';
 import { CalmLine, LevelChip, ListerName, Metrics, TripDialog, tourismError, tripTitle, useTourismAction, useTourismText, VerifiedSeal } from './tourism-ui';
+import { PageHeader } from '@/components/hallmark/list';
+import { Chip } from '@/components/hallmark/chip';
 
 const TABS = ['today', 'listers', 'trips', 'cash', 'reports'] as const;
 
 export function TourismPage({ canWrite }: { canWrite: boolean }) {
   const { text, lang } = useTourismText();
   return <div className="space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-    <header className="max-w-2xl">
-      <h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><MapIcon className="size-5 text-primary" aria-hidden="true" />{text('Trips marketplace', 'سوق الرحلات')}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{text('5argny is a free marketplace. Check listers, approve their trips, pay back the 250 EGP cash rewards and handle reports.', 'خرجني سوق مجاني. راجع المنظّمين، اقبل رحلاتهم، رجّع لهم الـ250 جنيه كاش، وتابع البلاغات.')}</p>
-      {!canWrite && <p className="mt-2 text-sm text-muted-foreground">{text('You can read everything here. Only admins can change it.', 'تقدر تشوف كل حاجة هنا، والتعديل للأدمن بس.')}</p>}
-    </header>
+    <PageHeader className="mb-0" title={text('Trips marketplace', 'سوق الرحلات')} sub={text('5argny is a free marketplace. Check listers, approve their trips, pay back the 250 EGP cash rewards and handle reports.', 'خرجني سوق مجاني. راجع المنظّمين، اقبل رحلاتهم، رجّع لهم الـ250 جنيه كاش، وتابع البلاغات.')}
+      chips={!canWrite ? <Chip>{text('Read only', 'قراءة فقط')}</Chip> : undefined} />
     <UrlTabs values={TABS}>
       <TabsList aria-label={text('Trips marketplace sections', 'أقسام سوق الرحلات')}>
         <TabsTrigger value="today">{text('Today', 'النهارده')}</TabsTrigger>
