@@ -18,8 +18,8 @@ export const nearbyCopy: Record<string, string> = {
   // Algorithm settings: the two nearby groups
   'Nearby: the feed': 'القريب: الفيد',
   'Nearby: the ads': 'القريب: الإعلانات',
-  'When the person shares a position, the real distance decides the feed. A place 3 km away counts half as near as one next door.':
-    'لما الشخص يبعت مكانه، المسافة الحقيقية هي اللي بترتب الفيد. المكان اللي على بعد 3 كم بيتحسب نص قربه زي اللي جنبك.',
+  'When the person shares a position, the real distance decides the feed. A place 3 km away counts half as near as one next door. Inside the max distance, nearby and popular places share the feed and the closer one wins between equals; the lowest nearness is the most that popularity can make up for (0.1 = 10 times more popular). Past the max distance, places follow nearest first.':
+    'لما الشخص يبعت مكانه، المسافة الحقيقية هي اللي بترتب الفيد. المكان اللي على بعد 3 كم بيتحسب نص قربه زي اللي جنبك. جوه أقصى مسافة، القريب والمشهور بيظهروا مع بعض والأقرب بيكسب لو الشهرة واحدة، و«أقل قرب» هو أقصى شهرة تعوّض البعد (0.1 = أشهر 10 مرات). بعد أقصى مسافة، الأماكن بتيجي الأقرب فالأقرب.',
   'Ads are served by the nearest region. A place 5 km away counts half as near as one next door, and no ad is shown past the furthest distance.':
     'الإعلانات بتتخدم من أقرب منطقة. المكان اللي على بعد 5 كم بيتحسب نص قربه زي اللي جنبك، ومفيش إعلان بيظهر بعد أقصى مسافة.',
   'Feed: nearness weight': 'الفيد: وزن القرب',

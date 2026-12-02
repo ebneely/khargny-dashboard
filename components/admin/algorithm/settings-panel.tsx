@@ -91,7 +91,7 @@ const GROUPS: Group[] = [
   {
     id: 'nearby-feed',
     title: 'Nearby: the feed',
-    description: 'When the person shares a position, the real distance decides the feed. A place 3 km away counts half as near as one next door.',
+    description: 'When the person shares a position, the real distance decides the feed. A place 3 km away counts half as near as one next door. Inside the max distance, nearby and popular places share the feed and the closer one wins between equals; the lowest nearness is the most that popularity can make up for (0.1 = 10 times more popular). Past the max distance, places follow nearest first.',
     fields: [
       f('feed.nearby.weight', 'Feed: nearness weight'),
       f('feed.nearby.halfKm', 'Feed: half distance (km)'),
