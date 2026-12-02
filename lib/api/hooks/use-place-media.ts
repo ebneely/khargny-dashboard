@@ -2,6 +2,8 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { adminApi, AdminApiError } from '../admin-client';
+import { videoError, videoForm } from '@/lib/video-upload';
+import { useDashboardLang } from '@/lib/dashboard-lang';
 
 // US-admin-MED-001 — a place's image gallery.
 // GET    /v1/admin/media/place/:placeId       -> { images, videos }
@@ -68,6 +70,7 @@ export interface UsePlaceMediaResult {
 let uploadSeq = 0;
 
 export function usePlaceMedia(placeId: string, visitId?: string, enabled = true): UsePlaceMediaResult {
+  const { lang } = useDashboardLang();
   const [images, setImages] = useState<PlaceImage[]>([]);
   const [videos, setVideos] = useState<PlaceVideo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -134,12 +137,13 @@ export function usePlaceMedia(placeId: string, visitId?: string, enabled = true)
           const item = items[cursor++];
           patchItem(item.id, { status: 'uploading' });
           try {
-            const form = new FormData();
-            form.append('file', item.file);
-            form.append('placeId', placeId);
-            if (visitId) form.append('visitId', visitId);
-            form.append('type', kind);
-            if (kind === 'image') form.append('order', String(item.order));
+            const extra: Record<string, string> = { placeId, type: kind };
+            if (visitId) extra.visitId = visitId;
+            if (kind === 'image') extra.order = String(item.order);
+            // A video travels with its first-frame poster (row 263); an image alone.
+            let form: FormData;
+            if (kind === 'video') form = await videoForm(item.file, extra);
+            else { form = new FormData(); form.append('file', item.file); for (const [k, v] of Object.entries(extra)) form.append(k, v); }
             await adminApi.uploadWithProgress(
               `/v1/admin/media/${kind}`,
               form,
@@ -150,7 +154,7 @@ export function usePlaceMedia(placeId: string, visitId?: string, enabled = true)
           } catch (err) {
             patchItem(item.id, {
               status: 'error',
-              error: err instanceof AdminApiError ? err.message : 'Upload failed',
+              error: kind === 'video' ? videoError(err, lang) : err instanceof AdminApiError ? err.message : 'Upload failed',
             });
           }
         }
@@ -168,7 +172,7 @@ export function usePlaceMedia(placeId: string, visitId?: string, enabled = true)
       }, 1500);
       return { uploaded, refreshed };
     },
-    [placeId, visitId, patchItem, refetch],
+    [placeId, visitId, patchItem, refetch, lang],
   );
 
   const upload = useCallback(

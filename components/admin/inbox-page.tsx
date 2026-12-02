@@ -21,6 +21,7 @@ import { SubmissionValue } from './submission-value';
 import { SubmissionMedia } from './submission-media';
 import { deviceText } from './submissions-page';
 import { PendingPhotos } from './subscriber-photos';
+import { PendingVideos } from './subscriber-videos';
 import { CompleteToPublish, MissingCheck } from './complete-to-publish';
 import { HostPapers, TripReports } from './inbox-marketplace';
 import { RenewalsPage } from './renewals-page';
@@ -74,7 +75,7 @@ function InboxContent({ canWrite }: { canWrite: boolean }) {
         {queue === 'no-hours' && <PlacesWithoutHours />}
         {queue === 'owner-requests' && <OwnerRequests canWrite={canWrite} />}
         {queue === 'owner-events' && <OwnerEvents canWrite={canWrite} />}
-        {queue === 'photos' && <PendingPhotos canWrite={canWrite} />}
+        {queue === 'photos' && <><PendingPhotos canWrite={canWrite} /><PendingVideos canWrite={canWrite} /></>}
         {queue === 'lister-documents' && <HostPapers />}
         {queue === 'trip-reports' && <TripReports />}
         {empty && nextQueue && <KitButton variant="soft" size="sm" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next')}: {copy(nextQueue.label)} ({counts?.[nextQueue.count]})</KitButton>}

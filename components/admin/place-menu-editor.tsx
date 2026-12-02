@@ -14,6 +14,7 @@ import { adminApi } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { validateMenuImage, type MenuItem, type MenuSection, type PlaceMenu, type PriceSuggestion } from '@/lib/api/subscribers';
 import { priceBandLabel } from '@/lib/price-bands';
+import { mediaSrc, videoError, videoForm } from '@/lib/video-upload';
 import { StatusBadge, ActionDialog, type ActionSpec, LoadingState, MoneyText, RequestError, SavedRefreshError, subscriberError, subscriberValidation, useSubscriberText } from './subscriber-ui';
 
 function MenuRowAction({ label, disabled, destructive, onClick, children }: { label: string; disabled: boolean; destructive?: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -28,7 +29,7 @@ export function PlaceMenuEditor({ placeId, canWrite: mayWrite, onChanged, primar
     return {
       ...result,
       sections: result.sections.map((section) => ({ ...section, nameEn: section.nameEn ?? null, sortOrder: section.sortOrder ?? 0 })),
-      items: result.items.map((item) => ({ ...item, nameEn: item.nameEn ?? null, sortOrder: item.sortOrder ?? 0, updatedAt: item.updatedAt ?? '', image: item.image ?? null })),
+      items: result.items.map((item) => ({ ...item, nameEn: item.nameEn ?? null, sortOrder: item.sortOrder ?? 0, updatedAt: item.updatedAt ?? '', image: item.image ?? null, video: item.video ?? null })),
     };
   }, [base]);
   const menu = useSubscriberResource(load);
@@ -41,6 +42,9 @@ export function PlaceMenuEditor({ placeId, canWrite: mayWrite, onChanged, primar
   const [uploadProgress, setUploadProgress] = React.useState<number | null>(null);
   const [imageUploadId, setImageUploadId] = React.useState<string | null>(null);
   const [imageError, setImageError] = React.useState<{ id: string; message?: string } | null>(null);
+  const [videoUploadId, setVideoUploadId] = React.useState<string | null>(null);
+  const [videoFailure, setVideoFailure] = React.useState<{ id: string; message: string } | null>(null);
+  const videoHelp = text('MP4 or MOV, up to 100 MB and 60 seconds', 'MP4 أو MOV، حتى 100 ميجابايت و60 ثانية');
   const imageHelp = text('JPEG, PNG or WebP, up to 5 MB', 'JPEG أو PNG أو WebP، حتى 5 ميجابايت');
   const canWrite = mayWrite && !menu.loading && !suggestion.loading && !menu.error && !suggestion.error;
   const mutate = async (write: () => Promise<unknown>) => {
@@ -82,6 +86,18 @@ export function PlaceMenuEditor({ placeId, canWrite: mayWrite, onChanged, primar
     const body = { ...values, ...(imageId ? { imageId } : {}) };
     await mutate(() => item ? adminApi.patch<MenuItem>(`/v1/admin/menu/items/${item.id}`, body) : adminApi.post<MenuItem>(`${base}/menu/items`, body, { headers: { 'Idempotency-Key': idempotencyKey } }));
   } });
+  const putVideo = async (item: MenuItem, file: File | undefined) => {
+    if (!file || !canWrite || busy) return;
+    setSaved(false); setError(''); setVideoFailure(null); setUploadProgress(null); setVideoUploadId(item.id);
+    try {
+      const form = await videoForm(file);
+      setUploadProgress(0);
+      await mutate(() => adminApi.uploadWithProgress(`/v1/admin/menu/items/${item.id}/video`, form, setUploadProgress, 'PUT'));
+    } catch (caught) {
+      const message = videoError(caught, lang);
+      setVideoFailure({ id: item.id, message }); setError(message);
+    } finally { setUploadProgress(null); setVideoUploadId(null); }
+  };
   const addPhotoFor = React.useRef<string>('');
   const pickPhoto = React.useRef<HTMLInputElement>(null);
   const moveSection = (list: MenuSection[], index: number, step: -1 | 1) => {
@@ -120,7 +136,7 @@ export function PlaceMenuEditor({ placeId, canWrite: mayWrite, onChanged, primar
                 } finally { setUploadProgress(null); setImageUploadId(null); }
               }} />}
               </div>
-              <div className="min-w-0"><RecordCell icon="section" nameAr={item.nameAr} nameEn={item.nameEn} />{imageUploadId === item.id && uploadProgress !== null && <div role="status"><p className="truncate text-xs leading-4 tabular-nums">{text('Uploading image', 'جارٍ رفع الصورة')} {uploadProgress}%</p><progress max={100} value={uploadProgress} aria-label={text('Image upload progress', 'تقدم رفع الصورة')} className="sr-only" /></div>}{imageError?.id === item.id && imageError.message && <p role="alert" className="truncate text-xs leading-4 text-destructive" title={imageError.message}>{imageError.message}</p>}</div>
+              <div className="min-w-0"><RecordCell icon="section" nameAr={item.nameAr} nameEn={item.nameEn} />{imageUploadId === item.id && uploadProgress !== null && <div role="status"><p className="truncate text-xs leading-4 tabular-nums">{text('Uploading image', 'جارٍ رفع الصورة')} {uploadProgress}%</p><progress max={100} value={uploadProgress} aria-label={text('Image upload progress', 'تقدم رفع الصورة')} className="sr-only" /></div>}{videoUploadId === item.id && uploadProgress !== null && <div role="status"><p className="truncate text-xs leading-4 tabular-nums">{text('Uploading video', 'جارٍ رفع الفيديو')} {uploadProgress}%</p></div>}{videoFailure?.id === item.id && <p role="alert" className="text-xs leading-4 text-destructive">{videoFailure.message}</p>}{(item.video || canWrite) && <div className="mt-1 flex flex-wrap items-center gap-2">{item.video && <a href={mediaSrc(item.video.url)} target="_blank" rel="noreferrer" aria-label={text('Open the video of ', 'افتح فيديو ') + pick(item.nameAr, item.nameEn)} className="block size-9 shrink-0 overflow-hidden rounded-md"><img src={mediaSrc(item.video.posterUrl)} alt="" loading="lazy" className="size-full object-cover" /></a>}{canWrite && <FileUpload compact label={item.video ? text('Replace video', 'استبدال الفيديو') : text('Add video (optional)', 'إضافة فيديو (اختياري)')} description={videoHelp} accept="video/mp4,video/quicktime" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void putVideo(item, file); }} />}{canWrite && item.video && <Button type="button" size="sm" variant="ghost" className="min-h-8 text-xs hover:text-destructive focus-visible:text-destructive" disabled={busy} onClick={() => confirm(text('Remove the video?', 'إزالة الفيديو؟'), text('The photo stays. Only the video is removed.', 'الصورة تفضل. الفيديو بس هيتشال.'), () => adminApi.delete(`/v1/admin/menu/items/${item.id}/video`))}>{text('Remove video', 'إزالة الفيديو')}</Button>}</div>}{imageError?.id === item.id && imageError.message && <p role="alert" className="truncate text-xs leading-4 text-destructive" title={imageError.message}>{imageError.message}</p>}</div>
               <div className="flex flex-wrap gap-1">{!item.image && <StatusBadge status="draft">{text('Add a photo', 'أضف صورة')}</StatusBadge>}{item.hidden && <StatusBadge status="disabled">{text('Hidden', 'مخفي')}</StatusBadge>}{!item.available && <StatusBadge status="disabled">{text('Unavailable', 'غير متاح')}</StatusBadge>}</div>
               <p className="text-end text-sm tabular-nums"><MoneyText value={item.price} mutedUnit /></p>
               {canWrite && <div className="flex justify-end gap-2">

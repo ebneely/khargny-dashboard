@@ -679,7 +679,7 @@ export const dashboardCopy: Record<string, string> = {
   'Set when this place is open each day. Mark a day closed to hide its hours on the public detail. Saved with the place.': 'حدد مواعيد العمل اليومية. حدد اليوم كمغلق لإخفاء مواعيده عن العامة. تحفظ مع بيانات المكان.',
   'Place is soft-deleted. Hours are read-only.': 'المكان محذوف مؤقتاً. المواعيد للعرض فقط.', 'Photos &amp; videos': 'الصور والفيديوهات',
   'Place is soft-deleted. Photos are read-only.': 'المكان محذوف مؤقتاً. الصور للعرض فقط.', 'No photos yet — add the first one above.': 'لا توجد صور بعد؛ أضف أول صورة أعلاه.',
-  'Cover': 'الغلاف', 'Set cover': 'تعيين كغلاف', 'Videos': 'الفيديوهات', 'Upload short clips (MP4/WebM, up to 100MB each). They stream in the place&apos;s public gallery.': 'ارفع مقاطع قصيرة (MP4/WebM، حتى 100 ميجابايت لكل مقطع). تعرض في معرض المكان العام.', 'No videos yet.': 'لا توجد فيديوهات بعد.',
+  'Cover': 'الغلاف', 'Set cover': 'تعيين كغلاف', 'Videos': 'الفيديوهات', 'Upload short clips (MP4/MOV, up to 100MB and 60 seconds each). They stream in the place&apos;s public gallery.': 'ارفع مقاطع قصيرة (MP4/MOV، حتى 100 ميجابايت و60 ثانية لكل مقطع). تعرض في معرض المكان العام.', 'No videos yet.': 'لا توجد فيديوهات بعد.',
   'Insights': 'الإحصاءات', 'What visitors are doing across the catalogue.': 'نشاط الزوار في دليل الأماكن.',
   'Settings': 'الإعدادات', 'Manage your own account.': 'إدارة حسابك.', 'Account': 'الحساب',
   'Settings specific to your admin account.': 'إعدادات حسابك الإداري.', 'Danger zone': 'إجراءات حساسة',

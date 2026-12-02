@@ -873,11 +873,11 @@ function EditPlaceContent() {
           <div className="mt-8 border-t border-border pt-6">
             <h3 className="mb-1 text-sm font-medium"><DashboardText>Videos</DashboardText></h3>
             <p className="mb-3 text-xs text-muted-foreground">
-              <DashboardText>Upload short clips (MP4/WebM, up to 100MB each). They stream in the place&apos;s public gallery.</DashboardText>
+              <DashboardText>Upload short clips (MP4/MOV, up to 100MB and 60 seconds each). They stream in the place&apos;s public gallery.</DashboardText>
             </p>
             {!isSoftDeleted && (
               <FileUpload label={lang === 'ar' ? 'اختر فيديوهات' : 'Choose videos'} description={lang === 'ar' ? 'MP4 / WebM حتى 100 ميجابايت لكل ملف.' : 'MP4 / WebM up to 100 MB per file.'}
-                  accept="video/*"
+                  accept="video/mp4,video/quicktime"
                   multiple
                   disabled={media.busy}
                   onChange={async (e) => {

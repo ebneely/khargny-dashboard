@@ -12,6 +12,7 @@ import { TOURISM_API, tripCover, type TourismReport, type TourismTrip } from '@/
 import { DateRange } from '../date-cell';
 import { ActionDialog, RequestError, StatusBadge, type ActionSpec, useSubscriberText } from '../subscriber-ui';
 import { AR_LOCALE } from '@/lib/locale';
+import { mediaSrc } from '@/lib/video-upload';
 
 /** Words the website and the lister portal use (briefs/tourism-parity.md). */
 export function useTourismText() {
@@ -142,6 +143,7 @@ export function TripDialog({ trip, canWrite, onClose, onChanged }: { trip: Touri
         <DialogDescription>{trip.titleEn && trip.titleEn !== trip.title ? (lang === 'ar' ? trip.titleEn : trip.title) : text('Everything the lister sent for this trip.', 'كل اللي المنظّم بعته عن الرحلة.')}</DialogDescription>
       </DialogHeader>
       {cover ? <Image src={cover} alt={text('Trip cover photo', 'صورة غلاف الرحلة')} width={640} height={400} unoptimized className="aspect-[16/10] w-full rounded-xl object-cover" /> : <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl bg-muted text-sm text-muted-foreground">{text('No cover photo yet', 'لسه مفيش صورة غلاف')}</div>}
+      {trip.video && <TripVideo video={trip.video} />}
       {trip.rejectionReason && <p className="rounded-lg bg-muted p-3 text-sm">{text('Rejected because: ', 'اترفضت بسبب: ')}{trip.rejectionReason}</p>}
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">{facts.map(([label, value]) => <div key={label} className="flex flex-col"><dt className="text-muted-foreground">{label}</dt><dd>{value}</dd></div>)}</dl>
       <Metrics likes={trip.likeCount} views={trip.viewCount} rating={trip.rating} ratingCount={trip.ratingCount} />
@@ -177,4 +179,17 @@ export function PrivatePhoto({ path, label }: { path: string; label: string }) {
     <figcaption className="text-xs text-muted-foreground">{label}</figcaption>
     {src && <Dialog open={open} onOpenChange={setOpen}><DialogContent className="sm:max-w-3xl"><DialogHeader><DialogTitle>{label}</DialogTitle><DialogDescription>{text('Private photo, only the team sees it.', 'صورة خاصة، الفريق بس اللي يشوفها.')}</DialogDescription></DialogHeader><Image src={src} alt={label} width={1200} height={900} unoptimized className="max-h-[70vh] w-full rounded-lg object-contain" /></DialogContent></Dialog>}
   </figure>;
+}
+
+/** The trip's video: poster first, the file loads only when pressed (never autoplays with sound). */
+function TripVideo({ video }: { video: { url: string; posterUrl: string } }) {
+  const { text } = useSubscriberText();
+  const [playing, setPlaying] = React.useState(false);
+  return playing
+    ? <video src={mediaSrc(video.url)} poster={mediaSrc(video.posterUrl)} controls autoPlay preload="none" className="aspect-video w-full rounded-xl bg-black object-contain" />
+    : <button type="button" onClick={() => setPlaying(true)} aria-label={text('Play the trip video', 'شغّل فيديو الرحلة')} className="relative block w-full overflow-hidden rounded-xl">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={mediaSrc(video.posterUrl)} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+      <span aria-hidden="true" className="absolute inset-0 m-auto flex size-11 items-center justify-center rounded-full bg-black/55 text-white">▶</span>
+    </button>;
 }

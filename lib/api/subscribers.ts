@@ -125,6 +125,8 @@ export interface MenuItem {
   hidden: boolean;
   sortOrder?: number;
   image?: { url: string; thumb?: string; small?: string; medium?: string } | null;
+  /** Optional video beside the photo (row 263). */
+  video?: { type: 'video'; url: string; posterUrl: string } | null;
   updatedAt?: string;
 }
 export interface PlaceMenu {

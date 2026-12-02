@@ -67,6 +67,8 @@ export interface TourismTrip {
   ratingCount: number;
   rating: number | null;
   coverUrl: string | null;
+  /** One optional video beside the cover photo (row 263). */
+  video?: { type: 'video'; url: string; posterUrl: string } | null;
   description?: string;
   includes?: string | null;
   rejectionReason?: string | null;
