@@ -1,0 +1,50 @@
+/**
+ * The Trip includes page, in Egyptian Arabic. Keyed by the English string the screen renders,
+ * the same way the rest of the dashboard copy works (lib/dashboard-copy.ts).
+ */
+export const tripIncludesCopy: Record<string, string> = {
+  'Trip includes': 'مشتملات الرحلات',
+  'Library: Trip includes': 'المكتبة: مشتملات الرحلات',
+  'What a trip can include, such as transport or lunch. Listers tick from this list, and customers see it on the trip.':
+    'الحاجات اللي الرحلة ممكن تشملها، زي المواصلات أو الغدا. المنظّمين بيختاروا من القايمة دي، والعملاء بيشوفوها في الرحلة.',
+  'Add include': 'ضيف بند',
+  'New include': 'بند جديد',
+  'Edit include': 'عدّل البند',
+  'Delete include': 'امسح البند',
+  'The list': 'القايمة',
+  'The order here is the order listers and customers see. Drag a row or use Move up and Move down. Changes are live at once.':
+    'الترتيب هنا هو نفس الترتيب اللي بيشوفه المنظّمين والعملاء. اسحب البند أو استخدم أعلى وأسفل. أي تغيير بيظهر في ساعتها.',
+  'Could not load the trip includes.': 'مقدرناش نحمّل مشتملات الرحلات.',
+  'No includes yet. Add the first one, such as Transport.': 'مفيش بنود لسه. ضيف أول بند، زي المواصلات.',
+  'Saved. Live for listers and customers now.': 'اتحفظ. ظاهر دلوقتي للمنظّمين والعملاء.',
+  'Deleted.': 'اتمسح.',
+  'Listers can pick': 'متاح للمنظّمين',
+  'Switch off: listers can no longer pick it': 'اقفله: المنظّمين مش هيقدروا يختاروه تاني',
+  'Switch on: listers can pick it': 'شغّله: المنظّمين يقدروا يختاروه',
+  'This removes it from the list for good. If trips already use it, switch it off instead.':
+    'البند هيتشال من القايمة نهائي. لو في رحلات بتستخدمه، اقفله بدل ما تمسحه.',
+  'Its name in both languages and the icon shown beside it.': 'اسمه باللغتين والأيقونة اللي بتظهر جنبه.',
+  // Icon names in the editor's grid.
+  'Transport': 'مواصلات',
+  'Hotel': 'فندق',
+  'Breakfast': 'فطار',
+  'Lunch': 'غدا',
+  'Dinner': 'عشا',
+  'Tour guide': 'مرشد سياحي',
+  'Entry tickets': 'تذاكر الدخول',
+  'Boat trip': 'رحلة مركب',
+  'Photography': 'تصوير',
+  'Insurance': 'تأمين',
+  'Water and snacks': 'مياه وسناكس',
+  'Flight': 'طيران',
+  'Train': 'قطر',
+  'Private car': 'عربية خاصة',
+  'Camping': 'تخييم',
+  'Swimming': 'سباحة',
+  'Hiking': 'هايكنج',
+  'Bonfire': 'حفلة نار',
+  'Music': 'موسيقى',
+  'Wi-Fi': 'واي فاي',
+  'Luggage': 'شنط',
+  'Gift': 'هدية',
+};
