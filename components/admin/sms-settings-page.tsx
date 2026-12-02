@@ -34,7 +34,7 @@ const SIM_OPTIONS = [
 const SECRETS = [
   { key: 'username', label: 'Gateway username', type: 'text' },
   { key: 'password', label: 'Gateway password', type: 'password' },
-  { key: 'passphrase', label: 'Encryption passphrase', type: 'password' },
+  { key: 'passphrase', label: 'Encryption passphrase (optional)', type: 'password' },
 ] as const;
 
 export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
@@ -230,7 +230,7 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
               <div className="flex min-h-12 items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-foreground">{copy('End-to-end encryption')}</p>
-                  <p className="text-xs text-muted-foreground">{copy('The number and the code are encrypted with the passphrase before they leave 5argny; only the phone can read them.')}</p>
+                  <p className="text-xs text-muted-foreground">{copy('The number and the code are encrypted before they leave 5argny; only the phone can read them. With no passphrase, the phone’s own key is used.')}</p>
                 </div>
                 <span className="hidden text-xs text-muted-foreground sm:block">{copy(form.encrypt ? 'On' : 'Off')}</span>
                 <Switch checked={form.encrypt} disabled={locked} onCheckedChange={(checked) => set('encrypt', Boolean(checked))} aria-label={copy('End-to-end encryption')} />

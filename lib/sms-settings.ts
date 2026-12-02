@@ -22,7 +22,7 @@ export interface SmsSettings {
 export interface SmsStatus {
   reachable: boolean;
   online: boolean;
-  devices: { name: string; lastSeen: string | null; online: boolean }[];
+  devices: { name: string; lastSeen: string | null; online: boolean; paired?: boolean }[];
 }
 
 /** What the form holds. The three secret fields start empty every time: empty means "keep what is saved". */
