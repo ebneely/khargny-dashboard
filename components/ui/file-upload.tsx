@@ -24,7 +24,7 @@ export function FileUpload({ label, description, onChange, disabled, className, 
     onChange?.(event);
   };
   const picker = <Button type="button" variant="outline" size={thumbnail ? 'icon' : 'default'}
-    className={thumbnail ? 'group relative size-12 shrink-0 overflow-hidden rounded-lg p-0 active:scale-[0.98]' : `h-auto max-w-full whitespace-normal text-start active:scale-[0.98] ${compact ? 'min-h-10 px-2 text-xs' : 'min-h-11'}`}
+    className={thumbnail ? 'group relative size-12 shrink-0 overflow-hidden rounded-lg p-0 active:scale-[0.98]' : `h-auto max-w-full whitespace-normal text-start active:scale-[0.98] ${compact ? 'min-h-8 px-2 text-xs' : 'min-h-8'}`}
     disabled={disabled} onClick={() => input.current?.click()} aria-controls={props.id ?? id} aria-label={thumbnail ? label : undefined} aria-describedby={id + '-help'} title={thumbnail ? label + ' ' + description : undefined}>
     {thumbnail ? <>
       <Image src={thumbnail.src && thumbnail.src !== failedSource ? thumbnail.src : '/place-cover-placeholder.svg'} alt="" width={48} height={48} unoptimized className="size-full object-cover" onError={() => setFailedSource(thumbnail.src ?? null)} />

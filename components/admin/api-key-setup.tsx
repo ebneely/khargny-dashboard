@@ -43,7 +43,7 @@ export function ApiKeySetup({ secret }: { secret: string }) {
       <div className="space-y-2">
         <Label htmlFor="mcp-client"><DashboardText>AI client</DashboardText></Label>
         <Select value={client} onValueChange={(value) => { if (value) setClient(value as McpClient); }}>
-          <SelectTrigger id="mcp-client" className="min-h-11 w-full"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="mcp-client" className="min-h-8 w-full"><SelectValue /></SelectTrigger>
           <SelectContent>{(['Claude Code', 'Codex', 'ZadLoop'] as const).map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent>
         </Select>
       </div>

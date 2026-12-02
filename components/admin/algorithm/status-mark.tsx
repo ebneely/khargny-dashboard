@@ -40,7 +40,7 @@ export function StatusMark({ status, count }: { status: AlgorithmStatus; count?:
 export function AlgorithmStatusLegend({ className }: { className?: string }) {
   const copy = useDashboardCopy();
   return <details className={cn('rounded-lg bg-muted/50 px-3 py-2 text-sm', className)}>
-    <summary className="flex min-h-11 cursor-pointer list-none items-center font-medium [&::-webkit-details-marker]:hidden">{copy('What do these mean?')}</summary>
+    <summary className="flex min-h-8 cursor-pointer list-none items-center font-medium [&::-webkit-details-marker]:hidden">{copy('What do these mean?')}</summary>
     <dl className="mt-1 grid gap-3 sm:grid-cols-2">
       {ALGORITHM_STATUS_ORDER.map((status) => <div key={status} className="flex gap-2">
         <StatusIcon status={status} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

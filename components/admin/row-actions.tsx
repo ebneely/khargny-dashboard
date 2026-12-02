@@ -30,7 +30,7 @@ export function RowActions({ actions, recordName }: { actions: RowAction[]; reco
   const destructive = remaining.filter((action) => action.destructive);
   const more = text('More actions') + ': ' + recordName;
   const item = (action: RowAction) => <DropdownMenuItem key={action.label} nativeButton={false} render={action.href ? action.external ? <a href={action.href} target="_blank" rel="noopener noreferrer" /> : <Link href={action.href} /> : undefined}
-    variant={action.destructive ? 'destructive' : 'default'} className="min-h-10" onClick={action.onClick} disabled={action.disabled} title={action.title ? text(action.title) : undefined} data-trace-id={action.traceId}>{action.icon}{text(action.label)}</DropdownMenuItem>;
+    variant={action.destructive ? 'destructive' : 'default'} className="min-h-8" onClick={action.onClick} disabled={action.disabled} title={action.title ? text(action.title) : undefined} data-trace-id={action.traceId}>{action.icon}{text(action.label)}</DropdownMenuItem>;
   return <div data-slot="row-actions" className="flex shrink-0 items-center justify-end gap-1 self-start">
     {primary && <Button type="button" variant="ghost" size="icon-sm" nativeButton={!primary.href} render={primary.href ? primary.external ? <a href={primary.href} target="_blank" rel="noopener noreferrer" /> : <Link href={primary.href} /> : undefined}
       role={primary.href ? 'link' : undefined} onClick={primary.onClick} disabled={primary.disabled} title={primary.title ?? text(primary.label)} aria-label={text(primary.label) + ': ' + recordName} data-trace-id={primary.traceId}>{primary.icon}</Button>}

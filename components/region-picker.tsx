@@ -100,7 +100,7 @@ export function RegionPicker({
         />
         {!city && (
           <Select value={cityFilter} onValueChange={(value) => setCityFilter(value ?? '')}>
-            <SelectTrigger aria-label="Filter by city" data-trace-id={traceId ? `${traceId}-city-filter` : undefined} className="min-h-11 w-full sm:w-auto"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by city" data-trace-id={traceId ? `${traceId}-city-filter` : undefined} className="min-h-8 w-full sm:w-auto"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value=""><DashboardText>All cities (27 governorates)</DashboardText></SelectItem>
               {EGYPT_CITIES.map((cityOption) => <SelectItem key={cityOption.value} value={cityOption.value}>{cityOption.value} — {cityOption.nameAr}</SelectItem>)}

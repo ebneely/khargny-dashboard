@@ -26,8 +26,8 @@ export function SegmentedNavigation({ label, options, value, size = 'default' }:
     const next = event.key === 'Home' ? options[0] : event.key === 'End' ? options.at(-1) : delta ? options[(index + delta + options.length) % options.length] : undefined;
     if (next) { event.preventDefault(); setFocused(next.value); links.current.get(next.value)?.focus(); }
   };
-  return <nav aria-label={copy(label)} data-slot="segmented-control" className={cn(trackClass, 'flex-wrap print-hide', size === 'default' ? 'min-h-9' : size === 'sm' ? 'min-h-[34px]' : 'min-h-8')}>
-    {options.map((option) => <Link key={option.value} href={option.href} ref={(link) => { if (link) links.current.set(option.value, link); else links.current.delete(option.value); }} tabIndex={focused === option.value ? 0 : -1} onFocus={() => setFocused(option.value)} onKeyDown={(event) => onKeyDown(event, option)} aria-current={option.value === value ? 'page' : undefined} data-active={option.value === value ? '' : undefined} className={cn(thumbClass, size === 'default' ? 'h-8' : size === 'sm' ? 'h-[30px]' : 'h-7')}>{option.icon}{copy(option.label)}</Link>)}
+  return <nav aria-label={copy(label)} data-slot="segmented-control" className={cn(trackClass, 'flex-wrap print-hide', size === 'default' ? 'min-h-9' : 'min-h-8')}>
+    {options.map((option) => <Link key={option.value} href={option.href} ref={(link) => { if (link) links.current.set(option.value, link); else links.current.delete(option.value); }} tabIndex={focused === option.value ? 0 : -1} onFocus={() => setFocused(option.value)} onKeyDown={(event) => onKeyDown(event, option)} aria-current={option.value === value ? 'page' : undefined} data-active={option.value === value ? '' : undefined} className={cn(thumbClass, size === 'default' ? 'h-8' : 'h-7')}>{option.icon}{copy(option.label)}</Link>)}
   </nav>;
 }
 

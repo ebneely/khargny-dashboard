@@ -267,12 +267,12 @@ export function HoursEditor({
         <div className="flex flex-wrap items-center gap-2">
           <Clock className="h-4 w-4 text-muted-foreground" />
           <Select value={open} disabled={disabled} onValueChange={(value) => { if (value) setOpen(value); }}>
-            <SelectTrigger aria-label={lang === 'ar' ? 'وقت الفتح' : 'Opening time'} data-trace-id="place-hours-bulk-open" className="min-h-11"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={lang === 'ar' ? 'وقت الفتح' : 'Opening time'} data-trace-id="place-hours-bulk-open" className="min-h-8"><SelectValue /></SelectTrigger>
             <SelectContent>{TIME_OPTIONS.map((timeOption) => <SelectItem key={timeOption} value={timeOption}>{label12h(timeOption)}</SelectItem>)}</SelectContent>
           </Select>
           <span className="text-sm text-muted-foreground"><DashboardText>to</DashboardText></span>
           <Select value={close} disabled={disabled} onValueChange={(value) => { if (value) setClose(value); }}>
-            <SelectTrigger aria-label={lang === 'ar' ? 'وقت الإغلاق' : 'Closing time'} data-trace-id="place-hours-bulk-close" className="min-h-11"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={lang === 'ar' ? 'وقت الإغلاق' : 'Closing time'} data-trace-id="place-hours-bulk-close" className="min-h-8"><SelectValue /></SelectTrigger>
             <SelectContent>{TIME_OPTIONS.map((timeOption) => <SelectItem key={timeOption} value={timeOption}>{label12h(timeOption)}</SelectItem>)}</SelectContent>
           </Select>
 

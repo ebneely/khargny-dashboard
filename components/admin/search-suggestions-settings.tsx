@@ -42,7 +42,7 @@ export function SearchSuggestionsSettings() {
   return <Card><CardHeader><CardTitle>{copy('Search suggestions')}</CardTitle><CardDescription>{copy('Suggestions use the city the person chose, otherwise the nearest city from their location, otherwise the default city below.')}</CardDescription></CardHeader>
     <CardContent className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm"><span className="font-medium">{copy('Default city')}</span>
-        <select className="h-9 max-w-xs rounded-md border border-input bg-background px-2" value={search.defaultCitySlug} disabled={!row} onChange={(e) => setSearch({ ...search, defaultCitySlug: e.target.value })}>
+        <select className="h-8 max-w-xs rounded-md text-[13px] border border-input bg-background px-2" value={search.defaultCitySlug} disabled={!row} onChange={(e) => setSearch({ ...search, defaultCitySlug: e.target.value })}>
           {[...new Map([...cities, { slug: search.defaultCitySlug, label: search.defaultCitySlug }].map((c) => [c.slug, c])).values()].map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
         </select></label>
       {kinds.map(([key, label]) => <label key={key} className="flex items-center justify-between gap-4 text-sm"><span>{label.startsWith('"') ? label : copy(label)}</span>

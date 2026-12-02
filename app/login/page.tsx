@@ -160,7 +160,7 @@ function LoginPageInner() {
             type="submit"
             disabled={loading}
             data-trace-id="auth-login-submit"
-            className="mt-2 h-11 w-full"
+            className="mt-2 h-8 w-full"
           >
             {loading ? (
               <>

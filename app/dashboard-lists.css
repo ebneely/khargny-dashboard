@@ -31,7 +31,7 @@
 [data-list-table="campaigns"] [data-slot="date-range"] { font-size: 12px; white-space: nowrap; }
 [data-slot="filter-bar"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 [data-slot="filter-search"] { grid-column: 1 / -1; }
-[data-slot="filter-bar"] [data-slot="select-trigger"], [data-slot="filter-bar"] [data-slot="input"] { width: 100%; height: 44px; min-width: 0; }
+[data-slot="filter-bar"] [data-slot="select-trigger"], [data-slot="filter-bar"] [data-slot="input"] { width: 100%; height: 32px; min-width: 0; }
 [data-slot="status-chip"] { border: 0; max-width: 100%; }
 [data-slot="status-chip"][data-tone="success"] { background: var(--success-bg); color: var(--success); }
 [data-slot="status-chip"][data-tone="warning"] { background: var(--warning-bg); color: color-mix(in srgb, var(--warning) 55%, var(--gray-900)); }

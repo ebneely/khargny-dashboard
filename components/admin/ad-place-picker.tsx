@@ -67,7 +67,7 @@ export function AdPlacePicker({
 
   if (value && selectedPlace) {
     return (
-      <div className="flex min-h-11 items-center gap-3 rounded-(--radius-ds-lg) border bg-background px-3.5 py-2">
+      <div className="flex min-h-8 items-center gap-3 rounded-(--radius-ds-lg) border bg-background px-3.5 py-2">
         <input id="ad-place-search" type="hidden" value={value} readOnly />
         <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0 flex-1">

@@ -337,11 +337,6 @@ main:has([data-slot="form-action-bar"]) {
   padding-bottom: calc(var(--form-action-height, 7rem) + 1.5rem);
 }
 
-[data-slot="button"] {
-  min-height: 40px;
-  min-width: 40px;
-}
-
 /* An option of a pill control is sized by its track (36px, or 28px for the compact one), not by
    the button floor above: with the floor, radio pills came out 44px beside 36px tab pills and the
    language thumb bulged out of its track. */
