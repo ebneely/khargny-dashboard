@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { smsCapError, smsFormOf, smsSaveBody, smsSecretLine, smsUrlError, type SmsSettings } from './sms-settings';
+import { smsCapError, smsFormOf, smsLoginAfterSave, smsSaveBody, smsSecretLine, smsUrlError, type SmsCredentials, type SmsSettings } from './sms-settings';
 import { smsSettingsCopy } from './sms-settings-copy';
 
 const none = { set: false, source: null, changedAt: null } as const;
@@ -20,9 +20,32 @@ const saved: SmsSettings = {
   passphrase: none,
 };
 
+const login: SmsCredentials = {
+  username: { value: 'dash-user', source: 'dashboard' },
+  password: { value: 'env-pass', source: 'env' },
+  passphrase: null,
+};
+
 describe('SMS settings form', () => {
-  it('should start with empty secret fields, whatever is saved', () => {
+  it('should start with empty secret fields when the login was not read (admin, viewer)', () => {
     expect(smsFormOf(saved)).toMatchObject({ username: '', password: '', passphrase: '' });
+  });
+
+  it('should hold the saved login for a super admin, empty where nothing is set', () => {
+    expect(smsFormOf(saved, login)).toMatchObject({ username: 'dash-user', password: 'env-pass', passphrase: '' });
+  });
+
+  it('should send no secret when the shown login is left as it is, and only the one that changed', () => {
+    expect(smsSaveBody(smsFormOf(saved, login), saved, login)).toEqual({});
+    expect(smsSaveBody({ ...smsFormOf(saved, login), password: 'new-pass' }, saved, login)).toEqual({ password: 'new-pass' });
+    expect(smsSaveBody({ ...smsFormOf(saved, login), passphrase: 'pp' }, saved, login)).toEqual({ passphrase: 'pp' });
+    // an emptied field keeps what is saved: the backend reads '' as unchanged, so it is not sent at all
+    expect(smsSaveBody({ ...smsFormOf(saved, login), username: '' }, saved, login)).toEqual({});
+  });
+
+  it('should take what was just saved as the shown login, without reading it back', () => {
+    expect(smsLoginAfterSave(login, { password: 'new-pass', simSlot: 2 })).toEqual({ ...login, password: { value: 'new-pass', source: 'dashboard' } });
+    expect(smsLoginAfterSave(null, { password: 'new-pass' })).toBeNull();
   });
 
   it('should show an address from the server configuration as empty, and a saved one as typed', () => {
@@ -65,6 +88,12 @@ describe('SMS settings form', () => {
     expect(smsSecretLine(saved.password)).toEqual({ text: 'Set on the server. Type here to replace it.', date: null });
     expect(smsSecretLine(saved.username)).toEqual({ text: 'Set. Last changed {date}. Leave empty to keep it.', date: '2026-12-02T10:00:00.000Z' });
   });
+
+  it('should say where a shown secret comes from', () => {
+    expect(smsSecretLine(none, true)).toEqual({ text: 'Not set yet', date: null });
+    expect(smsSecretLine(saved.password, true)).toEqual({ text: 'From the server settings. Change it to save your own here.', date: null });
+    expect(smsSecretLine(saved.username, true)).toEqual({ text: 'Saved here. Last changed {date}.', date: '2026-12-02T10:00:00.000Z' });
+  });
 });
 
 describe('SMS settings copy', () => {
@@ -75,7 +104,7 @@ describe('SMS settings copy', () => {
     expect(used.length).toBeGreaterThan(40);
     // these four are the dashboard's own shared words, translated in its other copy files
     const shared = ['On', 'Off', 'Read only', 'Try again'];
-    for (const text of [...used, 'Not set yet', 'Set on the server. Type here to replace it.', 'Set. Last changed {date}. Leave empty to keep it.', 'Sending…', 'Send test SMS']) {
+    for (const text of [...used, 'Not set yet', 'Set on the server. Type here to replace it.', 'Set. Last changed {date}. Leave empty to keep it.', 'From the server settings. Change it to save your own here.', 'Saved here. Last changed {date}.', 'Show {field}', 'Hide {field}', 'Sending…', 'Send test SMS']) {
       if (shared.includes(text)) continue;
       expect(smsSettingsCopy[text], text).toMatch(/[؀-ۿ]/);
     }

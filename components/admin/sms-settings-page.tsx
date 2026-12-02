@@ -3,12 +3,13 @@
 /**
  * Settings → SMS sending (row 239): the owner's Android phone texts the sign-up codes through
  * SMS Gateway for Android. Everything here is read by the backend on each SMS, so a save
- * applies at once, with no deploy. Secrets are write-only: the fields are never prefilled.
+ * applies at once, with no deploy. A super admin sees the saved login (read once per page load from
+ * the audited /credentials route, kept only in memory); admins and viewers see only whether it is set.
  */
 
 import * as React from 'react';
 import { toast } from 'sonner';
-import { RefreshCw, Send, Smartphone } from 'lucide-react';
+import { Eye, EyeOff, RefreshCw, Send, Smartphone } from 'lucide-react';
 import { Chip } from '@/components/hallmark/chip';
 import { PageHeader } from '@/components/hallmark/list';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,7 +25,7 @@ import { useOptionalDashboardLang } from '@/lib/dashboard-lang';
 import { dashboardDateTime } from '@/lib/dashboard-date';
 import { adminApi, type AdminApiError } from '@/lib/api/admin-client';
 import { useFormChanges } from '@/lib/use-form-changes';
-import { smsCapError, smsFormOf, smsSaveBody, smsSecretLine, smsUrlError, type SmsForm, type SmsSettings, type SmsSimSlot, type SmsStatus } from '@/lib/sms-settings';
+import { smsCapError, smsFormOf, smsLoginAfterSave, smsSaveBody, smsSecretLine, smsUrlError, type SmsCredentials, type SmsForm, type SmsSettings, type SmsSimSlot, type SmsStatus } from '@/lib/sms-settings';
 
 const SIM_OPTIONS = [
   { value: 'auto', label: 'Auto' },
@@ -42,6 +43,9 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
   const lang = useOptionalDashboardLang()?.lang ?? 'en';
   const [saved, setSaved] = React.useState<SmsSettings | null>(null);
   const [form, setForm] = React.useState<SmsForm | null>(null);
+  // the saved login, super admin only; never written to storage or the URL
+  const [login, setLogin] = React.useState<SmsCredentials | null>(null);
+  const [visible, setVisible] = React.useState({ password: false, passphrase: false });
   const [status, setStatus] = React.useState<SmsStatus | null>(null);
   const [checking, setChecking] = React.useState(true);
   const [loadError, setLoadError] = React.useState(false);
@@ -62,19 +66,23 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
   );
   const load = React.useCallback(() => {
     void checkPhone();
-    return adminApi
-      .get<SmsSettings>('/v1/admin/sms')
-      .then((data) => {
+    return Promise.all([
+      adminApi.get<SmsSettings>('/v1/admin/sms'),
+      // if this read fails the page falls back to the admin view of the secrets (empty fields, "Set" lines)
+      canWrite ? adminApi.get<SmsCredentials>('/v1/admin/sms/credentials').catch(() => null) : null,
+    ])
+      .then(([data, shown]) => {
         setSaved(data);
-        setForm(smsFormOf(data));
+        setLogin(shown);
+        setForm(smsFormOf(data, shown));
       })
       .catch(() => setLoadError(true));
-  }, [checkPhone]);
+  }, [checkPhone, canWrite]);
   React.useEffect(() => {
     void load();
   }, [load]);
 
-  const changes = useFormChanges(form, saved ? smsFormOf(saved) : null);
+  const changes = useFormChanges(form, saved ? smsFormOf(saved, login) : null);
   const capBad = form ? smsCapError(form.dailyCap) : false;
   const urlBad = form ? smsUrlError(form.gatewayUrl) : false;
   const locked = !canWrite || saving;
@@ -85,10 +93,13 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
     setSaving(true);
     setError('');
     try {
-      const data = await adminApi.put<SmsSettings>('/v1/admin/sms', smsSaveBody(form, saved));
+      const body = smsSaveBody(form, saved, login);
+      const data = await adminApi.put<SmsSettings>('/v1/admin/sms', body);
+      // what was just saved is the login now, without reading it back (each read is an audited reveal)
+      const next = smsLoginAfterSave(login, body);
       setSaved(data);
-      // the typed secrets leave the page as soon as they are saved
-      setForm(smsFormOf(data));
+      setLogin(next);
+      setForm(smsFormOf(data, next));
       toast.success(copy('Saved. The next SMS uses these settings.'));
       void checkPhone();
     } catch (caught) {
@@ -203,7 +214,7 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
           <Card>
             <CardHeader>
               <CardTitle>{copy('Gateway login')}</CardTitle>
-              <CardDescription>{copy('From the SMS Gateway app on the phone. Saved encrypted; never shown again.')}</CardDescription>
+              <CardDescription>{copy('From the SMS Gateway app on the phone. Saved encrypted; only a super admin can see it.')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {!saved.canSaveSecrets ? <p role="status" className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">{copy('The server has no SETTINGS_ENC_KEY, so a login cannot be saved here yet.')}</p> : null}
@@ -216,12 +227,21 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
                 {SECRETS.map(({ key, label, type }) => {
-                  const line = smsSecretLine(saved[key]);
+                  const line = smsSecretLine(saved[key], Boolean(login));
+                  const masked = key !== 'username';
+                  const shown = masked && visible[key];
                   return (
                     <div key={key} className="space-y-1.5">
                       <Label htmlFor={`sms-${key}`}>{copy(label)}</Label>
-                      {/* never prefilled: the saved value does not exist in the browser */}
-                      <Input id={`sms-${key}`} type={type} dir="ltr" autoComplete={type === 'password' ? 'new-password' : 'off'} spellCheck={false} value={form[key]} placeholder={copy('Type a new value to change it')} disabled={locked || !saved.canSaveSecrets || (key === 'passphrase' && !form.encrypt)} aria-describedby={`sms-${key}-help`} onChange={(event) => set(key, event.target.value)} />
+                      {/* prefilled only for a super admin (login read from the audited route); masked until the eye is pressed */}
+                      <div className="relative" dir="ltr">
+                        <Input id={`sms-${key}`} type={shown ? 'text' : type} dir="ltr" autoComplete={type === 'password' ? 'new-password' : 'off'} spellCheck={false} value={form[key]} placeholder={copy('Type a new value to change it')} disabled={locked || !saved.canSaveSecrets || (key === 'passphrase' && !form.encrypt)} aria-describedby={`sms-${key}-help`} className={masked && login ? 'pe-9' : undefined} data-slot={`sms-${key}`} onChange={(event) => set(key, event.target.value)} />
+                        {masked && login ? (
+                          <Button type="button" variant="ghost" size="icon" className="absolute inset-y-0 end-0 rounded-full text-muted-foreground" aria-label={copy(shown ? 'Hide {field}' : 'Show {field}').replace('{field}', copy(label))} aria-pressed={shown} aria-controls={`sms-${key}`} data-ro-allow="true" onClick={() => setVisible((current) => ({ ...current, [key]: !current[key] }))}>
+                            {shown ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+                          </Button>
+                        ) : null}
+                      </div>
                       <p id={`sms-${key}-help`} className="text-xs text-muted-foreground" data-secret-state={saved[key].set ? 'set' : 'unset'}>{copy(line.text).replace('{date}', dashboardDateTime(line.date, lang))}</p>
                     </div>
                   );
