@@ -15,7 +15,7 @@ const trackClass = 'inline-flex w-fit max-w-full items-center gap-0 rounded-full
 const thumbClass = 'inline-flex min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-normal whitespace-nowrap text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none data-active:bg-primary data-active:text-primary-foreground data-active:hover:bg-primary data-active:hover:text-primary-foreground data-active:font-medium data-active:shadow-sm [&_svg]:size-4 [&_svg]:shrink-0';
 const sizeClass = (size: SegmentSize) => size === 'compact' ? 'h-6 min-w-8 px-2 text-xs' : 'h-8';
 
-export function SegmentedNavigation({ label, options, value }: { label: string; value: string; options: (SegmentOption & { href: string })[] }) {
+export function SegmentedNavigation({ label, options, value, size = 'default' }: { label: string; value: string; options: (SegmentOption & { href: string })[]; size?: 'default' | 'sm' | 'xs' }) {
   const copy = useDashboardCopy();
   const lang = useOptionalDashboardLang()?.lang ?? 'en';
   const [focused, setFocused] = React.useState(value);
@@ -26,8 +26,8 @@ export function SegmentedNavigation({ label, options, value }: { label: string; 
     const next = event.key === 'Home' ? options[0] : event.key === 'End' ? options.at(-1) : delta ? options[(index + delta + options.length) % options.length] : undefined;
     if (next) { event.preventDefault(); setFocused(next.value); links.current.get(next.value)?.focus(); }
   };
-  return <nav aria-label={copy(label)} data-slot="segmented-control" className={cn(trackClass, 'min-h-9 flex-wrap print-hide')}>
-    {options.map((option) => <Link key={option.value} href={option.href} ref={(link) => { if (link) links.current.set(option.value, link); else links.current.delete(option.value); }} tabIndex={focused === option.value ? 0 : -1} onFocus={() => setFocused(option.value)} onKeyDown={(event) => onKeyDown(event, option)} aria-current={option.value === value ? 'page' : undefined} data-active={option.value === value ? '' : undefined} className={cn(thumbClass, sizeClass('default'))}>{option.icon}{copy(option.label)}</Link>)}
+  return <nav aria-label={copy(label)} data-slot="segmented-control" className={cn(trackClass, 'flex-wrap print-hide', size === 'default' ? 'min-h-9' : size === 'sm' ? 'min-h-[34px]' : 'min-h-8')}>
+    {options.map((option) => <Link key={option.value} href={option.href} ref={(link) => { if (link) links.current.set(option.value, link); else links.current.delete(option.value); }} tabIndex={focused === option.value ? 0 : -1} onFocus={() => setFocused(option.value)} onKeyDown={(event) => onKeyDown(event, option)} aria-current={option.value === value ? 'page' : undefined} data-active={option.value === value ? '' : undefined} className={cn(thumbClass, size === 'default' ? 'h-8' : size === 'sm' ? 'h-[30px]' : 'h-7')}>{option.icon}{copy(option.label)}</Link>)}
   </nav>;
 }
 

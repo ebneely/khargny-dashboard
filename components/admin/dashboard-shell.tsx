@@ -8,6 +8,7 @@ import Link from '@/components/lang-link';
 import { Button } from '@/components/hallmark/button';
 import { ProfileHeader } from '@/components/auth/profile-header';
 import { DashboardLangToggle } from './dashboard-lang-toggle';
+import { SegmentedNavigation } from './segmented-control';
 import { useDashboardCopy } from './dashboard-text';
 import { useRouter } from '@/lib/dash-router';
 import { useDashboardLang, useDashPath } from '@/lib/dashboard-lang';
@@ -109,10 +110,10 @@ function TopPanel({ sections, counts, applications, pinned, onFind }: { sections
             const current = section.href === active;
             const badge = section.icon === 'inbox' && waiting > 0 ? waiting : section.icon === 'applications' && applications > 0 ? applications : 0;
             return <Link key={section.href} href={section.href} aria-current={current ? 'page' : undefined} title={`${copy(section.label)} (g ${section.key})`}
-              className={cn('relative inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors lg:px-3', current ? 'bg-content font-semibold text-label shadow-[0_1px_3px_rgba(36,28,22,.2)]' : 'text-hm-secondary hover:text-label')}>
-              <Icon className={cn('size-4 shrink-0', current && 'text-tint')} aria-hidden="true" />
+              className={cn('relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors lg:px-3', current ? 'bg-primary font-semibold text-primary-foreground shadow-[0_1px_3px_rgba(36,28,22,.2)]' : 'text-hm-secondary hover:text-label')}>
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
               <span className="sr-only lg:not-sr-only">{copy(section.label)}</span>
-              {badge > 0 && <span className="inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-tint px-1.5 text-[11px] font-semibold tabular-nums text-on-tint" aria-label={`${badge} ${copy('waiting')}`}>{badge}</span>}
+              {badge > 0 && <span className={cn('inline-grid h-[18px] min-w-[18px] place-items-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums', current ? 'bg-primary-foreground text-primary' : 'bg-tint text-on-tint')} aria-label={`${badge} ${copy('waiting')}`}>{badge}</span>}
             </Link>;
           })}
         </nav>
@@ -130,9 +131,8 @@ function TopPanel({ sections, counts, applications, pinned, onFind }: { sections
   </>;
 }
 
-/** The open section's pages as underline tabs; the Library adds its own row under them. */
+/** The open section's pages as a capsule row; the Library adds its own smaller row under it. */
 function SectionTabs({ sections }: { sections: Section[] }) {
-  const copy = useDashboardCopy();
   const path = useDashPath();
   const params = useSearchParams();
   const { section, tab } = locate(path, sections);
@@ -145,20 +145,11 @@ function SectionTabs({ sections }: { sections: Section[] }) {
   const query = carried.size ? `?${carried}` : '';
   const library = path.startsWith('/dashboard/places/library');
   const libraryTab = library ? matchHref(path, LIBRARY_TABS.map((entry) => entry.href)) : undefined;
-  return <div className="print-hide mb-5 space-y-3">
-    <nav aria-label={copy(`${section.label} pages`)} className="flex gap-5 overflow-x-auto border-b border-border [scrollbar-width:none]">
-      {section.tabs.map((entry) => <UnderlineTab key={entry.href} href={entry.href + query} current={entry === tab}>{copy(entry.label)}</UnderlineTab>)}
-    </nav>
-    {library && <nav aria-label={copy('Library')} className="flex w-fit max-w-full flex-wrap gap-0.5 rounded-full bg-muted p-[3px]">
-      {LIBRARY_TABS.map((entry) => <Link key={entry.href} href={entry.href} aria-current={entry.href === libraryTab ? 'page' : undefined}
-        className={cn('inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap', entry.href === libraryTab ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{copy(entry.label)}</Link>)}
-    </nav>}
+  // One way to move between sections: the top panel, then a capsule row of this section's pages, then (Library) a third, smaller row.
+  return <div className="print-hide mb-5 space-y-2">
+    <SegmentedNavigation size="sm" label={`${section.label} pages`} value={tab?.href ?? ''} options={section.tabs.map((entry) => ({ value: entry.href, label: entry.label, href: entry.href + query }))} />
+    {library && <div><SegmentedNavigation size="xs" label="Library" value={libraryTab ?? ''} options={LIBRARY_TABS.map((entry) => ({ value: entry.href, label: entry.label, href: entry.href }))} /></div>}
   </div>;
-}
-
-function UnderlineTab({ href, current, children }: { href: string; current: boolean; children: React.ReactNode }) {
-  return <Link href={href} aria-current={current ? 'page' : undefined}
-    className={cn('relative inline-flex shrink-0 items-center gap-1.5 pt-2 pb-2.5 text-sm font-medium whitespace-nowrap', current ? 'text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary' : 'text-muted-foreground hover:text-foreground')}>{children}</Link>;
 }
 
 /* ---------- ⌘K: places, pages and jobs ---------- */
