@@ -16,7 +16,7 @@ import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { UrlTabs, UrlTabsContent } from '@/components/ui/url-tabs';
 import { adminApi } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
-import { averageRating, TOURISM_API, TRIP_STATUS_ORDER, tripCover, type ListerRow, type OwedLister, type Redemption, type TourismOverview, type TourismReport, type TourismSettings, type TourismTrip } from '@/lib/api/tourism';
+import { averageRating, TOURISM_API, TRIP_STATUS_ORDER, tripCover, type ListerRow, type OwedLister, type ScanRequestRow, type Redemption, type TourismOverview, type TourismReport, type TourismSettings, type TourismTrip } from '@/lib/api/tourism';
 import { DateCell, DateRange } from '../date-cell';
 import { RecordCell } from '../record-cell';
 import { RecordList } from '../record-list';
@@ -26,6 +26,7 @@ import { ActionDialog, LoadingState, RequestError, StatusBadge, type ActionSpec 
 import { CalmLine, LevelChip, ListerName, Metrics, TripDialog, tourismError, tripTitle, useTourismAction, useTourismText, VerifiedSeal } from './tourism-ui';
 import { PageHeader } from '@/components/hallmark/list';
 import { Chip } from '@/components/hallmark/chip';
+import { ScanRequestsWaiting } from './scan-access';
 
 const TABS = ['today', 'listers', 'trips', 'cash', 'reports'] as const;
 
@@ -126,10 +127,12 @@ function ListersTab() {
   const kind = useKindLabel();
   const load = React.useCallback(() => adminApi.get<ListerRow[]>(`${TOURISM_API}/agencies`), []);
   const resource = useSubscriberResource(load);
+  const asks = useSubscriberResource(React.useCallback(() => adminApi.get<ScanRequestRow[]>(`${TOURISM_API}/scan-requests`), []));
   if (resource.error) return <RequestError message={tourismError(resource.error, lang)} retry={() => { void resource.refetch(); }} />;
   // Documents waiting for review come first; the rest keep the API's newest-first order.
   const rows = [...(resource.data ?? [])].sort((a, b) => Number(b.kycStatus === 'pending') - Number(a.kycStatus === 'pending'));
-  return <Card><CardHeader><CardTitle>{text('Listers', 'المنظّمين')}</CardTitle><CardDescription>{text('Agencies, guides and organizers who list trips. Verified listers sent their ID, selfie, license and InstaPay.', 'شركات ومرشدين ومنظّمين بيعرضوا رحلات. الموثّق بعت البطاقة وسيلفي والرخصة وحساب إنستاباي.')}</CardDescription></CardHeader><CardContent>
+  return <Card><CardHeader><CardTitle>{text('Listers', 'المنظّمين')}</CardTitle><CardDescription>{text('Agencies, guides and organizers who list trips. Verified listers sent their ID, selfie, license and InstaPay.', 'شركات ومرشدين ومنظّمين بيعرضوا رحلات. الموثّق بعت البطاقة وسيلفي والرخصة وحساب إنستاباي.')}</CardDescription></CardHeader><CardContent className="space-y-4">
+    <ScanRequestsWaiting rows={asks.data ?? []} />
     {!resource.loading && !rows.length ? <CalmLine>{text('No listers yet.', 'لسه مفيش منظّمين.')}</CalmLine>
       : <RecordList scope="listers" records={rows} busy={resource.loading} searchText={(row) => `${row.name} ${row.city}`} empty={text('No lister matches this search.', 'مفيش منظّم بالاسم ده.')}
         filters={[{ key: 'kyc', label: text('All listers', 'كل المنظّمين'), options: [{ value: 'pending', label: text('Documents waiting', 'مستندات مستنية') }, { value: 'verified', label: text('Verified', 'موثّق') }, { value: 'rejected', label: text('Rejected', 'مرفوض') }, { value: 'none', label: text('No documents sent', 'مبعتش مستندات') }], value: (row) => row.kycStatus }]}

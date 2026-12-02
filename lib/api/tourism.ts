@@ -38,6 +38,7 @@ export interface ListerRow {
   discountPercent: number | null;
   kycStatus: KycStatus;
   kycSubmittedAt: string | null;
+  scanEnabled: boolean;
   createdAt: string;
   trips: number;
   likeCount: number;
@@ -73,6 +74,20 @@ export interface TourismTrip {
   agency: { id: string; name: string; kind: string; verified: boolean };
 }
 
+export interface ScanRequest {
+  id: string;
+  note: string | null;
+  state: 'open' | 'granted' | 'dismissed';
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface ScanRequestRow extends ScanRequest {
+  agencyId: string;
+  agencyName: string;
+  city: string;
+}
+
 export interface ListerDetail extends Omit<ListerRow, 'trips' | 'likeCount' | 'viewCount' | 'ratingCount' | 'ratingSum'> {
   ownerName: string | null;
   licenseNumber: string | null;
@@ -83,6 +98,7 @@ export interface ListerDetail extends Omit<ListerRow, 'trips' | 'likeCount' | 'v
   verified: boolean;
   metrics: { trips: number; likeCount: number; viewCount: number; ratingCount: number; rating: number | null; seatsBooked: number };
   documents: { type: DocumentType; createdAt: string }[];
+  scanRequests: ScanRequest[];
   trips: TourismTrip[];
   redemptions: { owedEgp: number; waitingAnswerEgp: number; disputedEgp: number; reimbursedEgp: number };
 }
