@@ -5,5 +5,6 @@ export const r39Copy: Record<string, string> = {
   'Customers never see these numbers or statuses.': 'العملاء لا يرون هذه الأرقام أو الحالات.',
   'Read only': 'قراءة فقط',
   'Add place': 'إضافة مكان',
+  'Place details': 'تفاصيل المكان', 'Last edited': 'آخر تعديل', 'Open place to edit': 'افتح المكان للتعديل',
   'Back to places': 'رجوع للأماكن', 'missing': 'ناقص',
 };

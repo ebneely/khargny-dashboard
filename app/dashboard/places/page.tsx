@@ -22,6 +22,8 @@ import { EmptyState } from '@/components/hallmark/feedback';
 import { Menu, type MenuEntry } from '@/components/hallmark/menu';
 import { Picker } from '@/components/hallmark/picker';
 import { PageHeader } from '@/components/hallmark/list';
+import { PlaceDrawer, useWide } from '@/components/admin/place-drawer';
+import { dashboardDate } from '@/lib/dashboard-date';
 import { Segmented } from '@/components/hallmark/segmented';
 import { useAdminPlaces } from '@/lib/api/hooks/use-admin-places';
 import { useAdminCities } from '@/lib/api/hooks/use-admin-cities';
@@ -68,6 +70,8 @@ const COL = {
   hype: 'hidden w-28 shrink-0 lg:block',
   num: 'hidden w-[3.25rem] shrink-0 text-end tabular-nums lg:block',
   taps: 'hidden w-[4.75rem] shrink-0 text-end tabular-nums lg:block',
+  slug: 'hidden w-36 shrink-0 min-[1800px]:block',
+  edited: 'hidden w-28 shrink-0 min-[1800px]:block',
   actions: 'flex w-16 shrink-0 items-center justify-end gap-1',
 };
 
@@ -171,6 +175,10 @@ export default function PlacesPage() {
     search !== '' || statusFilter !== 'all' || cityFilter !== 'all' ||
     categoryFilter !== 'all' || mediaFilter !== 'all' || ownerFilter !== 'all';
 
+  const wide = useWide();
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  const opened = visibleItems.find((place) => place.id === openedId) ?? null;
+  const drawerOpen = wide && opened !== null; // slug and last edited move into the drawer so the name keeps its room
   const nameOf = (place: AdminPlace) => pickName(place.name, place.nameEn, lang);
   const secondaryName = (place: AdminPlace) => {
     const other = (lang === 'ar' ? place.nameEn : place.name)?.trim();
@@ -205,7 +213,7 @@ export default function PlacesPage() {
   const head = (label: string, className: string) => <span className={`${className} truncate whitespace-nowrap`} title={copy(label)}><DashboardText>{label}</DashboardText></span>;
 
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${drawerOpen ? 'min-[1800px]:pe-[376px]' : ''}`}>
       <PageHeader title={<DashboardText>Places</DashboardText>} sub={<DashboardText>Every place on 5argny, hidden ones included.</DashboardText>}
         chips={!isLoading && !isError ? <Chip><span className="tabular-nums">{(data?.total ?? 0).toLocaleString('en-US')}</span> <DashboardText>places</DashboardText></Chip> : undefined}
         actions={<PageActions actions={[{ label: 'Add place', href: '/dashboard/places/new', icon: <Plus className="size-4" aria-hidden="true" />, traceId: '' }]} />} />
@@ -245,6 +253,7 @@ export default function PlacesPage() {
                   {head('Owner', COL.owner)}
                   {head('Price', COL.price)}
                   {head('Status', COL.status)}
+                  {head('Slug', drawerOpen ? 'hidden' : COL.slug)}{head('Last edited', drawerOpen ? 'hidden' : COL.edited)}
                   {head('Hype', COL.hype + ' text-end')}
                   {head('Likes', COL.num)}{head('Saves', COL.num)}{head('Views', COL.num)}{head('5argny taps', COL.taps)}
                   <span className={COL.actions} aria-hidden />
@@ -257,10 +266,11 @@ export default function PlacesPage() {
                   const rank = place.hypeRank;
                   const status = statusOf(place);
                   return (
-                    <div key={place.id} role="row" data-place-id={place.id} className="flex min-h-11 items-center gap-2 px-3 py-1 text-body transition-colors hover:bg-fill/50">
+                    <div key={place.id} role="row" data-place-id={place.id} aria-selected={wide ? opened?.id === place.id : undefined} onClick={(event) => { if (wide && !(event.target as HTMLElement).closest('a, button, input, [role="menu"], [role="checkbox"], label')) setOpenedId(place.id); }}
+                      className={`flex min-h-11 items-center gap-2 px-3 py-1 text-body transition-colors hover:bg-fill/50 min-[1800px]:cursor-pointer ${wide && opened?.id === place.id ? 'bg-fill/60' : ''}`}>
                       <div data-place-field="identity" className="flex min-w-0 flex-1 items-center gap-2.5">
                         {canWrite && <Checkbox label={<span className="sr-only">{`${copy('Select place')}: ${name}`}</span>} checked={selected.some(row => row.id === place.id)} disabled={bulkBusy || isLoading || isError || selected.length >= 100 && !selected.some(row => row.id === place.id)} onChange={(checked) => select(place, checked)} />}
-                        <Link href={`/dashboard/places/${place.id}`} className="flex min-w-0 flex-1 items-center gap-2.5" data-trace-id={`place-list-name-${place.id}`}>
+                        <Link href={`/dashboard/places/${place.id}`} onClick={(event) => { if (wide && !event.metaKey && !event.ctrlKey && !event.shiftKey) { event.preventDefault(); setOpenedId(place.id); } }} className="flex min-w-0 flex-1 items-center gap-2.5" data-trace-id={`place-list-name-${place.id}`}>
                           <PlacePhoto src={placeCover(place)} count={place._count?.images} label={`${copy('Photos')}: ${place._count?.images ?? 0}`} />
                           <span className="min-w-0 flex-1 leading-4">
                             <span className="block truncate font-semibold" title={name}>{name}</span>
@@ -273,6 +283,8 @@ export default function PlacesPage() {
                       <div data-place-field="owner" className={`${COL.owner} truncate text-hm-secondary`}>{place.subscriber ? <Link className="hm-link" title={place.subscriber.name} href={`/dashboard/money/owners/${place.subscriber.id}`}>{place.subscriber.name}</Link> : '—'}</div>
                       <div data-place-field="price" className={`${COL.price} truncate text-hm-secondary`}>{place.priceRange ? priceBandLabel(place.priceRange, lang) : '—'}</div>
                       <div data-place-field="status" className={COL.status}>{statusChip(place)}</div>
+                      <div data-place-field="slug" className={`${drawerOpen ? 'hidden' : COL.slug} truncate text-hm-secondary`} dir="ltr" title={place.slug}>{place.slug}</div>
+                      <div data-place-field="edited" className={`${drawerOpen ? 'hidden' : COL.edited} truncate text-hm-secondary`}>{dashboardDate(place.updatedAt, lang)}</div>
                       <div data-place-field="hype" className={COL.hype}>
                         {(place.hype || rank) ? <span className="flex items-center justify-end gap-1.5 tabular-nums"><span className="font-medium">{place.hype ?? 0}</span>{rank && <Chip tone="lapis" className="tabular-nums" title={[rankText(rank, copy('of'), copy('top')), moveText(rank.moved)].filter(Boolean).join(' · ')}>#{rank.rank.toLocaleString('en-US')} · {rank.topPercent}%</Chip>}</span> : null}
                       </div>
@@ -296,6 +308,7 @@ export default function PlacesPage() {
           : <EmptyState title={copy('No places found')} />}
       </div>
 
+      {wide && opened && <PlaceDrawer place={opened} name={nameOf(opened)} status={statusChip(opened)} canWrite={canWrite} onClose={() => setOpenedId(null)} />}
       <PlaceDeleteDialog
         placeId={pendingDelete?.id ?? null}
         placeName={pendingDelete?.name ?? null}
