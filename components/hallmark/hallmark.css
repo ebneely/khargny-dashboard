@@ -326,9 +326,20 @@
   .hm-field[aria-invalid='true'] {
     box-shadow: inset 0 0 0 1.5px var(--danger);
   }
+  /* Row 197: a single-line input keeps its text centred (Safari drops it to the bottom when the line is taller than the box). */
+  input.hm-field {
+    height: 2.125rem;
+    line-height: normal;
+  }
+  :lang(ar) input.hm-field {
+    line-height: normal;
+  }
   @media (pointer: coarse) {
     .hm-field {
       min-height: 2.75rem;
+    }
+    input.hm-field {
+      height: 2.75rem;
     }
   }
 }
