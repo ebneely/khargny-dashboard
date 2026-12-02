@@ -303,6 +303,7 @@ export const dashboardCopy: Record<string, string> = {
   "Could not save the section places.": "تعذر حفظ أماكن القسم.",
   "Add item or service": "إضافة صنف أو خدمة",
   "Add group": "إضافة مجموعة",
+  "Add service": "إضافة خدمة",
   "Promote {place} on {surface} in {scope}, {from} to {to}, for {money}.": "روّج للمكان {place} في {surface} بنطاق {scope}، من {from} إلى {to}، مقابل {money}.",
   "Back to subscribers": "العودة للمشتركين",
   "Back to place": "العودة للمكان",
