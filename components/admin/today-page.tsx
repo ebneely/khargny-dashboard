@@ -25,6 +25,7 @@ import { AR_LOCALE, localeFor } from '@/lib/locale';
 import { QUEUES, useShellInboxCounts } from './dashboard-shell';
 import { useDashboardCopy } from './dashboard-text';
 import { RequestError } from './subscriber-ui';
+import { SystemStatusCard } from './system-status-card';
 
 const PROMISE_HOURS = 48;
 /** The home's engagement band counts the last seven Cairo days (engagement #30). */
@@ -148,6 +149,7 @@ export function TodayPage() {
         </Panel>
       </div>
       <div className="space-y-5">
+        <SystemStatusCard />
         <Panel title={copy('Right now')} more={<Link href="/dashboard/algorithm/today#live-now" className="text-[12.5px] font-medium text-primary">{copy('Open the numbers')}</Link>}>
           {live.loading ? <div className="h-28 animate-pulse bg-muted/50" /> : live.error ? <div className="border-t border-border p-4">{liveState(live.error) === 'disabled' ? <p className="text-sm text-muted-foreground">{copy('Live is switched off on this run.')}</p> : <RequestError message={copy('Could not load the live snapshot.')} retry={() => { void live.refetch(); }} />}</div>
             : !live.data ? <div className="border-t border-border p-4"><RequestError message={copy('Could not load the live snapshot.')} retry={() => { void live.refetch(); }} /></div>
