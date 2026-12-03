@@ -1,4 +1,4 @@
-import { adminApi } from '@/lib/api/admin-client';
+import { adminApi } from './admin-client';
 
 // The Inbox's notifications feed (b43 W18): GET /v1/admin/notifications, newest first, the last
 // 90 days. The backend may not be deployed yet — callers treat a 404 as "arrives with the next
