@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import { readFileSync } from "node:fs";
+
+// The dashboard's own version, read from package.json and baked into every build
+// (/api/version answers it; the top bar's VersionTag shows it).
+const pkg = JSON.parse(readFileSync("./package.json", "utf8")) as { version: string };
 
 const isProd = process.env.NODE_ENV === "production";
 const loopbackOrigins = Array.from(new Set([
@@ -108,6 +113,10 @@ const nextConfig: NextConfig = {
 
   output: 'standalone', // self-hosted container build
   poweredByHeader: false,
+  env: {
+    NEXT_PUBLIC_DASHBOARD_VERSION: pkg.version,
+    NEXT_PUBLIC_DASHBOARD_BUILT_AT: new Date().toISOString(),
+  },
   async redirects() {
     const moves = MOVES.flatMap(([from, to, query]) => ["", "/ar"].map((lang) => ({
       source: lang + from,

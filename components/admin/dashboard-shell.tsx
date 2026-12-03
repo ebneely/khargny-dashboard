@@ -10,6 +10,7 @@ import { ProfileHeader } from '@/components/auth/profile-header';
 import { DashboardLangToggle } from './dashboard-lang-toggle';
 import { SegmentedNavigation } from './segmented-control';
 import { useDashboardCopy } from './dashboard-text';
+import { VersionTag } from './version-tag';
 import { useRouter } from '@/lib/dash-router';
 import { useDashboardLang, useDashPath } from '@/lib/dashboard-lang';
 import { LIBRARY_TABS, locate, matchHref, type Section, type SectionIcon } from '@/lib/dashboard-sections';
@@ -127,6 +128,7 @@ function TopPanel({ sections, counts, applications, pinned, onFind }: { sections
         </Button>
         <DashboardLangToggle className="hidden sm:inline-flex" />
         <ProfileHeader compact />
+        <VersionTag />
       </div>
     </header>
   </>;
