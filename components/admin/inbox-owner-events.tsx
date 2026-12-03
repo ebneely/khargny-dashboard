@@ -64,6 +64,14 @@ export function OwnerEvents({ canWrite }: { canWrite: boolean }) {
             </>}
           />
           <div className="hm-grp">
+            <Row label={text('Cover', 'الغلاف')}>
+              {row.imageUrl
+                ? <a href={row.imageUrl} target="_blank" rel="noreferrer" className="block w-full max-w-[320px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the event's own cover URL from the API */}
+                  <img src={row.imageUrl} alt={title(row)} loading="lazy" className="aspect-video w-full rounded-xl bg-fill object-cover" />
+                </a>
+                : <span className="text-body text-tertiary">{text('No cover', 'من غير غلاف')}</span>}
+            </Row>
             <Row label={text('Event', 'الفعالية')}>
               <p className="text-body font-medium"><bdi>{row.titleAr}</bdi></p>
               {row.titleEn && <p className="text-meta text-hm-secondary"><bdi>{row.titleEn}</bdi></p>}
