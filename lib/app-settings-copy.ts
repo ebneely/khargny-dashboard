@@ -58,5 +58,9 @@ export const appSettingsCopy: Record<string, string> = {
   'Show the Marketplace tab in the app.': 'إظهار تبويب السوق في التطبيق.',
   Onboarding: 'الجولة الأولى',
   'Show the first-run tour to new people.': 'إظهار جولة التعريف للقادمين الجدد.',
+  'Trip Manager on the website': 'مدير الرحلات على الموقع',
+  'Off hides the Trip Manager link on 5argny.com.': 'لما يكون مقفول، لينك مدير الرحلات مش بيظهر على الموقع.',
+  'Place Manager on the website': 'مدير الأماكن على الموقع',
+  'Off hides the Place Manager link on 5argny.com.': 'لما يكون مقفول، لينك مدير الأماكن مش بيظهر على الموقع.',
   feature: 'ميزة',
 };
