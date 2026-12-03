@@ -15,6 +15,7 @@ export const inboxCopy: Record<string, string> = {
   'Inbox lists': 'قوائم الوارد', 'Corrections': 'التصحيحات', 'Reports': 'البلاغات', 'Places without hours': 'أماكن بلا مواعيد',
   'Owner events': 'فعاليات الملاك', 'Review owner events': 'راجع فعاليات الملاك',
   'Owner requests': 'طلبات الملاك', 'Photo submissions': 'صور الملاك', 'Lister documents': 'مستندات المنظّمين', 'Trip reports': 'بلاغات الرحلات',
+  'Scan requests': 'طلبات مسح الـQR', 'Answer QR scan requests': 'رد على طلبات مسح الـQR',
   'This list is not on the server yet. It fills in here as soon as the backend sends it.': 'هذه القائمة غير موجودة على الخادم بعد. ستظهر هنا فور أن يرسلها الخادم.',
   'This list is switched off on this server.': 'هذه القائمة متوقفة على هذا الخادم.',
   'Could not load this list.': 'تعذر تحميل هذه القائمة.',

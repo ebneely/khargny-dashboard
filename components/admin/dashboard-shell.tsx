@@ -35,6 +35,7 @@ export const QUEUES = [
   { id: 'owner-events', count: 'owner_events', label: 'Owner events', job: 'Review owner events' },
   { id: 'lister-documents', count: 'lister_documents', label: 'Host papers', job: 'Check host papers' },
   { id: 'trip-reports', count: 'trip_reports', label: 'Trip reports', job: 'Read trip reports' },
+  { id: 'scan-requests', count: 'scan_requests', label: 'Scan requests', job: 'Answer QR scan requests' },
   { id: 'complete-to-publish', count: 'complete_to_publish', label: 'Complete to publish', job: 'Complete places to publish' },
   { id: 'missing-price', count: 'missing_price', label: 'Missing price', job: 'Add missing prices' },
   { id: 'no-hours', count: 'no_hours', label: 'Places without hours', job: 'Add missing hours' },
