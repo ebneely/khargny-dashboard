@@ -8,6 +8,7 @@ import { renewalsApi, type RenewalPreview, type RenewalOutcome, type RenewalStat
 import type { Subscriber } from '@/lib/api/subscribers';
 import { renewalError } from '@/lib/renewal-error';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
+import { rowWaiting, type QueueView } from '@/lib/queue-view';
 import { Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button as KitButton } from '@/components/hallmark/button';
@@ -15,7 +16,7 @@ import { Chip } from '@/components/hallmark/chip';
 import { Checkbox } from '@/components/hallmark/controls';
 import { Row } from '@/components/hallmark/list';
 import { Button } from '@/components/ui/button';
-import { CARD_GRID, CardHead, CardMeta, QueueCard } from './inbox-cards';
+import { CARD_GRID, CardHead, CardMeta, DecidedMeta, OutcomeChip, QueueCard, QueueViewSegmented, queueEmptyTitle } from './inbox-cards';
 import { RecordList, useListAddress } from './record-list';
 import { RecordCell } from './record-cell';
 import { SubscriberBrand } from './subscriber-brand';
@@ -27,7 +28,10 @@ import { MoneyText, RequestError, useSubscriberText } from './subscriber-ui';
 import { useDashboardCopy } from './dashboard-text';
 import { PageActions } from './page-actions';
 
-export function RenewalsPage({ canWrite }: { canWrite: boolean }) {
+/** The state values a renewal request carries once it is decided (b43 W21). */
+const RENEWALS_DONE = ['confirmed', 'rejected'];
+
+export function RenewalsPage({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const { text, pick, lang } = useSubscriberText();
   const copy = useDashboardCopy();
   const params = useSearchParams();
@@ -35,7 +39,7 @@ export function RenewalsPage({ canWrite }: { canWrite: boolean }) {
   const state = address.get('state');
   const status = ['submitted', 'needs_proof', 'confirmed', 'rejected'].includes(state) ? state as RenewalStatus : undefined;
   const overdue = address.get('age') === 'overdue';
-  const load = React.useCallback(() => renewalsApi.list({ status, olderThan24h: overdue || undefined }), [status, overdue]);
+  const load = React.useCallback(() => renewalsApi.list({ status, olderThan24h: overdue || undefined, view }), [status, overdue, view]);
   const resource = useSubscriberResource(load);
   const loadContext = React.useCallback(async () => {
     const first = await adminApi.list<Subscriber>('/v1/admin/subscribers', { skip: 0, limit: 100 });
@@ -94,10 +98,10 @@ export function RenewalsPage({ canWrite }: { canWrite: boolean }) {
   const statusText = (value: RenewalStatus) => copy({ submitted: 'Waiting for review', needs_proof: 'Needs a clearer proof', confirmed: 'Confirmed', rejected: 'Rejected' }[value]);
   const methods = [{ value: 'cash', label: 'Cash' }, { value: 'instapay', label: 'InstaPay' }, { value: 'wallet', label: 'Wallet' }, { value: 'bank_transfer', label: 'Bank transfer' }];
   return <section className="min-w-0 space-y-6" data-slot="renewals-queue">
-    <header className="flex flex-wrap justify-between gap-3"><div><h2 className="text-xl font-semibold">{text('Renewals', 'التجديدات')}</h2><p className="max-w-prose text-sm text-muted-foreground">{text('Oldest first. We promise a review within 24 hours; a submission is not a payment.', 'الأقدم أولاً. نلتزم بالمراجعة خلال 24 ساعة؛ إرسال الطلب ليس إثباتاً لاستلام المال.')}</p></div><PageActions form actions={[{ label: 'Record cash renewal', onClick: () => setCash(true), allowed: canWrite, disabled: busy }]} /></header>
+    <header className="flex flex-wrap justify-between gap-3"><div><h2 className="text-xl font-semibold">{text('Renewals', 'التجديدات')}</h2><p className="max-w-prose text-sm text-muted-foreground">{text('Oldest first. We promise a review within 24 hours; a submission is not a payment.', 'الأقدم أولاً. نلتزم بالمراجعة خلال 24 ساعة؛ إرسال الطلب ليس إثباتاً لاستلام المال.')}</p></div><div className="flex flex-wrap items-center gap-2">{onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />}<PageActions form actions={[{ label: 'Record cash renewal', onClick: () => setCash(true), allowed: canWrite, disabled: busy }]} /></div></header>
     {resource.error && <RequestError message={renewalError(resource.error, lang)} retry={() => { void resource.refetch(); }} />}
     {context.error && <p role="status" className="text-sm text-muted-foreground">{text('Subscriber brand details could not load. The queue is still available.', 'تعذر تحميل تفاصيل علامات المشتركين. قائمة الطلبات ما زالت متاحة.')}</p>}
-    <RecordList scope="renewals" address={address} records={requests} busy={resource.loading} empty="No renewal requests match these choices." searchText={row => `${row.subscriber.name} ${row.place.name} ${row.place.nameEn ?? ''} ${row.note ?? ''}`} filters={[
+    <RecordList scope="renewals" address={address} records={requests} busy={resource.loading} empty={queueEmptyTitle(view, text)} searchText={row => `${row.subscriber.name} ${row.place.name} ${row.place.nameEn ?? ''} ${row.note ?? ''}`} filters={[
       { key: 'state', label: 'All renewal states', options: ['submitted', 'needs_proof', 'confirmed', 'rejected'].map(value => ({ value, label: statusText(value as RenewalStatus) })), value: row => row.status },
       { key: 'method', label: 'All payment methods', options: methods, value: row => row.method },
       { key: 'age', label: 'Any waiting time', options: [{ value: 'overdue', label: 'Older than 24 hours' }, { value: 'recent', label: 'Within 24 hours' }], value: row => row.olderThan24h ? 'overdue' : 'recent' },
@@ -105,14 +109,14 @@ export function RenewalsPage({ canWrite }: { canWrite: boolean }) {
       const late = row.olderThan24h && row.status === 'submitted';
       const place = pick(row.place.name, row.place.nameEn);
       const plan = `${copy(row.plan === 'owner_plus' ? 'Owner Plus' : 'Owner')} ${row.months} ${text('months', 'أشهر')}`;
-      return <QueueCard key={row.id} className="space-y-3" data-renewal-id={row.id}>
+      return <QueueCard key={row.id} className="space-y-3" data-renewal-id={row.id} keyboard={!rowWaiting(row.status, RENEWALS_DONE)}>
         <CardHead
           name={<span className="flex min-w-0 items-center gap-2">
-            {canWrite && <Checkbox label={<span className="sr-only">{`${text('Select renewal', 'اختيار التجديد')} ${row.subscriber.name}`}</span>} checked={selected.includes(row.id)} disabled={busy || row.status !== 'submitted' || selected.length >= 100 && !selected.includes(row.id)} onChange={checked => toggle(row.id, checked)} />}
+            {canWrite && rowWaiting(row.status, RENEWALS_DONE) && <Checkbox label={<span className="sr-only">{`${text('Select renewal', 'اختيار التجديد')} ${row.subscriber.name}`}</span>} checked={selected.includes(row.id)} disabled={busy || row.status !== 'submitted' || selected.length >= 100 && !selected.includes(row.id)} onChange={checked => toggle(row.id, checked)} />}
             <Link className="hm-link min-w-0 truncate font-bold" href={`/dashboard/money/owners/${row.subscriberId}`}>{row.subscriber.name}</Link>
           </span>}
           chips={<><SubscriberBrand isBrand={subscribers.get(row.subscriberId)?.isBrand} /><Chip tone={late || row.status === 'rejected' ? 'carnelian' : row.status === 'confirmed' ? 'malachite' : row.status === 'needs_proof' ? 'amber' : 'basalt'}>{statusText(row.status)}</Chip></>}
-          actions={<KitButton variant="primary" size="sm" data-key="a" data-ro-allow="true" onClick={() => open(row.id)}>{text('Open request', 'فتح الطلب')}</KitButton>}
+          actions={rowWaiting(row.status, RENEWALS_DONE) ? <KitButton variant="primary" size="sm" data-key="a" data-ro-allow="true" onClick={() => open(row.id)}>{text('Open request', 'فتح الطلب')}</KitButton> : undefined}
         />
         <div className="hm-grp text-body">
           <Row label={text('Place', 'المكان')}>{place}</Row>
@@ -124,6 +128,7 @@ export function RenewalsPage({ canWrite }: { canWrite: boolean }) {
           <Chip tone={late ? 'carnelian' : 'neutral'}>{copy(row.olderThan24h ? 'Older than 24 hours' : 'Within 24 hours')}</Chip>
           <Chip tone={row.hasProof ? 'malachite' : 'neutral'}>{row.hasProof ? text('Private proof attached', 'إثبات خاص مرفق') : row.method === 'cash' ? text('No receipt picture attached.', 'لا توجد صورة إيصال مرفقة.') : text('No picture: sent on WhatsApp', 'لا توجد صورة: أُرسلت على واتساب')}</Chip>
         </CardMeta>
+        {!rowWaiting(row.status, RENEWALS_DONE) && <div className="space-y-3"><OutcomeChip state={row.status} /><DecidedMeta decidedAt={row.reviewedAt} note={row.rejectReason} /></div>}
       </QueueCard>;
     })}</div>} />
     {!resource.loading && params.has('renewals-request') && !request && <RequestError message={text('This request is outside the current filters. Clear the state and age filters to find it.', 'هذا الطلب خارج المرشحات الحالية. امسح مرشحي الحالة والعمر للعثور عليه.')} />}

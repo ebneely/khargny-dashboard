@@ -19,6 +19,7 @@ export const inboxCopy: Record<string, string> = {
   'This list is not on the server yet. It fills in here as soon as the backend sends it.': 'هذه القائمة غير موجودة على الخادم بعد. ستظهر هنا فور أن يرسلها الخادم.',
   'This list is switched off on this server.': 'هذه القائمة متوقفة على هذا الخادم.',
   'Could not load this list.': 'تعذر تحميل هذه القائمة.',
+  'Nothing here yet.': 'مفيش حاجة هنا لسه.', 'Nothing waiting.': 'مفيش حاجة مستنية.', 'Nothing decided yet.': 'لسه مفيش حاجة اتقررت.',
   'No corrections are waiting.': 'لا توجد تصحيحات منتظرة.', 'No reports are waiting.': 'لا توجد بلاغات منتظرة.',
   'Every live place has its opening hours.': 'كل الأماكن المنشورة لها مواعيد.', 'No owner requests are waiting.': 'لا توجد طلبات ملاك منتظرة.',
   'Open the photo': 'فتح الصورة', 'Place': 'مكان', 'Now': 'الآن', 'Suggested': 'المقترح',

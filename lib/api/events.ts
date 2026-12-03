@@ -1,4 +1,5 @@
 import { adminApi } from '@/lib/api/admin-client';
+import type { QueueView } from '@/lib/queue-view';
 
 export type EventStatus = 'draft' | 'pending' | 'published' | 'rejected' | 'cancelled';
 export type EventScope = 'upcoming' | 'past' | 'cancelled';
@@ -30,8 +31,9 @@ export interface EventQueuePage { items: QueueEvent[]; nextCursor: string | null
 
 export interface EventBody {
   titleAr: string;
-  titleEn: string | null;
-  description: string | null;
+  /** Mandatory now (row 7): the backend refuses a missing English title or description. */
+  titleEn: string;
+  description: string;
   startsAt: string;
   endsAt: string;
   imageId: string | null;
@@ -47,6 +49,6 @@ export const createPlaceEvent = (placeId: string, body: EventBody) => adminApi.p
 export const updatePlaceEvent = (placeId: string, eventId: string, body: Partial<EventBody>) => adminApi.patch<PlaceEvent>(`${base(placeId)}/${eventId}`, body);
 export const cancelPlaceEvent = (placeId: string, eventId: string) => adminApi.delete(`${base(placeId)}/${eventId}`);
 
-export const loadEventQueue = (cursor?: string | null) => adminApi.get<EventQueuePage>('/v1/admin/events', { status: 'pending', cursor });
+export const loadEventQueue = (cursor?: string | null, view?: QueueView) => adminApi.get<EventQueuePage>('/v1/admin/events', view ? { view, cursor } : { status: 'pending', cursor });
 export const approveEvent = (eventId: string) => adminApi.post(`/v1/admin/events/${eventId}/approve`);
 export const rejectEvent = (eventId: string, reason: string) => adminApi.post(`/v1/admin/events/${eventId}/reject`, { reason });

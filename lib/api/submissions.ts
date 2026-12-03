@@ -1,4 +1,5 @@
 import { adminApi } from '@/lib/api/admin-client';
+import type { QueueView } from '@/lib/queue-view';
 
 // Spec 002 contracts/api.md: GET /v1/admin/submissions (corrections, reports, owner requests, photos).
 export type SubmissionType = 'correction' | 'report' | 'owner_request' | 'photo';
@@ -39,6 +40,8 @@ export interface SubmissionRow {
 
 export interface SubmissionFilters {
   type?: SubmissionType; status?: 'open' | 'closed'; sort?: 'newest' | 'oldest';
+  /** The queue's view (b43 W21): with it the server picks the rows and their order. */
+  view?: QueueView;
   placeId?: string; cityId?: string; from?: string; to?: string;
 }
 

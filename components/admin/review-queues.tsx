@@ -13,12 +13,13 @@ import { Button as KitButton, buttonClass } from '@/components/hallmark/button';
 import { Chip } from '@/components/hallmark/chip';
 import { EmptyState, ErrorState } from '@/components/hallmark/feedback';
 import { useDashboardCopy } from './dashboard-text';
-import { Age, CARD_GRID, CardHead, CardMeta, KitActionDialog, QueueCard, SkeletonCards } from './inbox-cards';
+import { Age, CARD_GRID, CardHead, CardMeta, DecidedMeta, KitActionDialog, OutcomeChip, QueueCard, QueueViewSegmented, SkeletonCards } from './inbox-cards';
 import { useSubscriberText, type ActionSpec } from './subscriber-ui';
 import { AdminApiError } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { applyCorrection, closeReport, loadInbox, rejectCorrection, replyOwnerRequest, type AppReportRow, type CorrectionRow, type InboxPage, type NoHoursRow } from '@/lib/api/inbox';
 import { loadSubmissions, type SubmissionRow } from '@/lib/api/submissions';
+import { rowWaiting, type QueueView } from '@/lib/queue-view';
 import { SubmissionValue } from './submission-value';
 import { SubmissionMedia } from './submission-media';
 import { deviceText } from './submissions-page';
@@ -52,8 +53,9 @@ export function useInboxKeys(content: React.RefObject<HTMLDivElement | null>) {
  * A list card: skeleton cards, a missing route (backend not deployed yet), an error with Try again,
  * an empty state that teaches the next step, or rows; the count is the server's, shown as a chip.
  * Rows render through `render` in the queue's grid (1 column, 2 from 1280 px, 3 from 1920 px).
+ * `actions` is the header's end edge: the queue's view switch lives there (b43 W21).
  */
-export function InboxList<T>({ title, empty, resource, render, more }: { title: string; empty: string; resource: ReturnType<typeof useSubscriberResource<InboxPage<T>>>; render: (rows: T[]) => React.ReactNode; more?: () => void }) {
+export function InboxList<T>({ title, empty, resource, render, more, actions }: { title: string; empty: string; resource: ReturnType<typeof useSubscriberResource<InboxPage<T>>>; render: (rows: T[]) => React.ReactNode; more?: () => void; actions?: React.ReactNode }) {
   const copy = useDashboardCopy();
   const rows = resource.data?.rows ?? [];
   const total = resource.data?.total ?? 0;
@@ -62,6 +64,7 @@ export function InboxList<T>({ title, empty, resource, render, more }: { title: 
     <header className="flex flex-wrap items-center gap-2">
       <h2 className="text-title font-bold">{copy(title)}</h2>
       {total > 0 && <Chip tone="neutral" className="tabular-nums">{total}</Chip>}
+      {actions && <div className="ms-auto flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
     {resource.loading ? <SkeletonCards />
       : status === 404 ? <p className="text-sm text-muted-foreground">{copy('This list is not on the server yet. It fills in here as soon as the backend sends it.')}</p>
@@ -74,6 +77,15 @@ export function InboxList<T>({ title, empty, resource, render, more }: { title: 
 
 export const KIND_LABELS: Record<CorrectionRow['kind'], string> = { hours: 'Hours', location: 'Location', phone: 'Phone', closed: 'Closed for good', photos: 'Photos', prices: 'Prices', name: 'Name', other: 'Something else' };
 const SOURCE_LABELS: Record<CorrectionRow['source'], string> = { visit: 'Was there', staff: 'Works there', online: 'Saw it online' };
+/** The state values a corrections row carries once it is decided (b43 W21). */
+const CORRECTIONS_DONE = ['applied', 'rejected'];
+/** The state values a report row carries once it is closed (b43 W21). */
+const REPORTS_DONE = ['closed'];
+/** The state values an owner request row carries once it is answered (b43 W21). */
+const OWNER_REQUESTS_DONE = ['done', 'declined'];
+
+/** The per-view empty title of the copy-based queues (translated in lib/inbox-copy.ts). */
+const queueEmptyCopy = (view: QueueView) => view === 'waiting' ? 'Nothing waiting.' : view === 'done' ? 'Nothing decided yet.' : 'Nothing here yet.';
 
 /**
  * The Apply and Reject dialogs of one customer correction. The review desk and a place's Quality tab open
@@ -101,11 +113,11 @@ export function correctionDialogs(copy: (value: string) => string, id: string, r
   };
 }
 
-export function Corrections({ canWrite }: { canWrite: boolean }) {
+export function Corrections({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const copy = useDashboardCopy();
   const { pick } = useSubscriberText();
   const [pages, setPages] = React.useState(1);
-  const load = React.useCallback(() => loadInbox<CorrectionRow>('corrections', pages), [pages]);
+  const load = React.useCallback(() => loadInbox<CorrectionRow>('corrections', pages, view), [pages, view]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
   // The pressed queue's Apply pill stays busy while its dialog talks to the server.
@@ -113,17 +125,20 @@ export function Corrections({ canWrite }: { canWrite: boolean }) {
   const decide = (row: CorrectionRow, spec: ActionSpec) => setAction({ ...spec, submit: async (values, key) => { setSavingId(row.id); try { await spec.submit(values, key); } finally { setSavingId(null); } } });
   const dialogs = (row: CorrectionRow) => correctionDialogs(copy, row.id, resource.refetch, pick(row.placeName ?? '', row.placeNameEn ?? null) || copy('Place'));
   return <>
-    <InboxList title="Corrections" empty="No corrections waiting. New ones land here." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
+    <InboxList title="Corrections" empty={queueEmptyCopy(view)} actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />} resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
       const place = pick(row.placeName ?? '', row.placeNameEn ?? null) || copy('Place');
       const busy = savingId === row.id;
-      return <QueueCard key={row.id} className="space-y-3">
+      // A decided row is history: its outcome chip, the decided date and the reply, and no buttons.
+      const done = !rowWaiting(row.status, CORRECTIONS_DONE);
+      return <QueueCard key={row.id} className="space-y-3" keyboard={!done}>
         <CardHead
           name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.placeId}`}>{place}</Link>}
           chips={<>
+            {done && <OutcomeChip state={row.status} />}
             <Chip tone="lapis">{copy(KIND_LABELS[row.kind] ?? 'Something else')}</Chip>
             {(row.placeOpen ?? 1) > 1 && <Chip tone="neutral" className="tabular-nums">{row.placeOpen} {copy('open corrections')}</Chip>}
           </>}
-          actions={canWrite && <>
+          actions={canWrite && !done && <>
             <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => decide(row, dialogs(row).apply)}>{copy('Apply')}</KitButton>
             <KitButton variant="soft" size="sm" data-key="r" icon={<X aria-hidden />} disabled={busy} onClick={() => decide(row, dialogs(row).reject)}>{copy('Reject')}</KitButton>
           </>}
@@ -144,6 +159,7 @@ export function Corrections({ canWrite }: { canWrite: boolean }) {
           {row.reporter && <Chip tone="neutral" className="tabular-nums">{copy('{sent} sent · {applied} applied · {rejected} rejected').replace('{sent}', String(row.reporter.total)).replace('{applied}', String(row.reporter.applied)).replace('{rejected}', String(row.reporter.rejected))}</Chip>}
           <Age createdAt={row.createdAt} />
         </CardMeta>
+        {done && <DecidedMeta decidedAt={row.decidedAt} note={row.reply} />}
       </QueueCard>;
     })} />
     <KitActionDialog action={action} onClose={() => setAction(null)} />
@@ -152,10 +168,10 @@ export function Corrections({ canWrite }: { canWrite: boolean }) {
 
 const REPORT_LABELS: Record<AppReportRow['kind'], string> = { bug: 'Something broke', wrong: 'Wrong information', slow: 'Slow', account: 'Saved places', idea: 'An idea', other: 'Something else' };
 
-export function Reports({ canWrite }: { canWrite: boolean }) {
+export function Reports({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const copy = useDashboardCopy();
   const [pages, setPages] = React.useState(1);
-  const load = React.useCallback(() => loadInbox<AppReportRow>('reports', pages), [pages]);
+  const load = React.useCallback(() => loadInbox<AppReportRow>('reports', pages, view), [pages, view]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
   const [savingId, setSavingId] = React.useState<string | null>(null);
@@ -174,12 +190,15 @@ export function Reports({ canWrite }: { canWrite: boolean }) {
     },
   });
   return <>
-    <InboxList title="Reports" empty="No reports are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
+    <InboxList title="Reports" empty={queueEmptyCopy(view)} actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />} resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
       const busy = savingId === row.id;
-      return <QueueCard key={row.id} className="space-y-3">
+      // A closed report is history: its outcome chip, the decided date and the reply, and no button.
+      const done = !rowWaiting(row.status, REPORTS_DONE);
+      return <QueueCard key={row.id} className="space-y-3" keyboard={!done}>
         <CardHead
           name={copy(REPORT_LABELS[row.kind] ?? 'Something else')}
-          actions={canWrite && <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => close(row)}>{copy('Close')}</KitButton>}
+          chips={done && <OutcomeChip state={row.status} />}
+          actions={canWrite && !done && <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => close(row)}>{copy('Close')}</KitButton>}
         />
         <p dir="auto" className="hm-msg text-body text-hm-secondary">{row.text}</p>
         <SubmissionMedia media={row.media ?? []} photoUrl={row.photoUrl} />
@@ -187,6 +206,7 @@ export function Reports({ canWrite }: { canWrite: boolean }) {
           <Age createdAt={row.createdAt} />
           {deviceText(row.device) && <Chip tone="basalt"><span dir="ltr">{deviceText(row.device)}</span></Chip>}
         </CardMeta>
+        {done && <DecidedMeta decidedAt={row.decidedAt} note={row.reply} />}
       </QueueCard>;
     })} />
     <KitActionDialog action={action} onClose={() => setAction(null)} />
@@ -211,11 +231,12 @@ export function PlacesWithoutHours() {
 
 const REQUEST_LABELS: Record<'category' | 'location' | 'city' | 'other', string> = { category: 'Change the activity', location: 'Move the pin', city: 'Change the city', other: 'Something else' };
 
-export function OwnerRequests({ canWrite }: { canWrite: boolean }) {
+export function OwnerRequests({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const copy = useDashboardCopy();
   const { pick } = useSubscriberText();
   const [pages, setPages] = React.useState(1);
-  const load = React.useCallback(() => loadSubmissions({ type: 'owner_request', status: 'open', sort: 'oldest' }, pages, 100), [pages]);
+  // With a view the server picks the rows and their order (b43 W21); without it, today's waiting list.
+  const load = React.useCallback(() => loadSubmissions(view ? { type: 'owner_request' as const, view } : { type: 'owner_request' as const, status: 'open' as const, sort: 'oldest' as const }, pages, 100), [view, pages]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
   const [savingId, setSavingId] = React.useState<string | null>(null);
@@ -231,19 +252,25 @@ export function OwnerRequests({ canWrite }: { canWrite: boolean }) {
     },
   });
   return <>
-    <InboxList title="Owner requests" empty="No owner requests are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
+    <InboxList title="Owner requests" empty={queueEmptyCopy(view)} actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />} resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
       const busy = savingId === row.id;
-      return <QueueCard key={row.id} className="space-y-3">
+      // An answered request is history: its outcome chip, the decided date and the reply, and no buttons.
+      const done = row.waiting === false || !rowWaiting(row.status, OWNER_REQUESTS_DONE);
+      return <QueueCard key={row.id} className="space-y-3" keyboard={!done}>
         <CardHead
           name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.placeId}`}>{pick(row.placeName ?? '', row.placeNameEn) || copy('Open the place')}</Link>}
-          chips={<Chip tone="amethyst">{copy(REQUEST_LABELS[row.kind as keyof typeof REQUEST_LABELS] ?? 'Something else')}</Chip>}
-          actions={canWrite && <>
+          chips={<>
+            {done && <OutcomeChip state={row.status} />}
+            <Chip tone="amethyst">{copy(REQUEST_LABELS[row.kind as keyof typeof REQUEST_LABELS] ?? 'Something else')}</Chip>
+          </>}
+          actions={canWrite && !done && <>
             <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => reply(row, 'done')}>{copy('Done')}</KitButton>
             <KitButton variant="soft" size="sm" data-key="r" icon={<X aria-hidden />} disabled={busy} onClick={() => reply(row, 'declined')}>{copy('Decline')}</KitButton>
           </>}
         />
         <p dir="auto" className="hm-msg text-body text-hm-secondary">{row.detail.message}</p>
         <Age createdAt={row.createdAt} />
+        {done && <DecidedMeta decidedAt={row.decidedAt} note={row.reply} />}
       </QueueCard>;
     })} />
     <KitActionDialog action={action} onClose={() => setAction(null)} />

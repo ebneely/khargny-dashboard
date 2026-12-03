@@ -17,6 +17,7 @@ import { applicationsApi, type ApplicationKind, type ApplicationRow, type Applic
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { useApplicationCounts } from '@/lib/api/hooks/use-application-counts';
 import { dashboardDate } from '@/lib/dashboard-date';
+import { queueView, type QueueView } from '@/lib/queue-view';
 import { useRouter } from '@/lib/dash-router';
 import { accountsApi } from '@/lib/api/accounts';
 import { MonetizeRequests } from '../accounts/monetize-requests';
@@ -84,6 +85,10 @@ function ApplicationsContent({ canWrite }: { canWrite: boolean }) {
   const entries = rail.flatMap((group) => group.items);
   const kind = asked && entries.some((entry) => entry.id === asked) ? asked : entries.find((entry) => (entry.count ?? 0) > 0)?.id ?? 'monetize';
   const open = (id: string, keepRun = run) => router.replace(`/dashboard/applications?kind=${id}${keepRun ? '&run=1' : ''}`);
+  // The queue's view lives in the address beside kind= (none = All); the run walk and the J/K/A/R keys
+  // always use the waiting rows, whatever the address says (b43 W21).
+  const view = queueView(params, run);
+  const setView = (value: QueueView) => router.replace(`/dashboard/applications?kind=${kind}&view=${value}${run ? '&run=1' : ''}`);
   const order = (id: string) => QUEUES.findIndex((entry) => entry.id === id);
   const nextQueue = waiting.find((entry) => order(entry.id) > order(kind)) ?? waiting.find((entry) => entry.id !== kind);
   const openQueue = QUEUES.find((entry) => entry.id === kind);
@@ -106,18 +111,18 @@ function ApplicationsContent({ canWrite }: { canWrite: boolean }) {
       <div ref={content} className="min-w-0 space-y-4">
         {kind === 'monetize' && <MonetizeRequests canWrite={canWrite} onChanged={loadPending} />}
         {(kind === 'mp' || kind === 'subs') && <ApplicationsList key={kind} kind={kind} canWrite={canWrite} />}
-        {kind === 'corrections' && <Corrections canWrite={canWrite} />}
-        {kind === 'reports' && <Reports canWrite={canWrite} />}
+        {kind === 'corrections' && <Corrections canWrite={canWrite} view={view} onViewChange={setView} />}
+        {kind === 'reports' && <Reports canWrite={canWrite} view={view} onViewChange={setView} />}
         {kind === 'messages' && <ContactMessages canWrite={canWrite} />}
-        {kind === 'renewals' && <RenewalsPage canWrite={canWrite} />}
+        {kind === 'renewals' && <RenewalsPage canWrite={canWrite} view={view} onViewChange={setView} />}
         {kind === 'complete-to-publish' && <CompleteToPublish />}
         {kind === 'missing-price' && <MissingCheck check="price" />}
         {kind === 'no-hours' && <PlacesWithoutHours />}
-        {kind === 'owner-requests' && <OwnerRequests canWrite={canWrite} />}
-        {kind === 'owner-events' && <OwnerEvents canWrite={canWrite} />}
-        {kind === 'photos' && <><PendingPhotos canWrite={canWrite} /><PendingVideos canWrite={canWrite} /></>}
-        {kind === 'lister-documents' && <HostPapers />}
-        {kind === 'trip-reports' && <TripReports />}
+        {kind === 'owner-requests' && <OwnerRequests canWrite={canWrite} view={view} onViewChange={setView} />}
+        {kind === 'owner-events' && <OwnerEvents canWrite={canWrite} view={view} onViewChange={setView} />}
+        {kind === 'photos' && <><PendingPhotos canWrite={canWrite} view={view} onViewChange={setView} /><PendingVideos canWrite={canWrite} view={view} onViewChange={setView} /></>}
+        {kind === 'lister-documents' && <HostPapers view={view} onViewChange={setView} />}
+        {kind === 'trip-reports' && <TripReports view={view} onViewChange={setView} />}
         {kind === 'scan-requests' && <ScanRequests canWrite={canWrite} />}
         {empty && nextQueue && <Button variant="soft" size="sm" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next')}: {copy(nextQueue.label)} ({counts?.[nextQueue.count]})</Button>}
       </div>

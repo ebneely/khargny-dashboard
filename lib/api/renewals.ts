@@ -1,4 +1,5 @@
 import { adminApi } from './admin-client';
+import type { QueueView } from '@/lib/queue-view';
 import type { Subscription, TimeLeft } from './subscribers';
 import type { PlanKey } from './plans';
 
@@ -49,7 +50,7 @@ export interface ReminderResult {
   whatsappUrl: string;
 }
 export const renewalsApi = {
-  list: (params?: { status?: RenewalStatus; olderThan24h?: boolean; subscriberId?: string }) => adminApi.get<RenewalRequest[]>('/v1/admin/renewals', params),
+  list: (params?: { status?: RenewalStatus; olderThan24h?: boolean; subscriberId?: string; view?: QueueView }) => adminApi.get<RenewalRequest[]>('/v1/admin/renewals', params),
   proof: (id: string, signal: AbortSignal) => adminApi.blob(`/v1/admin/renewals/${id}/proof`, signal),
   submitCash: (form: FormData) => adminApi.upload<RenewalRequest>('/v1/admin/renewals', form),
   confirm: (id: string, values: { amount: string; method: RenewalMethod; paidOn: string; note?: string | null }) => adminApi.post<{ request: RenewalRequest; subscription: Subscription; paymentId: string }>(`/v1/admin/renewals/${id}/confirm`, values),
