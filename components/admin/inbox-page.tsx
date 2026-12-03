@@ -56,11 +56,11 @@ function InboxContent({ canWrite }: { canWrite: boolean }) {
     <span className="min-w-0 flex-1 truncate">{copy(entry.label)}</span><span className="tabular-nums text-xs font-semibold">{counts?.[entry.count] || ''}{entry.id === 'owner-events' && counts?.owner_events_more ? '+' : ''}</span></button>;
   const empty = counts !== null && (counts[QUEUES.find((entry) => entry.id === queue)!.count] ?? 0) === 0;
   return <div className="min-w-0 space-y-5">
-    <PageHeader title={copy('Inbox')} sub={<>{copy('Everything waiting on a person, oldest first. We answer within 48 hours.')} <span className="hidden lg:inline">{copy('Keys: J and K move, A applies, R rejects.')}</span></>} />
+    <PageHeader title={copy('Inbox')} sub={<>{copy('Everything waiting on a person, oldest first.')} <span className="hidden lg:inline">{copy('Keys: J and K move, A applies, R rejects.')}</span></>} />
     {run && <div className="flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 px-4 py-2.5 text-sm" role="status"><span className="font-medium text-primary">{copy('Working through everything that waits, queue by queue.')}</span><span className="flex-1" />{nextQueue && <KitButton size="sm" variant="soft" className="bg-content" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next queue')}: {copy(nextQueue.label)}</KitButton>}<KitButton size="sm" variant="quiet" data-ro-allow="true" onClick={() => open(queue, false)}>{copy('Stop')}</KitButton></div>}
     <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)]">
       <nav aria-label={copy('Inbox lists')} className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:block lg:space-y-0.5 lg:self-start lg:rounded-2xl lg:bg-card lg:p-2 lg:shadow-sm">
-        <p className="hidden px-2.5 pt-1 pb-1.5 text-xs text-muted-foreground lg:block">{copy('Waiting on you, 48 hours each')}</p>
+        <p className="hidden px-2.5 pt-1 pb-1.5 text-xs text-muted-foreground lg:block">{copy('Waiting on you')}</p>
         {QUEUES.filter((entry) => entry.id !== 'no-hours').map(item)}
         <p className="hidden px-2.5 pt-3 pb-1.5 text-xs text-muted-foreground lg:block">{copy('When you have time')}</p>
         {QUEUES.filter((entry) => entry.id === 'no-hours').map(item)}

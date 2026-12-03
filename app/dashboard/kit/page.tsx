@@ -71,7 +71,6 @@ export default function KitPage() {
           chips={<>
             <Chip tone="malachite">Live</Chip>
             <Chip tone="amber">Draft</Chip>
-            <Chip tone="carnelian">Past the 48 h promise</Chip>
           </>}
           actions={<>
             <Button variant="soft" icon={<Plus />}>Secondary action</Button>
@@ -187,7 +186,7 @@ export default function KitPage() {
             <EmptyState icon={<Inbox />} title="No corrections waiting" body="New ones land here." action={<Button variant="soft" size="sm" icon={<Plus />}>Add a place</Button>} />
             <div className="space-y-2">
               <Banner tone="info"><Wifi className="size-4" />Everything is in order.</Banner>
-              <Banner tone="warn">This correction is past the 48 h promise.</Banner>
+              <Banner tone="warn">This correction is waiting on you.</Banner>
               <Banner tone="error">Something did not load. <Button size="sm" variant="soft" className="bg-content">Try again</Button></Banner>
               <Banner tone="ok">Applied. Live on the website now.</Banner>
               <ErrorState onRetry={() => toast('Retrying…')} />

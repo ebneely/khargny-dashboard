@@ -11,7 +11,7 @@ export const inboxCopy: Record<string, string> = {
   // Western digits everywhere (owner rule); replaces the older Arabic-digit wording.
   '7 days': '7 أيام', '30 days': '30 يوماً',
   // Inbox
-  'Everything waiting on a person, oldest first. We answer within 48 hours.': 'كل ما ينتظر ردّ شخص، الأقدم أولاً. نرد خلال 48 ساعة.',
+  'Everything waiting on a person, oldest first.': 'كل ما ينتظر ردّ شخص، الأقدم أولاً.',
   'Inbox lists': 'قوائم الوارد', 'Corrections': 'التصحيحات', 'Reports': 'البلاغات', 'Places without hours': 'أماكن بلا مواعيد',
   'Owner events': 'فعاليات الملاك', 'Review owner events': 'راجع فعاليات الملاك',
   'Owner requests': 'طلبات الملاك', 'Photo submissions': 'صور الملاك', 'Lister documents': 'مستندات المنظّمين', 'Trip reports': 'بلاغات الرحلات',

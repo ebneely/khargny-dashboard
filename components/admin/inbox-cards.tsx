@@ -33,7 +33,7 @@ export function CardHead({ name, chips, actions }: { name: React.ReactNode; chip
   </div>;
 }
 
-/** The small chips under a card's facts: source, history, age, promise. */
+/** The small chips under a card's facts: source, history, age. */
 export function CardMeta({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-wrap items-center gap-1.5">{children}</div>;
 }
@@ -52,21 +52,17 @@ export function SkeletonCards({ cards = 4 }: { cards?: number }) {
   </div>;
 }
 
-const PROMISE_HOURS = 48;
-
-/** Age since it arrived, with the clock icon; past the 48 h promise the words say so (never colour alone). */
+/** Age since it arrived, with the clock icon. */
 export function Age({ createdAt }: { createdAt: string }) {
   const { text, lang } = useSubscriberText();
   const [now, setNow] = React.useState(() => Date.now());
-  // The 48 h promise turns red while the page stays open.
+  // The age text keeps itself fresh while the page stays open.
   React.useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 60_000); return () => window.clearInterval(timer); }, []);
   const hours = Math.max(0, Math.floor((now - Date.parse(createdAt)) / 3_600_000));
-  const late = hours >= PROMISE_HOURS;
   const age = hours < 1 ? text('Under 1 hour ago', 'من أقل من ساعة') : hours < 48 ? text(`${hours} h ago`, `من ${hours} ساعة`) : text(`${Math.floor(hours / 24)} days ago`, `من ${Math.floor(hours / 24)} يوم`);
   const full = new Intl.DateTimeFormat(lang === 'ar' ? AR_LOCALE : 'en-US', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short', hour12: true }).format(new Date(createdAt));
   return <CardMeta>
-    <Chip tone={late ? 'carnelian' : 'basalt'} icon={<Clock aria-hidden />} title={full}>{age}</Chip>
-    {late && <Chip tone="carnelian" title={full}>{text('Past the 48 h promise', 'تعدّى وعد الـ 48 ساعة')}</Chip>}
+    <Chip tone="basalt" icon={<Clock aria-hidden />} title={full}>{age}</Chip>
   </CardMeta>;
 }
 

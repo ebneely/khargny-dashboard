@@ -28,7 +28,6 @@ import { RequestError } from './subscriber-ui';
 import { SystemStatusCard } from './system-status-card';
 import { PageHeader } from '@/components/hallmark/list';
 
-const PROMISE_HOURS = 48;
 /** The home's engagement band counts the last seven Cairo days (engagement #30). */
 const HOME_DAYS = 7;
 /** The insight kinds, in the dashboard's one vocabulary (the same words Analytics uses). */
@@ -45,11 +44,10 @@ function Panel({ title, more, children }: { title: string; more?: React.ReactNod
   return <section className="overflow-hidden rounded-2xl bg-card shadow-[0_1px_2px_rgba(23,23,26,0.05),0_2px_10px_rgba(23,23,26,0.04)]"><header className="flex items-center gap-3 px-4 pt-3.5 pb-2.5"><h2 className="flex-1 text-sm font-semibold">{title}</h2>{more}</header>{children}</section>;
 }
 
-function JobRow({ href, icon, title, sub, count, late }: { href: string; icon: React.ReactNode; title: string; sub?: string; count?: number | null; late?: string }) {
+function JobRow({ href, icon, title, sub, count }: { href: string; icon: React.ReactNode; title: string; sub?: string; count?: number | null }) {
   return <Link href={href} className="flex min-h-14 items-center gap-3 border-t border-border px-4 py-2.5 hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none">
     <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-brand-50 text-primary">{icon}</span>
     <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{title}</span>{sub && <span className="block truncate text-[12.5px] text-muted-foreground">{sub}</span>}</span>
-    {late && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">{late}</span>}
     {count !== undefined && <strong className="min-w-7 text-end text-lg font-semibold tabular-nums">{count === null ? '—' : count}</strong>}
     <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden="true" />
   </Link>;
@@ -71,7 +69,7 @@ export function TodayPage() {
   const { lang, pick } = useDashboardLang();
   const counts = useShellInboxCounts();
   const n = (value: number) => value.toLocaleString(localeFor(lang));
-  // The oldest correction and report tell the 48-hour promise; the other queues show their counts.
+  // The oldest correction and report give the age beside their rows; the other queues show their counts.
   const loadOldest = React.useCallback(async () => {
     const [corrections, reports] = await Promise.all([loadInbox<{ createdAt: string }>('corrections'), loadInbox<{ createdAt: string }>('reports')]);
     const oldest = (rows: { createdAt: string }[]) => rows.reduce((min, row) => Math.min(min, Date.parse(row.createdAt)), Infinity);
@@ -91,13 +89,12 @@ export function TodayPage() {
   const runningAds = ads.data ? runningAdsTotals(ads.data).ads : null;
   const [now] = React.useState(() => Date.now());
   const age = (at?: number) => {
-    if (!at || !Number.isFinite(at)) return { text: '', late: false };
+    if (!at || !Number.isFinite(at)) return { text: '' };
     const hours = Math.floor((now - at) / 3_600_000);
-    return { text: hours < 24 ? `${copy('Oldest')} ${n(hours)} ${copy('h')}` : `${copy('Oldest')} ${n(Math.floor(hours / 24))} ${copy('d')} ${n(hours % 24)} ${copy('h')}`, late: hours >= PROMISE_HOURS };
+    return { text: hours < 24 ? `${copy('Oldest')} ${n(hours)} ${copy('h')}` : `${copy('Oldest')} ${n(Math.floor(hours / 24))} ${copy('d')} ${n(hours % 24)} ${copy('h')}` };
   };
   const waiting = QUEUES.filter((queue) => queue.id !== 'no-hours' && (counts?.[queue.count] ?? 0) > 0);
   const total = waiting.reduce((sum, queue) => sum + (counts?.[queue.count] ?? 0), 0);
-  const late = waiting.filter((queue) => age(oldest.data?.[queue.id]).late).length;
   const stamp = new Intl.DateTimeFormat(lang === 'ar' ? AR_LOCALE : 'en-GB', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(now));
   const changeLine = (metric: (typeof engagementMetrics)[number]['key']) => {
     const row = metricTotal(engagement.data, metric);
@@ -114,7 +111,7 @@ export function TodayPage() {
   ];
   return <div className="space-y-5">
     <PageHeader title={copy('Today')} actions={total > 0 ? <Button nativeButton={false} render={<Link href="/dashboard/inbox?run=1" />}><ArrowRight className="rtl:rotate-180" aria-hidden="true" />{copy('Start with the oldest')}</Button> : undefined}
-      sub={<span suppressHydrationWarning>{stamp}. {counts === null ? '' : total ? `${n(total)} ${copy('things wait on you')}${late ? `, ${n(late)} ${copy('late')}` : ''}.` : copy('Nothing waits on you.')}</span>} />
+      sub={<span suppressHydrationWarning>{stamp}. {counts === null ? '' : total ? `${n(total)} ${copy('things wait on you')}.` : copy('Nothing waits on you.')}</span>} />
 
     <section aria-labelledby="home-at-a-glance" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -129,7 +126,7 @@ export function TodayPage() {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="space-y-5">
         <Panel title={copy('Waiting on you')} more={<Link href="/dashboard/inbox" className="text-[12.5px] font-medium text-primary">{copy('Open Inbox')}</Link>}>
-          {counts === null ? <div className="h-28 animate-pulse bg-muted/50" /> : waiting.length ? waiting.map((queue) => { const a = age(oldest.data?.[queue.id]); return <JobRow key={queue.id} href={`/dashboard/inbox?queue=${queue.id}`} icon={<Inbox className="size-4" aria-hidden="true" />} title={copy(queue.job)} sub={a.text || undefined} count={counts[queue.count]} late={a.late ? copy('Past the 48 h promise') : undefined} />; })
+          {counts === null ? <div className="h-28 animate-pulse bg-muted/50" /> : waiting.length ? waiting.map((queue) => { const a = age(oldest.data?.[queue.id]); return <JobRow key={queue.id} href={`/dashboard/inbox?queue=${queue.id}`} icon={<Inbox className="size-4" aria-hidden="true" />} title={copy(queue.job)} sub={a.text || undefined} count={counts[queue.count]} />; })
             : <p className="border-t border-border px-4 py-6 text-sm text-muted-foreground">{copy('All clear. New corrections, reports, receipts and photos land in the Inbox.')}</p>}
         </Panel>
         <Panel title={copy('Money and renewals')} more={<Link href="/dashboard/algorithm/money" className="text-[12.5px] font-medium text-primary">{copy('Open Money')}</Link>}>
