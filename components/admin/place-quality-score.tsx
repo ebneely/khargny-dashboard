@@ -15,7 +15,7 @@ import { localeFor } from '@/lib/locale';
 import { useDashboardLang } from '@/lib/dashboard-lang';
 import { ActionDialog, LoadingState, RequestError, StatusBadge, type ActionSpec } from './subscriber-ui';
 import { DateCell } from './date-cell';
-import { KIND_LABELS, correctionDialogs } from './inbox-page';
+import { KIND_LABELS, correctionDialogs } from './review-queues';
 import { SubmissionValue } from './submission-value';
 import { useDashboardCopy } from './dashboard-text';
 
