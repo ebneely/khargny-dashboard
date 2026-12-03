@@ -155,7 +155,7 @@ export const shellCopy: Record<string, string> = {
   'things wait on you': 'أشياء تنتظرك',
   'Nothing waits on you.': 'لا شيء ينتظرك.',
   'Waiting on you': 'بانتظارك',
-  'Open Inbox': 'افتح الوارد',
+  'Open Applications': 'افتح الطلبات',
   'All clear. New corrections, reports, receipts and photos land in the Inbox.': 'كله تمام. التصحيحات والبلاغات والإيصالات والصور الجديدة تصل إلى الوارد.',
   'Live places with no opening hours': 'أماكن ظاهرة بلا مواعيد عمل',
   'Fix searches that found nothing': 'أصلح عمليات البحث التي لم تجد شيئاً',

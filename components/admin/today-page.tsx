@@ -125,7 +125,7 @@ export function TodayPage() {
 
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="space-y-5">
-        <Panel title={copy('Waiting on you')} more={<Link href="/dashboard/applications" className="text-[12.5px] font-medium text-primary">{copy('Open Inbox')}</Link>}>
+        <Panel title={copy('Waiting on you')} more={<Link href="/dashboard/applications" className="text-[12.5px] font-medium text-primary">{copy('Open Applications')}</Link>}>
           {counts === null ? <div className="h-28 animate-pulse bg-muted/50" /> : waiting.length ? waiting.map((queue) => { const a = age(oldest.data?.[queue.id]); return <JobRow key={queue.id} href={`/dashboard/applications?kind=${queue.id}`} icon={<Inbox className="size-4" aria-hidden="true" />} title={copy(queue.job)} sub={a.text || undefined} count={counts[queue.count]} />; })
             : <p className="border-t border-border px-4 py-6 text-sm text-muted-foreground">{copy('All clear. New corrections, reports, receipts and photos land in the Inbox.')}</p>}
         </Panel>
