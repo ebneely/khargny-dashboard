@@ -111,7 +111,7 @@ function TopPanel({ sections, counts, applications, pinned, onFind }: { sections
           {sections.map((section) => {
             const Icon = ICONS[section.icon];
             const current = section.href === active;
-            const badge = section.icon === 'inbox' && waiting > 0 ? waiting : section.icon === 'applications' && applications > 0 ? applications : 0;
+            const badge = section.icon === 'applications' && waiting + applications > 0 ? waiting + applications : 0;
             return <Link key={section.href} href={section.href} aria-current={current ? 'page' : undefined} title={`${copy(section.label)} (g ${section.key})`}
               className={cn('relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors lg:px-3', current ? 'bg-primary font-semibold text-primary-foreground shadow-[0_1px_3px_rgba(36,28,22,.2)]' : 'text-hm-secondary hover:text-label')}>
               <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -166,8 +166,8 @@ type Jump = { label: string; href: string; group: 'Jobs' | 'Pages' | 'Places'; i
 function useJumps(sections: Section[], counts: InboxCounts | null): Jump[] {
   return React.useMemo(() => {
     const jobs: Jump[] = [
-      { label: 'Start with the oldest', href: '/dashboard/inbox?run=1', group: 'Jobs', icon: CornerDownLeft },
-      ...QUEUES.map((queue) => ({ label: queue.job, href: `/dashboard/inbox?queue=${queue.id}`, group: 'Jobs' as const, icon: Inbox, count: counts?.[queue.count] })),
+      { label: 'Start with the oldest', href: '/dashboard/applications?run=1', group: 'Jobs', icon: CornerDownLeft },
+      ...QUEUES.map((queue) => ({ label: queue.job, href: `/dashboard/applications?kind=${queue.id}`, group: 'Jobs' as const, icon: Inbox, count: counts?.[queue.count] })),
       { label: 'Sell an ad', href: '/dashboard/money/ads/new', group: 'Jobs', icon: Megaphone },
       { label: 'Add a place', href: '/dashboard/places/new', group: 'Jobs', icon: Plus },
       { label: 'New owner', href: '/dashboard/money/owners/new', group: 'Jobs', icon: UserPlus },

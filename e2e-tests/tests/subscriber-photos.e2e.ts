@@ -12,7 +12,7 @@ describe('owner photos in the inbox', { session: 'admin', tags: ['e2e', 'api'] }
     try {
       expect((await owner.upload()).status).toBe(201);
       expect((await owner.upload()).status).toBe(201);
-      await app.open('/dashboard/inbox?queue=photos');
+      await app.open('/dashboard/applications?kind=photos');
       const queue = screen.getByRole('region', /Photos waiting for review/);
       await expect(queue.getByRole('img', /Photo for/).first()).toBeVisible();
       await expect(queue.getByRole('listitem')).toHaveCount(2);

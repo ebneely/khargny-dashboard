@@ -110,7 +110,7 @@ export function QualityOverview({ placeId, canWrite }: { placeId: string; canWri
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3"><div><CardTitle>{copy('Customer concerns')}{data.concerns.some((c) => c.status === 'open') && <span className="ms-2 font-normal text-muted-foreground tabular-nums">{n(data.concerns.filter((c) => c.status === 'open').length)}</span>}</CardTitle>
         <CardDescription>{copy('The same concerns as the Inbox. Deciding one here or there updates both.')}</CardDescription></div>
-        <Button size="sm" variant="ghost" nativeButton={false} render={<Link href="/dashboard/inbox?queue=corrections" />}>{copy('Open the Inbox queue')}</Button></CardHeader>
+        <Button size="sm" variant="ghost" nativeButton={false} render={<Link href="/dashboard/applications?kind=corrections" />}>{copy('Open the Inbox queue')}</Button></CardHeader>
       <CardContent>
         {!data.concerns.length ? <p className="text-sm text-muted-foreground">{copy('Customer concerns: none sent for this place.')}</p> : <ul className="divide-y divide-border">{data.concerns.map((c) => {
           const [label, tone] = CONCERN_STATE[c.status] ?? CONCERN_STATE.open;

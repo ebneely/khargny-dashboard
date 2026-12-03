@@ -42,8 +42,8 @@ const audit = (page) => page.evaluate(() => ({
       await page.screenshot({ path: path.join(DIR, `${lang}-${name}.png`), fullPage: true });
       out[`${lang}-${name}`] = await audit(page);
     };
-    await go('inbox-complete', '/dashboard/inbox?queue=complete-to-publish');
-    await go('inbox-missing-price', '/dashboard/inbox?queue=missing-price');
+    await go('inbox-complete', '/dashboard/applications?kind=complete-to-publish');
+    await go('inbox-missing-price', '/dashboard/applications?kind=missing-price');
     await go('health', '/dashboard/algorithm/health');
     await go('cities', '/dashboard/places/library/cities');
     await go('categories', '/dashboard/places/library/categories');
