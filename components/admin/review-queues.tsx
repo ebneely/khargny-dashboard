@@ -121,7 +121,7 @@ export function Corrections({ canWrite }: { canWrite: boolean }) {
           name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.placeId}`}>{place}</Link>}
           chips={<>
             <Chip tone="lapis">{copy(KIND_LABELS[row.kind] ?? 'Something else')}</Chip>
-            {(row.placeOpen ?? 1) > 1 && <Chip tone="neutral" className="tabular-nums">{row.placeOpen} {copy('open corrections')}</Chip>
+            {(row.placeOpen ?? 1) > 1 && <Chip tone="neutral" className="tabular-nums">{row.placeOpen} {copy('open corrections')}</Chip>}
           </>}
           actions={canWrite && <>
             <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => decide(row, dialogs(row).apply)}>{copy('Apply')}</KitButton>
