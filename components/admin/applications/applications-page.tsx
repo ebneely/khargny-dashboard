@@ -44,7 +44,7 @@ export function ApplicationsPage({ canWrite }: { canWrite: boolean }) {
 
 function ApplicationsList({ kind, canWrite }: { kind: ApplicationKind; canWrite: boolean }) {
   const { text, lang } = useSubscriberText();
-  const [filter, setFilter] = React.useState<Filter>('pending');
+  const [filter, setFilter] = React.useState<Filter>('all');
   const [search, setSearch] = React.useState('');
   const [query, setQuery] = React.useState('');
   const [openId, setOpenId] = React.useState<string | null>(null);
@@ -53,15 +53,15 @@ function ApplicationsList({ kind, canWrite }: { kind: ApplicationKind; canWrite:
   const load = React.useCallback(() => applicationsApi.list(kind, filter === 'all' ? undefined : filter, query), [kind, filter, query]);
   const resource = useSubscriberResource(load);
   const rows = resource.data?.items ?? [];
-  const filtered = filter !== 'pending' || query.trim() !== '';
+  const filtered = filter !== 'all' || query.trim() !== '';
   const changed = () => { void resource.refetch(); counts.refetch(); };
 
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center gap-3">
       <Segmented<Filter> size="sm" label={text('State', 'الحالة')} value={filter} onChange={setFilter}
         options={[
-          { value: 'pending', label: text('Waiting', 'مستني') }, { value: 'approved', label: text('Approved', 'موافق') },
-          { value: 'rejected', label: text('Rejected', 'مرفوض') }, { value: 'suspended', label: text('Suspended', 'موقوف') }, { value: 'all', label: text('All', 'الكل') },
+          { value: 'all', label: text('All', 'الكل') }, { value: 'pending', label: text('Waiting', 'مستني') }, { value: 'approved', label: text('Approved', 'موافق') },
+          { value: 'rejected', label: text('Rejected', 'مرفوض') }, { value: 'suspended', label: text('Suspended', 'موقوف') },
         ]} />
       <div className="relative min-w-48 flex-1 sm:max-w-72">
         <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-tertiary" aria-hidden />
