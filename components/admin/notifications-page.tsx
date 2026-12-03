@@ -2,9 +2,10 @@
 
 // The Inbox: a notifications feed (b43 W18). One line per thing a person sent or did, grouped
 // under day headings, each row a link to where it is answered in Applications (W17). The choice
-// of category lives in the address (?category=); Show more walks the server's cursor. Every
-// state is designed: first load (skeleton rows), empty, 404 (the backend is not deployed yet),
-// any other error (retry), and a failed Show more keeps the list and retries beside it.
+// of category lives in the address (?category=, a new category remounts the list); Show more
+// walks the server's cursor. Every state is designed: first load (skeleton rows), empty, 404
+// (the backend is not deployed yet), any other error (retry), and a failed Show more keeps the
+// list and retries beside it.
 import * as React from 'react';
 import Link from '@/components/lang-link';
 import { CalendarPlus, FileBadge, Flag, Image, MessageCircle, MessageSquareWarning, QrCode, Receipt, Route, SquarePen, Store, UserCog, UserPlus, Video, Wallet, type LucideIcon } from 'lucide-react';
@@ -52,24 +53,12 @@ export function NotificationsPage() {
 }
 
 function FeedPage() {
-  const { text, lang } = useSubscriberText();
+  const { text } = useSubscriberText();
   const params = useSearchParams();
   const router = useRouter();
   const asked = params.get('category');
   const category: Category = NOTIFICATION_CATEGORIES.some((value) => value === asked) ? asked as Category : 'all';
   const open = (next: string) => router.replace(next === 'all' ? '/dashboard/inbox' : `/dashboard/inbox?category=${next}`);
-  const feed = useNotifications(category);
-  const todayKey = DAY_KEY.format(new Date());
-  const yesterdayKey = DAY_KEY.format(new Date(Date.now() - 86_400_000));
-  // Rows arrive newest first, so one day's rows are contiguous: walk them into day groups.
-  const days: { key: string; label: string; items: Notification[] }[] = [];
-  for (const item of feed.data?.items ?? []) {
-    const date = new Date(item.createdAt);
-    const key = Number.isNaN(date.getTime()) ? 'unknown' : DAY_KEY.format(date);
-    const last = days[days.length - 1];
-    if (last?.key === key) last.items.push(item);
-    else days.push({ key, label: key === todayKey ? text('Today', 'النهارده') : key === yesterdayKey ? text('Yesterday', 'امبارح') : key === 'unknown' ? '—' : DAY_LABEL.format(date), items: [item] });
-  }
   return <div className="min-w-0 space-y-4">
     <PageHeader title={text('Inbox', 'الوارد')} sub={text('Everything people sent or did on 5argny, newest first.', 'كل اللي الناس بعتوه أو عملوه على خرجني، الأحدث الأول')} />
     <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
@@ -83,28 +72,48 @@ function FeedPage() {
           { value: 'money', label: text('Money', 'فلوس') },
         ]} />
     </div>
-    {feed.error instanceof AdminApiError && feed.error.status === 404
-      ? <ErrorState message={text('The feed arrives with the next backend update.', 'الوارد هيشتغل مع تحديث الباك إند الجاي.')} />
-      : feed.error ? <ErrorState retryLabel={text('Try again', 'حاول تاني')} onRetry={feed.reload} />
-      : feed.loading || !feed.data ? <Skeleton lines={6} />
-      : !feed.data.items.length ? <EmptyState title={text('Nothing new here.', 'مفيش جديد هنا.')} />
-      : <div className="space-y-4">
-        {days.map((day) => <Group key={day.key} title={day.label}>{day.items.map((item) => {
-          const Icon = KIND_ICON[item.kind];
-          return <Row key={item.id} className="p-0">
-            <Link href={notificationHref(item)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-start transition-colors hover:bg-fill focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus)]">
-              <Icon className="size-7 shrink-0 text-tertiary" aria-hidden />
-              <span dir="auto" className="min-w-0 flex-1 truncate text-body">{notificationText(item, lang)}</span>
-              {item.waiting && <Chip tone="gold" className="shrink-0">{text('Waiting', 'مستني')}</Chip>}
-              <time dateTime={item.createdAt} dir="ltr" className="hm-meta shrink-0 tabular-nums">{TIME.format(new Date(item.createdAt))}</time>
-            </Link>
-          </Row>;
-        })}</Group>)}
-        {feed.data.next !== null && <div className="flex flex-col items-start gap-2">
-          <Button variant="soft" size="sm" pending={feed.moreLoading} onClick={feed.loadMore}>{text('Show more', 'اعرض أكتر')}</Button>
-          {feed.moreError && <ErrorState retryLabel={text('Try again', 'حاول تاني')} onRetry={feed.loadMore} />}
-        </div>}
-      </div>}
+    <Feed key={category} category={category} />
+  </div>;
+}
+
+function Feed({ category }: { category: Category }) {
+  const { text, lang } = useSubscriberText();
+  const feed = useNotifications(category);
+  // Today and Yesterday are read once per mount, not on every render.
+  const [now] = React.useState(() => Date.now());
+  const todayKey = DAY_KEY.format(new Date(now));
+  const yesterdayKey = DAY_KEY.format(new Date(now - 86_400_000));
+  // Rows arrive newest first, so one day's rows are contiguous: walk them into day groups.
+  const days: { key: string; label: string; items: Notification[] }[] = [];
+  for (const item of feed.data?.items ?? []) {
+    const date = new Date(item.createdAt);
+    const key = Number.isNaN(date.getTime()) ? 'unknown' : DAY_KEY.format(date);
+    const last = days[days.length - 1];
+    if (last?.key === key) last.items.push(item);
+    else days.push({ key, label: key === todayKey ? text('Today', 'النهارده') : key === yesterdayKey ? text('Yesterday', 'امبارح') : key === 'unknown' ? '—' : DAY_LABEL.format(date), items: [item] });
+  }
+  if (feed.error instanceof AdminApiError && feed.error.status === 404) {
+    return <ErrorState message={text('The feed arrives with the next backend update.', 'الوارد هيشتغل مع تحديث الباك إند الجاي.')} />;
+  }
+  if (feed.error) return <ErrorState retryLabel={text('Try again', 'حاول تاني')} onRetry={feed.reload} />;
+  if (feed.loading || !feed.data) return <Skeleton lines={6} />;
+  if (!feed.data.items.length) return <EmptyState title={text('Nothing new here.', 'مفيش جديد هنا.')} />;
+  return <div className="space-y-4">
+    {days.map((day) => <Group key={day.key} title={day.label}>{day.items.map((item) => {
+      const Icon = KIND_ICON[item.kind];
+      return <Row key={item.id} className="p-0">
+        <Link href={notificationHref(item)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-start transition-colors hover:bg-fill focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus)]">
+          <Icon className="size-7 shrink-0 text-tertiary" aria-hidden />
+          <span dir="auto" className="min-w-0 flex-1 truncate text-body">{notificationText(item, lang)}</span>
+          {item.waiting && <Chip tone="gold" className="shrink-0">{text('Waiting', 'مستني')}</Chip>}
+          <time dateTime={item.createdAt} dir="ltr" className="hm-meta shrink-0 tabular-nums">{TIME.format(new Date(item.createdAt))}</time>
+        </Link>
+      </Row>;
+    })}</Group>)}
+    {feed.data.next !== null && <div className="flex flex-col items-start gap-2">
+      <Button variant="soft" size="sm" pending={feed.moreLoading} onClick={feed.loadMore}>{text('Show more', 'اعرض أكتر')}</Button>
+      {feed.moreError && <ErrorState retryLabel={text('Try again', 'حاول تاني')} onRetry={feed.loadMore} />}
+    </div>}
   </div>;
 }
 
@@ -115,14 +124,24 @@ function useNotifications(category: Category) {
   const [error, setError] = React.useState<Error | null>(null);
   const [moreLoading, setMoreLoading] = React.useState(false);
   const [moreError, setMoreError] = React.useState<Error | null>(null);
-  const load = React.useCallback(async () => {
+  const fetchPage = React.useCallback(() => loadNotifications({ category: category === 'all' ? undefined : category }), [category]);
+  // The effect only starts the request; every state lands in the promise's callbacks.
+  React.useEffect(() => {
+    let live = true;
+    fetchPage()
+      .then((page) => { if (live) { setData(page); setError(null); } })
+      .catch((caught) => { if (live) setError(caught instanceof Error ? caught : new Error('Request failed.')); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, [fetchPage]);
+  const reload = React.useCallback(() => {
     setLoading(true);
     setError(null);
-    try { setData(await loadNotifications({ category: category === 'all' ? undefined : category })); }
-    catch (caught) { setError(caught instanceof Error ? caught : new Error('Request failed.')); }
-    finally { setLoading(false); }
-  }, [category]);
-  React.useEffect(() => { void load(); }, [load]);
+    void fetchPage()
+      .then((page) => { setData(page); setError(null); })
+      .catch((caught) => setError(caught instanceof Error ? caught : new Error('Request failed.')))
+      .finally(() => setLoading(false));
+  }, [fetchPage]);
   const loadMore = React.useCallback(() => {
     const before = data?.next;
     if (!before || moreLoading) return;
@@ -133,5 +152,5 @@ function useNotifications(category: Category) {
       .catch((caught) => setMoreError(caught instanceof Error ? caught : new Error('Request failed.')))
       .finally(() => setMoreLoading(false));
   }, [category, data?.next, moreLoading]);
-  return { data, loading, error, reload: load, moreLoading, moreError, loadMore };
+  return { data, loading, error, reload, moreLoading, moreError, loadMore };
 }
