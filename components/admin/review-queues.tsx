@@ -235,8 +235,9 @@ export function OwnerRequests({ canWrite, view = 'waiting', onViewChange }: { ca
   const copy = useDashboardCopy();
   const { pick } = useSubscriberText();
   const [pages, setPages] = React.useState(1);
-  // With a view the server picks the rows and their order (b43 W21); without it, today's waiting list.
-  const load = React.useCallback(() => loadSubmissions(view ? { type: 'owner_request' as const, view } : { type: 'owner_request' as const, status: 'open' as const, sort: 'oldest' as const }, pages, 100), [view, pages]);
+  // /admin/submissions has no `view` (the backend refuses unknown params): the view maps to its own status filter;
+  // waiting oldest first as today, done and all newest first.
+  const load = React.useCallback(() => loadSubmissions(view === 'done' ? { type: 'owner_request' as const, status: 'closed' as const } : view === 'all' ? { type: 'owner_request' as const } : { type: 'owner_request' as const, status: 'open' as const, sort: 'oldest' as const }, pages, 100), [view, pages]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
   const [savingId, setSavingId] = React.useState<string | null>(null);
