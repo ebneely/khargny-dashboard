@@ -109,6 +109,8 @@ function EventSheet({ placeId, event, name, onClose, onSaved }: { placeId: strin
   const validate = () => {
     const found: Record<string, string> = {};
     if (!form.titleAr.trim()) found.titleAr = text('Enter the Arabic title.', 'اكتب العنوان بالعربي.');
+    if (!form.titleEn.trim()) found.titleEn = text('Required', 'مطلوب');
+    if (!form.description.trim()) found.description = text('Required', 'مطلوب');
     if (!form.start) found.start = text('Choose the start.', 'اختار البداية.');
     if (!form.end) found.end = text('Choose the end.', 'اختار النهاية.');
     else if (form.start && form.end <= form.start) found.end = text('The end must be after the start.', 'النهاية لازم تكون بعد البداية.');
@@ -123,7 +125,8 @@ function EventSheet({ placeId, event, name, onClose, onSaved }: { placeId: strin
     setErrors(found); setServer('');
     if (Object.keys(found).length) return;
     const body: EventBody = {
-      titleAr: form.titleAr.trim(), titleEn: form.titleEn.trim() || null, description: form.description.trim() || null,
+      // Both titles and the description are mandatory now (row 7): trimmed, never null.
+      titleAr: form.titleAr.trim(), titleEn: form.titleEn.trim(), description: form.description.trim(),
       startsAt: cairoIso(form.start), endsAt: cairoIso(form.end), imageId: form.imageId || null,
       price: form.free ? null : Number(form.price.trim()).toFixed(2), bookingUrl: form.bookingUrl.trim() || null, bookingPhone: form.bookingPhone.trim() || null,
     };
@@ -149,8 +152,8 @@ function EventSheet({ placeId, event, name, onClose, onSaved }: { placeId: strin
     <form id="place-event-form" onSubmit={save} noValidate>
       <fieldset disabled={busy} className="space-y-4">
         <Field label={text('Title (Arabic)', 'العنوان (عربي)')} required error={errors.titleAr} htmlFor="ev-title-ar"><Input id="ev-title-ar" maxLength={120} value={form.titleAr} onChange={(e) => set('titleAr', e.target.value)} /></Field>
-        <Field label={text('Title (English)', 'العنوان (إنجليزي)')} optional htmlFor="ev-title-en"><Input id="ev-title-en" maxLength={120} value={form.titleEn} onChange={(e) => set('titleEn', e.target.value)} /></Field>
-        <Field label={text('Description', 'الوصف')} optional htmlFor="ev-desc"><TextArea id="ev-desc" rows={3} maxLength={1000} value={form.description} onChange={(e) => set('description', e.target.value)} /></Field>
+        <Field label={text('Title (English)', 'العنوان (إنجليزي)')} required error={errors.titleEn} htmlFor="ev-title-en"><Input id="ev-title-en" maxLength={120} value={form.titleEn} onChange={(e) => set('titleEn', e.target.value)} /></Field>
+        <Field label={text('Description', 'الوصف')} required error={errors.description} htmlFor="ev-desc"><TextArea id="ev-desc" rows={3} maxLength={1000} value={form.description} onChange={(e) => set('description', e.target.value)} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={text('Starts', 'يبدأ')} required error={errors.start} htmlFor="ev-start"><Input id="ev-start" type="datetime-local" dir="ltr" value={form.start} onChange={(e) => set('start', e.target.value)} /></Field>
           <Field label={text('Ends', 'ينتهي')} required error={errors.end} htmlFor="ev-end"><Input id="ev-end" type="datetime-local" dir="ltr" value={form.end} onChange={(e) => set('end', e.target.value)} /></Field>

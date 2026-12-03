@@ -120,6 +120,8 @@ export interface MenuItem {
   sectionId: string | null;
   nameAr: string;
   nameEn?: string | null;
+  /** Mandatory (row 7): the backend refuses an item without it. */
+  description?: string | null;
   price: string;
   available: boolean;
   hidden: boolean;
