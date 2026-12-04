@@ -14,7 +14,7 @@ export interface AccountAudit { id: string; action: string; before: Record<strin
 export interface AccountDetail {
   id: string; name: string; email: string; phone: string; createdAt: string;
   options: { canListTrips: boolean; canListPlace: boolean; termsAcceptedAt: string | null; termsVersion: string | null };
-  devices: AccountDevice[];
+  devices: AccountDevice[]; bannedAt: string | null; banReason: string | null;
   activity: {
     saved: number; placeLikes: number; tripLikes: number; placesViewed: number; sessions: number; searches: number;
     recentSaved: { placeId: string; name: string; slug: string; savedAt: string }[];
@@ -37,6 +37,9 @@ export const accountsApi = {
   get: (id: string) => adminApi.get<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}`),
   edit: (id: string, body: { name?: string; email?: string; phone?: string }) =>
     adminApi.patch<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}`, body),
+  ban: (id: string, reason: string) => adminApi.post<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/ban`, { reason }),
+  unban: (id: string) => adminApi.post<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/unban`),
+  remove: (id: string) => adminApi.post<unknown>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/delete`),
   setOptions: (id: string, body: { canListTrips?: boolean; canListPlace?: boolean }) =>
     adminApi.patch<{ canListTrips: boolean; canListPlace: boolean }>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/options`, body),
   monetize: (state?: MonetizeState) => adminApi.get<{ items: MonetizeRow[]; pending: number }>(MONETIZE_API, { state }),

@@ -9,7 +9,7 @@ import { Button } from '@/components/hallmark/button';
 import { Chip } from '@/components/hallmark/chip';
 import { Switch } from '@/components/hallmark/controls';
 import { EmptyState, ErrorState, Skeleton } from '@/components/hallmark/feedback';
-import { Input } from '@/components/hallmark/fields';
+import { Input, Field, TextArea } from '@/components/hallmark/fields';
 import { Group, PageHeader, Row } from '@/components/hallmark/list';
 import { Sheet } from '@/components/hallmark/sheet';
 import { accountError, accountsApi, type AccountDetail, type AccountRow, type OwnerWithoutSignIn } from '@/lib/api/accounts';
@@ -125,6 +125,16 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
     finally { setSaving(false); }
   };
   const startEdit = () => { setDraft({ name: account.name, email: account.email, phone: account.phone }); setEditError(''); setEditing(true); };
+  const [banOpen, setBanOpen] = React.useState(false);
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [accessError, setAccessError] = React.useState('');
+  const unban = async () => {
+    if (busy) return;
+    setBusy('unban'); setError(''); setAccessError('');
+    try { await accountsApi.unban(account.id); toast.success(text('Unbanned.', 'اتلغى الحظر.')); await refetch(); }
+    catch (caught) { setAccessError(accountError(caught, lang)); }
+    finally { setBusy(null); }
+  };
   const flip = async (key: 'canListTrips' | 'canListPlace', value: boolean) => {
     if (busy) return;
     setBusy(key); setError('');
@@ -173,6 +183,18 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
       {error && <p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{error}</p>}
     </section>
 
+    <Group title={text('Access', 'الوصول')} action={canWrite ? (account.bannedAt
+      ? <Button variant="soft" size="sm" disabled={!!busy} pending={busy === 'unban'} onClick={() => { void unban(); }}>{text('Unban', 'الغي الحظر')}</Button>
+      : <Button variant="danger" size="sm" disabled={!!busy} onClick={() => setBanOpen(true)}>{text('Ban account', 'احظر الحساب')}</Button>) : undefined}>
+      <Row label={text('Status', 'الحالة')}>
+        {account.bannedAt
+          ? <span className="font-medium">{text(`Banned since ${dashboardDate(account.bannedAt, lang)}`, `محظور من ${dashboardDate(account.bannedAt, lang)}`)}</span>
+          : <span className="font-medium">{text('Active', 'نشط')}</span>}
+      </Row>
+      {account.banReason !== null && <Row label={text('Reason', 'السبب')}><span dir="auto">{account.banReason}</span></Row>}
+      {accessError && <Row><p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{accessError}</p></Row>}
+    </Group>
+
     <Group title={text('What its devices did', 'أجهزته عملت إيه')}>
       <Row label={text('Saved places', 'أماكن محفوظة')}><span className="tabular-nums">{a.saved}</span></Row>
       <Row label={text('Likes', 'إعجابات')}><span className="tabular-nums">{text(`${a.placeLikes} places · ${a.tripLikes} trips`, `${a.placeLikes} مكان · ${a.tripLikes} رحلة`)}</span></Row>
@@ -195,5 +217,78 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
           <span className="font-medium">{(AUDIT[entry.action] ?? [entry.action, entry.action])[lang === 'ar' ? 1 : 0]}</span>
           {entry.adminEmail && <span className="hm-meta ms-2" dir="ltr">{entry.adminEmail}</span>}</Row>)}
     </Group>
+
+    {canWrite && <Group title={text('Danger zone', 'منطقة الخطر')}>
+      <Row>
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="hm-meta">{text('Same as the person deleting it in the app. Cannot be undone.', 'زي ما الشخص يمسحه في التطبيق. مش بيرجع تاني.')}</span>
+          <Button variant="danger" size="sm" disabled={!!busy} onClick={() => setDeleteOpen(true)}>{text('Delete account', 'امسح الحساب')}</Button>
+        </span>
+      </Row>
+    </Group>}
+
+    {banOpen && <BanDialog name={account.name} lang={lang} onClose={() => setBanOpen(false)} onConfirm={async (reason) => {
+      await accountsApi.ban(account.id, reason);
+      toast.success(text('Banned.', 'اتحظر.'));
+      setBanOpen(false);
+      await refetch();
+    }} />}
+    {deleteOpen && <DeleteDialog name={account.name} lang={lang} onClose={() => setDeleteOpen(false)} onConfirm={async () => {
+      await accountsApi.remove(account.id);
+      toast.success(text('Deleted.', 'اتمسح.'));
+      onDeleted();
+    }} />}
   </div>;
+}
+
+function BanDialog({ name, lang, onClose, onConfirm }: { name: string; lang: 'en' | 'ar'; onClose: () => void; onConfirm: (reason: string) => Promise<void> }) {
+  const { text } = useSubscriberText();
+  const [reason, setReason] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const submit = async () => {
+    if (busy || reason.trim().length === 0 || reason.length > 300) return;
+    setBusy(true); setError('');
+    try { await onConfirm(reason.trim()); }
+    catch (caught) { setError(accountError(caught, lang)); setBusy(false); }
+  };
+  return <Sheet open onOpenChange={(open) => { if (!open && !busy) onClose(); }} kind="dialog" title={text('Ban account', 'احظر الحساب')} description={name}
+    footer={<>
+      <Button variant="quiet" disabled={busy} onClick={onClose}>{text('Cancel', 'إلغاء')}</Button>
+      <Button variant="danger" disabled={reason.trim().length === 0 || reason.length > 300} pending={busy} onClick={() => { void submit(); }}>{text('Ban account', 'احظر الحساب')}</Button>
+    </>}>
+    <div className="flex flex-col gap-3">
+      <Field label={text('Reason', 'السبب')} required hint={text('Seen only by the team.', 'بيتشاف من الفريق بس.')}>
+        <TextArea rows={3} maxLength={300} autoFocus value={reason} onChange={(event) => setReason(event.target.value)} />
+      </Field>
+      <p className="hm-meta">{text("They are signed out everywhere and can't sign in until you unban them.", 'هيتعمله تسجيل خروج من كل مكان ومش هيقدر يدخل لحد ما تلغي الحظر.')}</p>
+      {error && <p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{error}</p>}
+    </div>
+  </Sheet>;
+}
+
+function DeleteDialog({ name, lang, onClose, onConfirm }: { name: string; lang: 'en' | 'ar'; onClose: () => void; onConfirm: () => Promise<void> }) {
+  const { text } = useSubscriberText();
+  const [typed, setTyped] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const submit = async () => {
+    if (busy || typed !== 'DELETE') return;
+    setBusy(true); setError('');
+    try { await onConfirm(); }
+    catch (caught) { setError(accountError(caught, lang)); setBusy(false); }
+  };
+  return <Sheet open onOpenChange={(open) => { if (!open && !busy) onClose(); }} kind="dialog" title={text('Delete account', 'امسح الحساب')} description={name}
+    footer={<>
+      <Button variant="quiet" disabled={busy} onClick={onClose}>{text('Cancel', 'إلغاء')}</Button>
+      <Button variant="danger" disabled={typed !== 'DELETE'} pending={busy} onClick={() => { void submit(); }}>{text('Delete account', 'امسح الحساب')}</Button>
+    </>}>
+    <div className="flex flex-col gap-3">
+      <p className="text-body text-hm-secondary">{text('This is the same as the person deleting it in the app: their name, email and phone are removed, bookings and records stay, they are signed out everywhere. This cannot be undone.', 'ده زي ما الشخص يمسحه في التطبيق: اسمه وإيميله ورقمه بيتشالوا، الحجوزات والسجلات بتفضل، وبيتعمله تسجيل خروج من كل مكان. ده مش بيرجع تاني.')}</p>
+      <Field label={text('Type DELETE to confirm', 'اكتب DELETE للتأكيد')} required>
+        <Input dir="ltr" placeholder="DELETE" value={typed} onChange={(event) => setTyped(event.target.value)} />
+      </Field>
+      {error && <p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{error}</p>}
+    </div>
+  </Sheet>;
 }
