@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertTriangle, CheckCircle2, Clock3, Copy, History, Link2, Plus, Unlink, UserRound, XCircle } from 'lucide-react';
 import { adminApi, toList } from '@/lib/api/admin-client';
+import { accountError, accountsApi, type AccountRow } from '@/lib/api/accounts';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import type { PlaceOwnerHistory, PlaceOwnerInvite, PlaceOwnerResponse, Subscriber } from '@/lib/api/subscribers';
 import { useDashboardCopy } from './dashboard-text';
@@ -74,6 +75,7 @@ export function PlaceOwnerTab({ placeId, placeName, placePhone, canWrite }: { pl
   const [linkOpen, setLinkOpen] = React.useState(false);
   const [linkTerm, setLinkTerm] = React.useState('');
   const [linkResults, setLinkResults] = React.useState<Subscriber[]>([]);
+  const [accountResults, setAccountResults] = React.useState<AccountRow[]>([]);
   const [linkLoading, setLinkLoading] = React.useState(false);
   const [linkError, setLinkError] = React.useState('');
   const [linkSaving, setLinkSaving] = React.useState('');
@@ -92,6 +94,20 @@ export function PlaceOwnerTab({ placeId, placeName, placePhone, canWrite }: { pl
         if (active) setLinkError(copy('Could not load owners. Try again.'));
       } finally {
         if (active) setLinkLoading(false);
+      }
+    }, 250);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [linkOpen, linkTerm, copy]);
+
+  React.useEffect(() => {
+    if (!linkOpen) return;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await accountsApi.list(linkTerm);
+        if (active) setAccountResults(result.items.filter((row) => !row.bannedAt).slice(0, 20));
+      } catch {
+        if (active) setLinkError(copy('Could not load owners. Try again.'));
       }
     }, 250);
     return () => { active = false; window.clearTimeout(timer); };
@@ -138,6 +154,19 @@ export function PlaceOwnerTab({ placeId, placeName, placePhone, canWrite }: { pl
     }
   };
 
+  const fromAccount = async (row: AccountRow) => {
+    setLinkSaving(row.id); setLinkError('');
+    try {
+      await accountsApi.placeOwnerFromAccount(placeId, row.id);
+      setLinkOpen(false); setLinkTerm(''); setMessage(copy('Linked.'));
+      await resource.refetch();
+    } catch (caught) {
+      setLinkError(accountError(caught, lang));
+    } finally {
+      setLinkSaving('');
+    }
+  };
+
   return <div className="space-y-6">
     {message && <p role="status" className="rounded-lg bg-muted p-3 text-sm">{message}</p>}
     {invite && <Card data-slot="owner-portal-invite"><CardHeader><CardTitle>{copy('Portal invite')}</CardTitle></CardHeader><CardContent className="space-y-2"><p className="text-sm text-muted-foreground">{copy('Share this temporary password with the owner. It is shown once.')}</p><div className="flex flex-wrap items-center gap-2"><code dir="ltr" className="rounded-md bg-muted px-2 py-1 text-sm">{invite.temporaryPassword}</code>{invite.phone && <span className="text-sm text-muted-foreground" dir="ltr">{invite.phone}</span>}<Button type="button" variant="outline" size="sm" onClick={() => { void navigator.clipboard?.writeText(invite.temporaryPassword); setCopied(true); }}><Copy aria-hidden="true" />{copied ? copy('Copied.') : copy('Copy')}</Button></div></CardContent></Card>}
@@ -176,19 +205,29 @@ export function PlaceOwnerTab({ placeId, placeName, placePhone, canWrite }: { pl
       <CardContent>{history.length ? <ul data-slot="owner-history">{history.map((row) => <HistoryRow key={row.id} row={row} />)}</ul> : <p className="text-sm text-muted-foreground">{copy('No link history yet.')}</p>}</CardContent>
     </Card>
     <ActionDialog action={action} onClose={() => setAction(null)} />
-    <Dialog open={linkOpen} onOpenChange={(open) => { if (!open) { setLinkOpen(false); setLinkTerm(''); setLinkError(''); } }}>
+    <Dialog open={linkOpen} onOpenChange={(open) => { if (!open) { setLinkOpen(false); setLinkTerm(''); setLinkError(''); setLinkResults([]); setAccountResults([]); } }}>
       <DialogContent className="sm:max-w-lg" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <DialogHeader><DialogTitle>{copy('Link an existing owner')}</DialogTitle><DialogDescription>{copy('Search owners by name or phone')}</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{copy('Link an existing owner')}</DialogTitle><DialogDescription>{copy('Search owners or app accounts by name or phone')}</DialogDescription></DialogHeader>
         <div className="space-y-3">
           <Input aria-label={copy('Search owners...')} value={linkTerm} onChange={(event) => setLinkTerm(event.target.value)} placeholder={copy('Search owners...')} autoFocus />
           {linkError && <p role="alert" className="text-sm text-destructive">{linkError}</p>}
           <div className="max-h-64 space-y-1 overflow-y-auto" aria-busy={linkLoading}>
             {linkLoading && <p className="py-2 text-sm text-muted-foreground">{copy('Loading…')}</p>}
-            {!linkLoading && !linkResults.length && <p className="py-2 text-sm text-muted-foreground">{copy('No owners match this search.')}</p>}
-            {linkResults.map((subscriber) => <div key={subscriber.id} className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-0">
-              <div className="min-w-0"><p className="truncate text-sm font-medium">{subscriber.name}</p><p className="text-xs text-muted-foreground" dir="ltr">{subscriber.phone}</p></div>
-              <Button type="button" size="sm" variant="outline" aria-label={`${copy('Link')} ${subscriber.name}`} disabled={Boolean(linkSaving)} onClick={() => { void link(subscriber); }}>{linkSaving === subscriber.id ? copy('Saving…') : copy('Link')}</Button>
-            </div>)}
+            {!linkLoading && !linkResults.length && !accountResults.length && <p className="py-2 text-sm text-muted-foreground">{copy('No owners match this search.')}</p>}
+            {linkResults.length > 0 && <>
+              <p className="px-1 pt-2 text-xs font-semibold text-muted-foreground">{copy('Owners')}</p>
+              {linkResults.map((subscriber) => <div key={subscriber.id} className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-0">
+                <div className="min-w-0"><p className="truncate text-sm font-medium">{subscriber.name}</p><p className="text-xs text-muted-foreground" dir="ltr">{subscriber.phone}</p></div>
+                <Button type="button" size="sm" variant="outline" aria-label={`${copy('Link')} ${subscriber.name}`} disabled={Boolean(linkSaving)} onClick={() => { void link(subscriber); }}>{linkSaving === subscriber.id ? copy('Saving…') : copy('Link')}</Button>
+              </div>)}
+            </>}
+            {accountResults.length > 0 && <>
+              <p className="px-1 pt-2 text-xs font-semibold text-muted-foreground">{copy('App accounts')}</p>
+              {accountResults.map((row) => <div key={row.id} className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-0">
+                <div className="min-w-0"><p className="truncate text-sm font-medium">{row.name}</p><p className="text-xs text-muted-foreground" dir="ltr">{row.phone}</p></div>
+                <Button type="button" size="sm" variant="outline" aria-label={`${copy('Link')} ${row.name}`} disabled={Boolean(linkSaving)} onClick={() => { void fromAccount(row); }}>{linkSaving === row.id ? copy('Saving…') : copy('Link')}</Button>
+              </div>)}
+            </>}
           </div>
         </div>
       </DialogContent>

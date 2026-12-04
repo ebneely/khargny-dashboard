@@ -1,4 +1,5 @@
 import { adminApi } from './admin-client';
+import type { PlaceOwnerResponse } from './subscribers';
 
 /** Accounts: every 5argny user, the devices tied to them, the two options the team switches, and the monetize requests. */
 export const ACCOUNTS_API = '/v1/admin/accounts';
@@ -44,6 +45,8 @@ export const accountsApi = {
     adminApi.patch<{ canListTrips: boolean; canListPlace: boolean }>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/options`, body),
   monetize: (state?: MonetizeState) => adminApi.get<{ items: MonetizeRow[]; pending: number }>(MONETIZE_API, { state }),
   ownersWithoutSignIn: () => adminApi.get<{ items: OwnerWithoutSignIn[] }>(`${ACCOUNTS_API}/owners-without-sign-in`),
+  placeOwnerFromAccount: (placeId: string, userId: string) =>
+    adminApi.post<PlaceOwnerResponse>(`/v1/admin/places/${encodeURIComponent(placeId)}/owner/from-account`, { userId }),
   approveMonetize: (id: string, body: { canListTrips: boolean; canListPlace: boolean }) => adminApi.post<unknown>(`${MONETIZE_API}/${id}/approve`, body),
   declineMonetize: (id: string, reason: string) => adminApi.post<unknown>(`${MONETIZE_API}/${id}/decline`, { reason }),
 };
