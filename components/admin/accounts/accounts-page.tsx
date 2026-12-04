@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/hallmark/feedback
 import { Input } from '@/components/hallmark/fields';
 import { Group, PageHeader, Row } from '@/components/hallmark/list';
 import { Sheet } from '@/components/hallmark/sheet';
-import { accountError, accountsApi, type AccountDetail, type AccountRow } from '@/lib/api/accounts';
+import { accountError, accountsApi, type AccountDetail, type AccountRow, type OwnerWithoutSignIn } from '@/lib/api/accounts';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { dashboardDate, dashboardDateTime } from '@/lib/dashboard-date';
 import { useSubscriberText } from '../subscriber-ui';
@@ -25,7 +25,11 @@ export function AccountsPage({ canWrite }: { canWrite: boolean }) {
   React.useEffect(() => { const timer = window.setTimeout(() => setQuery(search), 300); return () => window.clearTimeout(timer); }, [search]);
   const load = React.useCallback(() => accountsApi.list(query), [query]);
   const resource = useSubscriberResource(load);
+  const ownersLoad = React.useCallback(() => accountsApi.ownersWithoutSignIn(), []);
+  const ownersResource = useSubscriberResource(ownersLoad);
   const rows = resource.data?.items ?? [];
+  const owners = ownersResource.data?.items ?? [];
+  const searching = query.trim().length > 0;
   return <div className="space-y-4" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
     <PageHeader title={text('Accounts', 'الحسابات')} sub={text('Everyone who signed in to 5argny, their devices and what they do. You decide who sees the trips and place options.', 'كل اللي سجّلوا دخول في خرجني، أجهزتهم وبيعملوا إيه. إنت اللي بتقرر مين يشوف خيارات الرحلات والمكان.')} />
     <div className="relative min-w-48 sm:max-w-80">
@@ -41,6 +45,13 @@ export function AccountsPage({ canWrite }: { canWrite: boolean }) {
       {rows.map((row) => <li key={row.id} className="[&+li]:border-t [&+li]:border-line"><Item row={row} lang={lang} onOpen={() => setOpenId(row.id)} /></li>)}
     </ul>}
     {resource.data && resource.data.total > rows.length && <p className="hm-meta">{text(`Showing ${rows.length} of ${resource.data.total}. Search to narrow it down.`, `بيعرض ${rows.length} من ${resource.data.total}. دوّر عشان تضيّق.`)}</p>}
+    {!searching && ownersResource.error && !ownersResource.loading && <ErrorState message={text('Could not load the owners without sign-in.', 'مقدرناش نحمّل الملاك من غير تسجيل دخول.')} retryLabel={text('Try again', 'جرّب تاني')} onRetry={() => { void ownersResource.refetch(); }} />}
+    {!searching && owners.length > 0 && <section className="flex flex-col gap-1.5" aria-label={text('Owners without sign-in', 'ملاك من غير تسجيل دخول')}>
+      <h3 className="px-3 text-[0.75rem] font-semibold text-hm-secondary">{text('Owners without sign-in', 'ملاك من غير تسجيل دخول')}</h3>
+      <ul className="hm-grp">
+        {owners.map((owner) => <li key={owner.id} className="[&+li]:border-t [&+li]:border-line"><OwnerRow owner={owner} /></li>)}
+      </ul>
+    </section>}
     <AccountSheet id={openId} canWrite={canWrite} onClose={() => setOpenId(null)} onChanged={() => { void resource.refetch(); }} />
   </div>;
 }
@@ -56,8 +67,21 @@ function Item({ row, lang, onOpen }: { row: AccountRow; lang: 'en' | 'ar'; onOpe
     <span className="hm-meta hidden shrink-0 md:inline">{row.lastSeenAt ? dashboardDate(row.lastSeenAt, lang) : '—'}</span>
     {row.canListTrips && <Chip tone="malachite">{text('Trips', 'رحلات')}</Chip>}
     {row.canListPlace && <Chip tone="malachite">{text('Place', 'مكان')}</Chip>}
+    {row.bannedAt && <Chip tone="carnelian">{text('Banned', 'محظور')}</Chip>}
     <span className="sr-only">{text('Open', 'افتح')}</span>
   </button>;
+}
+
+function OwnerRow({ owner }: { owner: OwnerWithoutSignIn }) {
+  const { text } = useSubscriberText();
+  return <div className="flex min-h-14 items-center gap-3 px-3.5 py-2">
+    <span className="min-w-0 flex-1">
+      <span className="block truncate font-semibold"><bdi>{owner.name}</bdi></span>
+      <span className="hm-meta block truncate"><span dir="ltr" className="tabular-nums">{owner.phone}</span>{owner.email && <> · <span dir="ltr">{owner.email}</span></>}</span>
+    </span>
+    <span className="hm-meta hidden shrink-0 tabular-nums sm:inline">{text(`${owner.placesCount} places`, `${owner.placesCount} مكان`)}</span>
+    <Chip tone="basalt">{text('No sign-in', 'من غير تسجيل دخول')}</Chip>
+  </div>;
 }
 
 function AccountSheet({ id, canWrite, onClose, onChanged }: { id: string | null; canWrite: boolean; onClose: () => void; onChanged: () => void }) {

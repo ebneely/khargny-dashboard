@@ -7,6 +7,7 @@ export const MONETIZE_API = '/v1/admin/monetize-requests';
 export interface AccountRow {
   id: string; name: string; email: string; phone: string; createdAt: string;
   canListTrips: boolean; canListPlace: boolean; devices: number; lastSeenAt: string | null; saved: number;
+  bannedAt: string | null; banReason: string | null;
 }
 export interface AccountDevice { guestId: string; platform: string | null; firstLinkedAt: string; linkedAt: string; lastSeenAt: string }
 export interface AccountAudit { id: string; action: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null; createdAt: string; adminEmail: string | null }
@@ -22,6 +23,10 @@ export interface AccountDetail {
   audit: AccountAudit[];
 }
 export type MonetizeState = 'pending' | 'approved' | 'declined';
+/** A subscriber who owns places but never made an app account (GET owners-without-sign-in). */
+export interface OwnerWithoutSignIn {
+  id: string; name: string; phone: string; email: string | null; status: string; placesCount: number;
+}
 export interface MonetizeRow {
   id: string; state: MonetizeState; reason: string | null; createdAt: string; decidedAt: string | null;
   userId: string; name: string; email: string; phone: string; canListTrips: boolean; canListPlace: boolean;
@@ -33,6 +38,7 @@ export const accountsApi = {
   setOptions: (id: string, body: { canListTrips?: boolean; canListPlace?: boolean }) =>
     adminApi.patch<{ canListTrips: boolean; canListPlace: boolean }>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/options`, body),
   monetize: (state?: MonetizeState) => adminApi.get<{ items: MonetizeRow[]; pending: number }>(MONETIZE_API, { state }),
+  ownersWithoutSignIn: () => adminApi.get<{ items: OwnerWithoutSignIn[] }>(`${ACCOUNTS_API}/owners-without-sign-in`),
   approveMonetize: (id: string, body: { canListTrips: boolean; canListPlace: boolean }) => adminApi.post<unknown>(`${MONETIZE_API}/${id}/approve`, body),
   declineMonetize: (id: string, reason: string) => adminApi.post<unknown>(`${MONETIZE_API}/${id}/decline`, { reason }),
 };
