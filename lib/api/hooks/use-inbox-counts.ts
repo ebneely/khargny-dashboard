@@ -19,8 +19,12 @@ export function useInboxCounts(key?: string) {
       adminApi.get<{ counts?: { new?: number } }>('/v1/admin/contact-messages', { status: 'new', limit: 1 }).catch(() => null),
     ]).then(([res, queue, missingPrice, events, messages]) => {
       if (!live) return;
+      // Row 15: places asking for scan access share the Scan requests channel with the Trip Managers,
+      // so the channel (and the shell badge) count both; the separate key is folded in, never added twice.
+      const { place_scan_requests: placeScan, ...inbox } = res.counts ?? {};
       setCounts({
-        ...(res.counts ?? {}),
+        ...inbox,
+        scan_requests: (inbox.scan_requests ?? 0) + (placeScan ?? 0),
         complete_to_publish: queue?.meta?.total ?? 0,
         missing_price: missingPrice?.meta?.total ?? 0,
         // The queue pages by 50: a next cursor means more than the count shows (the rail adds a +).

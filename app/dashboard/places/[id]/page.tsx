@@ -46,6 +46,7 @@ import { PlaceMenuTab } from '@/components/admin/place-menu-page';
 import { PlaceBadgesTab } from '@/components/admin/place-badges-tab';
 import { PlaceSubmissions } from '@/components/admin/place-submissions';
 import { PlaceOwnerTab } from '@/components/admin/place-owner-tab';
+import { PlaceScanCard } from '@/components/admin/place-scan-card';
 import { PlaceEventsTab } from '@/components/admin/place-events-tab';
 import { HoursEditor } from '@/components/admin/hours-editor';
 import { RegionPicker } from '@/components/region-picker';
@@ -947,7 +948,7 @@ function EditPlaceContent() {
         <UrlTabsContent value="quality" lazy><PlaceQualityTab placeId={id} canWrite={!readOnly && !isSoftDeleted} /></UrlTabsContent>
         <UrlTabsContent value="seo" lazy><PlaceSeoTab placeId={id} /></UrlTabsContent>
         <UrlTabsContent value="submissions" lazy><PlaceSubmissions placeId={id} canWrite /></UrlTabsContent>
-        <UrlTabsContent value="owner" lazy><PlaceOwnerTab placeId={id} placeName={place?.name ?? ''} placePhone={place?.phone ?? null} canWrite={!readOnly && !isSoftDeleted} /></UrlTabsContent>
+        <UrlTabsContent value="owner" lazy><PlaceScanCard placeId={id} slug={place.slug} canWrite={!readOnly && !isSoftDeleted} /><PlaceOwnerTab placeId={id} placeName={place?.name ?? ''} placePhone={place?.phone ?? null} canWrite={!readOnly && !isSoftDeleted} /></UrlTabsContent>
       </UrlTabs>
 
       {/* Image preview lightbox — click any photo to view it large. */}
