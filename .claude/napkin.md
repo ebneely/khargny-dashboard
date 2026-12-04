@@ -11,4 +11,7 @@
 - 2026-12-04: `react-hooks/set-state-in-effect` rejects resetting state in an effect when a sheet opens. Do instead: use the render-time previous-value pattern (`if (shown !== open) { setShown(open); ... }`) or store results keyed by the query.
 
 ## Shots
+- 2026-12-04: `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_BACKEND_BASE_URL` are baked in at `next build`; setting them only on `next start` leaves the app with no API. Do instead: set both before the build used for shots.
+- 2026-12-04: `/dashboard/inbox?queue=…` forwards with a streamed redirect (200, then client-side), so WebKit logs the Inbox shell's cancelled `_rsc` prefetches as page errors. Do instead: open `/dashboard/applications?kind=…` directly for proof shots; check the forward in its own step with its errors kept apart.
+- 2026-12-04: no playwright-core in this worktree or the junctioned node_modules. Do instead: use `worktrees/perf-probe/node_modules/playwright-core` (1.65.1, matches the installed webkit-2388).
 - 2026-12-04: kit search inputs have role `searchbox`, not `textbox`. Do instead: `getByRole('searchbox', { name })`.
