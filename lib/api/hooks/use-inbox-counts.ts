@@ -17,7 +17,9 @@ export function useInboxCounts(key?: string) {
       adminApi.get<{ meta?: { total?: number } }>('/v1/admin/places/missing-check', { check: 'price', limit: 1 }).catch(() => null),
       adminApi.get<{ items?: unknown[]; nextCursor?: string | null }>('/v1/admin/events', { status: 'pending' }).catch(() => null),
       adminApi.get<{ counts?: { new?: number } }>('/v1/admin/contact-messages', { status: 'new', limit: 1 }).catch(() => null),
-    ]).then(([res, queue, missingPrice, events, messages]) => {
+      // Row 21: only the waiting review reports count (the backend sends at most 300).
+      adminApi.get<unknown[]>('/v1/admin/tourism/reviews/reports', { status: 'open' }).catch(() => null),
+    ]).then(([res, queue, missingPrice, events, messages, reviewReports]) => {
       if (!live) return;
       // Row 15: places asking for scan access share the Scan requests channel with the Trip Managers,
       // so the channel (and the shell badge) count both; the separate key is folded in, never added twice.
@@ -31,6 +33,7 @@ export function useInboxCounts(key?: string) {
         owner_events: events?.items?.length ?? 0,
         owner_events_more: events?.nextCursor ? 1 : 0,
         messages: messages?.counts?.new ?? 0,
+        review_reports: Array.isArray(reviewReports) ? reviewReports.length : 0,
       });
     }).catch(() => undefined);
     return () => { live = false; };

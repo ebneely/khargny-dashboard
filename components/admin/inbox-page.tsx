@@ -28,6 +28,7 @@ import { RenewalsPage } from './renewals-page';
 import { OwnerEvents } from './inbox-owner-events';
 import { ContactMessages } from './inbox-messages';
 import { ScanRequests } from './inbox-scan-requests';
+import { ReviewReports } from './inbox-review-reports';
 import { PageHeader } from '@/components/hallmark/list';
 
 export function InboxPage({ canWrite }: { canWrite: boolean }) {
@@ -80,6 +81,7 @@ function InboxContent({ canWrite }: { canWrite: boolean }) {
         {queue === 'lister-documents' && <HostPapers />}
         {queue === 'trip-reports' && <TripReports />}
         {queue === 'scan-requests' && <ScanRequests canWrite={canWrite} />}
+        {queue === 'review-reports' && <ReviewReports canWrite={canWrite} />}
         {empty && nextQueue && <KitButton variant="soft" size="sm" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next')}: {copy(nextQueue.label)} ({counts?.[nextQueue.count]})</KitButton>}
       </div>
     </div>

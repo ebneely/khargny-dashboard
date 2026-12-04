@@ -41,6 +41,8 @@ export const shellCopy: Record<string, string> = {
   'Check host papers': 'راجع أوراق المضيفين',
   'Read trip reports': 'اقرأ بلاغات الرحلات',
   'Answer QR scan requests': 'رد على طلبات مسح الـQR',
+  'Answer review reports': 'رد على بلاغات التقييمات',
+  'Review reports': 'بلاغات التقييمات',
   'Add missing hours': 'أضف المواعيد الناقصة',
   'Sell an ad': 'بيع إعلان',
   'Add a place': 'أضف مكاناً',
