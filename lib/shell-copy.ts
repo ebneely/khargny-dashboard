@@ -6,6 +6,8 @@ export const shellCopy: Record<string, string> = {
   'Library': 'المكتبة',
   'Owners': 'الملّاك',
   'Plans and prices': 'الباقات والأسعار',
+  'Coupons': 'الكوبونات',
+  'Money: Coupons': 'الفلوس: الكوبونات',
   'Live': 'مباشر',
   'Team': 'الفريق',
   'Badge rules': 'قواعد الشارات',

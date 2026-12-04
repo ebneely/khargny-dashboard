@@ -21,6 +21,7 @@ export const SECTIONS: Section[] = [
     { href: '/dashboard/money/owners', label: 'Owners' },
     { href: '/dashboard/money/ads', label: 'Ads' },
     { href: '/dashboard/money/plans', label: 'Plans and prices' },
+    { href: '/dashboard/money/coupons', label: 'Coupons' },
   ] },
   { href: '/dashboard/marketplace', label: 'Marketplace', icon: 'marketplace', key: 'k', tabs: [] },
   { href: '/dashboard/applications', label: 'Applications', icon: 'applications', key: 'r', tabs: [] },

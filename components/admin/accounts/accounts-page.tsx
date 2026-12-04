@@ -16,6 +16,7 @@ import { accountError, accountsApi, type AccountDetail, type AccountRow } from '
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { dashboardDate, dashboardDateTime } from '@/lib/dashboard-date';
 import { useSubscriberText } from '../subscriber-ui';
+import { PersonCoupons } from '../coupons/person-coupons';
 
 export function AccountsPage({ canWrite }: { canWrite: boolean }) {
   const { text, lang } = useSubscriberText();
@@ -109,6 +110,8 @@ function Body({ account, canWrite, refetch }: { account: AccountDetail; canWrite
       {!canWrite && <p className="hm-meta px-3">{text('You can read accounts but not change them.', 'تقدر تقرأ الحسابات من غير ما تعدّل.')}</p>}
       {error && <p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{error}</p>}
     </section>
+
+    <PersonCoupons userId={account.id} personName={account.name} canWrite={canWrite} />
 
     <Group title={text('What its devices did', 'أجهزته عملت إيه')}>
       <Row label={text('Saved places', 'أماكن محفوظة')}><span className="tabular-nums">{a.saved}</span></Row>
