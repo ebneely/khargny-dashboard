@@ -1,6 +1,6 @@
 'use client';
 
-// W67 row 21: the Inbox channel "Review reports". A customer or an organizer flagged a trip review; the
+// W67 row 21: the Applications queue "Review reports". A customer or an organizer flagged a trip review; the
 // team hides it (with a reason), restores a hidden one, or closes the report and leaves the review up.
 // All (default) lists the waiting reports first, then the closed ones; only Waiting counts in the badge.
 import * as React from 'react';
@@ -10,25 +10,22 @@ import { toast } from 'sonner';
 import { Button } from '@/components/hallmark/button';
 import { Chip } from '@/components/hallmark/chip';
 import { Row } from '@/components/hallmark/list';
-import { Segmented } from '@/components/hallmark/segmented';
 import { AdminApiError } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { orderReports, reviewReportsApi, type ReviewReport } from '@/lib/api/review-reports';
 import { DateCell } from './date-cell';
-import { Age, CardHead, CardMeta, KitActionDialog, QueueCard, QueueSection } from './inbox-cards';
+import { Age, CardHead, CardMeta, KitActionDialog, QueueCard, QueueSection, QueueViewSegmented, queueEmptyTitle } from './inbox-cards';
+import type { QueueView } from '@/lib/queue-view';
 import { useSubscriberText, type ActionSpec } from './subscriber-ui';
 
-type View = 'all' | 'open' | 'closed';
-
-async function loadReports(view: View): Promise<ReviewReport[]> {
-  if (view !== 'all') return reviewReportsApi.list(view);
+async function loadReports(view: QueueView): Promise<ReviewReport[]> {
+  if (view !== 'all') return reviewReportsApi.list(view === 'waiting' ? 'open' : 'closed');
   const [open, closed] = await Promise.all([reviewReportsApi.list('open'), reviewReportsApi.list('closed')]);
   return orderReports(open, closed);
 }
 
-export function ReviewReports({ canWrite }: { canWrite: boolean }) {
+export function ReviewReports({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const { text } = useSubscriberText();
-  const [view, setView] = React.useState<View>('all');
   const load = React.useCallback(() => loadReports(view), [view]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
@@ -63,13 +60,9 @@ export function ReviewReports({ canWrite }: { canWrite: boolean }) {
   return <>
     <QueueSection title={text('Review reports', 'بلاغات التقييمات')} count={waiting} loading={resource.loading && !resource.data}
       error={resource.error ? text('Could not load this list.', 'تعذر تحميل هذه القائمة.') : null} onRetry={() => { void resource.refetch(); }}
-      actions={<Segmented size="sm" label={text('Report state', 'حالة البلاغ')} value={view} onChange={setView} options={[
-        { value: 'all', label: text('All', 'الكل') },
-        { value: 'open', label: text('Waiting', 'مستني') },
-        { value: 'closed', label: text('Closed', 'اتقفل') },
-      ]} />}
+      actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />}
       empty={!rows.length ? {
-        title: view === 'closed' ? text('No closed reports yet.', 'مفيش بلاغات مقفولة لسه.') : text('No review reports waiting.', 'مفيش بلاغات تقييمات مستنية.'),
+        title: queueEmptyTitle(view, text),
         body: text('When a customer or an organizer reports a trip review, it lands here.', 'لما عميل أو منظّم يبلّغ عن تقييم رحلة، البلاغ بيوصل هنا.'),
       } : null}>
       {rows.map((row) => <ReportCard key={row.id} row={row} canWrite={canWrite} busy={busyId === row.id} onHide={() => hide(row)} onRestore={() => restore(row)} onClose={() => close(row)} />)}

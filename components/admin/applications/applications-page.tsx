@@ -32,6 +32,7 @@ import { RenewalsPage } from '../renewals-page';
 import { OwnerEvents } from '../inbox-owner-events';
 import { ContactMessages } from '../inbox-messages';
 import { ScanRequests } from '../inbox-scan-requests';
+import { ReviewReports } from '../inbox-review-reports';
 import { ApplicationSheet, StateChip } from './application-sheet';
 import { Corrections, OwnerRequests, PlacesWithoutHours, Reports, useInboxKeys } from '../review-queues';
 
@@ -39,7 +40,7 @@ type Filter = ApplicationState | 'all';
 
 /** The rail's queue groups under their labels (People is built beside them). */
 const PLACE_QUEUES = ['corrections', 'reports', 'owner-requests', 'photos', 'owner-events', 'renewals', 'messages'] as const;
-const TRIP_QUEUES = ['lister-documents', 'trip-reports', 'scan-requests'] as const;
+const TRIP_QUEUES = ['lister-documents', 'trip-reports', 'scan-requests', 'review-reports'] as const;
 const LATER_QUEUES = ['complete-to-publish', 'missing-price', 'no-hours'] as const;
 
 type RailEntry = { id: string; label: React.ReactNode; count: number | undefined; more?: boolean };
@@ -123,7 +124,8 @@ function ApplicationsContent({ canWrite }: { canWrite: boolean }) {
         {kind === 'photos' && <><PendingPhotos canWrite={canWrite} view={view} onViewChange={setView} /><PendingVideos canWrite={canWrite} view={view} onViewChange={setView} /></>}
         {kind === 'lister-documents' && <HostPapers view={view} onViewChange={setView} />}
         {kind === 'trip-reports' && <TripReports view={view} onViewChange={setView} />}
-        {kind === 'scan-requests' && <ScanRequests canWrite={canWrite} />}
+        {kind === 'scan-requests' && <ScanRequests canWrite={canWrite} view={view} onViewChange={setView} />}
+        {kind === 'review-reports' && <ReviewReports canWrite={canWrite} view={view} onViewChange={setView} />}
         {empty && nextQueue && <Button variant="soft" size="sm" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next')}: {copy(nextQueue.label)} ({counts?.[nextQueue.count]})</Button>}
       </div>
     </div>

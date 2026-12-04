@@ -1,6 +1,6 @@
 'use client';
 
-// The Inbox queue "Scan requests" (rows 9, 15, 17): Trip Managers asking for the customer-QR scan
+// The Applications queue "Scan requests" (rows 9, 15, 17): Trip Managers asking for the customer-QR scan
 // switch, and places asking for scan access, with their history; a kind tag (Trip / Place) on each card.
 // The Marketplace host page and the place page keep their own switches; this is the team-wide queue.
 import * as React from 'react';
@@ -11,33 +11,31 @@ import { Button } from '@/components/hallmark/button';
 import { Chip } from '@/components/hallmark/chip';
 import { Banner } from '@/components/hallmark/feedback';
 import { Row } from '@/components/hallmark/list';
-import { Segmented } from '@/components/hallmark/segmented';
 import { adminApi, AdminApiError } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { placeScanApi, type PlaceScanRow } from '@/lib/api/place-scan';
 import { TOURISM_API, type ScanRequestRow } from '@/lib/api/tourism';
 import { DateCell } from './date-cell';
-import { Age, CardHead, KitActionDialog, QueueCard, QueueSection } from './inbox-cards';
+import { Age, CardHead, KitActionDialog, QueueCard, QueueSection, QueueViewSegmented, queueEmptyTitle } from './inbox-cards';
+import type { QueueView } from '@/lib/queue-view';
 import { useSubscriberText, type ActionSpec } from './subscriber-ui';
-
-type ScanView = 'all' | 'open' | 'granted';
 
 type Entry =
   | { kind: 'trip'; key: string; createdAt: string; trip: ScanRequestRow }
   | { kind: 'place'; key: string; createdAt: string; place: PlaceScanRow };
 
 /** The trip backend answers one state per call, so All reads the three states and merges them. */
-async function loadTripRequests(view: ScanView): Promise<ScanRequestRow[]> {
+async function loadTripRequests(view: QueueView): Promise<ScanRequestRow[]> {
   const read = (state: 'open' | 'granted' | 'dismissed') => adminApi.get<ScanRequestRow[]>(`${TOURISM_API}/scan-requests`, { state });
-  const states: ('open' | 'granted' | 'dismissed')[] = view === 'all' ? ['open', 'granted', 'dismissed'] : [view];
+  const states: ('open' | 'granted' | 'dismissed')[] = view === 'waiting' ? ['open'] : view === 'done' ? ['granted', 'dismissed'] : ['open', 'granted', 'dismissed'];
   return (await Promise.all(states.map(read))).flat();
 }
 
 /** Both kinds, newest first. A place list that fails leaves the trip requests on screen (and the reverse). */
-async function loadScanRequests(view: ScanView) {
+async function loadScanRequests(view: QueueView) {
   const [trips, places] = await Promise.allSettled([
     loadTripRequests(view),
-    placeScanApi.list(view === 'all' ? undefined : view === 'open' ? 'requested' : 'granted'),
+    placeScanApi.list(view === 'waiting' ? 'requested' : undefined).then((rows) => view === 'done' ? rows.filter((row) => row.status !== 'requested') : rows),
   ]);
   if (trips.status === 'rejected' && places.status === 'rejected') throw trips.reason;
   const entries: Entry[] = [
@@ -59,9 +57,8 @@ const PLACE_CHIP: Record<PlaceScanRow['status'], { en: string; ar: string; tone:
   revoked: { en: 'Revoked', ar: 'اتقفل', tone: 'carnelian' },
 };
 
-export function ScanRequests({ canWrite }: { canWrite: boolean }) {
+export function ScanRequests({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const { text, pick } = useSubscriberText();
-  const [view, setView] = React.useState<ScanView>('all');
   const load = React.useCallback(() => loadScanRequests(view), [view]);
   const resource = useSubscriberResource(load);
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
@@ -96,17 +93,13 @@ export function ScanRequests({ canWrite }: { canWrite: boolean }) {
   return <>
     <QueueSection title={text('Scan requests', 'طلبات مسح الـQR')} count={entries.length} loading={resource.loading && !resource.data}
       error={resource.error ? text('Could not load this list.', 'تعذر تحميل هذه القائمة.') : null} onRetry={() => { void resource.refetch(); }}
-      actions={<Segmented size="sm" label={text('Request state', 'حالة الطلب')} value={view} onChange={setView} options={[
-        { value: 'all', label: text('All', 'الكل') },
-        { value: 'open', label: text('Waiting', 'مستني') },
-        { value: 'granted', label: text('Granted', 'اتفتح') },
-      ]} />}
+      actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />}
       intro={resource.data?.failed && <Banner tone="warn" action={<Button size="sm" variant="soft" className="bg-content" onClick={() => { void resource.refetch(); }}>{text('Try again', 'حاول تاني')}</Button>}>
         {resource.data.failed === 'place' ? text('Place requests could not load; trip requests are below.', 'طلبات الأماكن ما اتحمّلتش؛ طلبات الرحلات تحت.') : text('Trip requests could not load; place requests are below.', 'طلبات الرحلات ما اتحمّلتش؛ طلبات الأماكن تحت.')}
       </Banner>}
       empty={!entries.length ? {
-        title: text('No QR scan requests.', 'مفيش طلبات مسح QR.'),
-        body: view === 'open' ? text('Trip Managers and places ask from their app; the request lands here.', 'المنظّمين والأماكن بيطلبوا من الأبلكيشن؛ الطلب بيوصل هنا.') : undefined,
+        title: queueEmptyTitle(view, text),
+        body: view !== 'done' ? text('Trip Managers and places ask from their app; the request lands here.', 'المنظّمين والأماكن بيطلبوا من الأبلكيشن؛ الطلب بيوصل هنا.') : undefined,
       } : null}>
       {entries.map((entry) => entry.kind === 'trip' ? <TripCard key={entry.key} row={entry.trip} canWrite={canWrite} busy={busyKey === entry.key} onGrant={() => { void grantTrip(entry.trip); }} />
         : <PlaceCard key={entry.key} row={entry.place} canWrite={canWrite} busy={busyKey === entry.key}
