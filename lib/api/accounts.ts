@@ -53,6 +53,13 @@ const MESSAGES: Record<string, [string, string]> = {
   REQUEST_DECIDED: ['This request was already decided. Reload.', 'الطلب ده اتقرر فيه بالفعل. حمّل تاني.'],
   NOTHING_TO_ENABLE: ['Choose trips, place or both.', 'اختار الرحلات أو المكان أو الاتنين.'],
   ACCOUNT_NOT_FOUND: ['This account no longer exists.', 'الحساب ده مش موجود.'],
+  EMAIL_TAKEN: ['This email is used by another account.', 'الإيميل ده مستخدم في حساب تاني.'],
+  ACCOUNT_DELETED: ['This account was deleted.', 'الحساب ده اتمسح.'],
+  NOTHING_TO_CHANGE: ['Nothing to change. Edit at least one field.', 'مفيش حاجة تتغير. عدّل حقل على الأقل.'],
+  ACCOUNT_HAS_ACTIVE_TRIPS: ['They have an upcoming trip. Cancel or finish it first.', 'عنده رحلة جاية. ألغِها أو خلّيها تخلص الأول.'],
+  PLACE_ALREADY_OWNED: ['This place already has an owner. Unlink that owner first.', 'المكان ده له مالك خلاص. فك ارتباط المالك الأول.'],
+  USER_ALREADY_LINKED: ['This app account is already linked to an owner.', 'الحساب ده مت ارتباط بمالك بالفعل.'],
+  ACCOUNT_BANNED: ['This account is banned. Unban it first.', 'الحساب ده محظور. ألغِ الحظر الأول.'],
 };
 export function accountError(error: unknown, lang: 'en' | 'ar'): string {
   const known = MESSAGES[(error as { code?: string } | null)?.code ?? ''];

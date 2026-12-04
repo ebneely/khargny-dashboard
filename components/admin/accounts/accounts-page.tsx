@@ -98,6 +98,7 @@ function AccountSheet({ id, canWrite, onClose, onChanged }: { id: string | null;
 
 const AUDIT: Record<string, [string, string]> = {
   options: ['Options changed', 'تغيير الخيارات'], monetize_approve: ['Monetize request approved', 'الموافقة على طلب الكسب'], monetize_decline: ['Monetize request declined', 'رفض طلب الكسب'],
+  edit: ['Details edited', 'تعديل البيانات'], ban: ['Banned', 'حظر'], unban: ['Unbanned', 'إلغاء الحظر'], account_deleted: ['Deleted', 'اتمسح'],
 };
 
 function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetail; canWrite: boolean; refetch: () => Promise<void>; onDeleted: () => void }) {
