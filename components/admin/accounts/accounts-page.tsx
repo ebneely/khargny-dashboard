@@ -92,7 +92,7 @@ function AccountSheet({ id, canWrite, onClose, onChanged }: { id: string | null;
   return <Sheet open={!!id} onOpenChange={(open) => { if (!open) onClose(); }} kind="side" title={account?.name ?? text('Account', 'الحساب')} description={account?.email}>
     {id && resource.loading && !account && <Skeleton lines={6} />}
     {id && resource.error && !account && <ErrorState onRetry={() => { void resource.refetch(); }} message={text('Could not load this account.', 'مقدرناش نحمّل الحساب ده.')} retryLabel={text('Try again', 'جرّب تاني')} />}
-    {account && <Body key={account.id} account={account} canWrite={canWrite} refetch={async () => { await resource.refetch(); onChanged(); }} />}
+    {account && <Body key={account.id} account={account} canWrite={canWrite} refetch={async () => { await resource.refetch(); onChanged(); }} onDeleted={() => { onChanged(); onClose(); }} />}
   </Sheet>;
 }
 
@@ -100,10 +100,31 @@ const AUDIT: Record<string, [string, string]> = {
   options: ['Options changed', 'تغيير الخيارات'], monetize_approve: ['Monetize request approved', 'الموافقة على طلب الكسب'], monetize_decline: ['Monetize request declined', 'رفض طلب الكسب'],
 };
 
-function Body({ account, canWrite, refetch }: { account: AccountDetail; canWrite: boolean; refetch: () => Promise<void> }) {
+function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetail; canWrite: boolean; refetch: () => Promise<void>; onDeleted: () => void }) {
   const { text, lang } = useSubscriberText();
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState('');
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState({ name: account.name, email: account.email, phone: account.phone });
+  const [saving, setSaving] = React.useState(false);
+  const [editError, setEditError] = React.useState('');
+  const changes: { name?: string; email?: string; phone?: string } = {};
+  if (draft.name.trim() !== account.name) changes.name = draft.name.trim();
+  if (draft.email.trim() !== account.email) changes.email = draft.email.trim();
+  if (draft.phone.trim() !== account.phone) changes.phone = draft.phone.trim();
+  const hasChanges = Object.keys(changes).length > 0;
+  const phoneChanged = changes.phone !== undefined;
+  const editValid = (changes.name === undefined || (changes.name.length >= 1 && changes.name.length <= 80))
+    && (changes.email === undefined || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(changes.email))
+    && (changes.phone === undefined || changes.phone.length <= 20);
+  const save = async () => {
+    if (saving || !hasChanges || !editValid) return;
+    setSaving(true); setEditError('');
+    try { await accountsApi.edit(account.id, changes); toast.success(text('Saved.', 'اتحفظ.')); setEditing(false); await refetch(); }
+    catch (caught) { setEditError(accountError(caught, lang)); }
+    finally { setSaving(false); }
+  };
+  const startEdit = () => { setDraft({ name: account.name, email: account.email, phone: account.phone }); setEditError(''); setEditing(true); };
   const flip = async (key: 'canListTrips' | 'canListPlace', value: boolean) => {
     if (busy) return;
     setBusy(key); setError('');
@@ -114,10 +135,28 @@ function Body({ account, canWrite, refetch }: { account: AccountDetail; canWrite
   const a = account.activity;
   const city = a.lastArea ? (lang === 'ar' ? a.lastArea.cityAr ?? a.lastArea.cityEn : a.lastArea.cityEn ?? a.lastArea.cityAr) ?? a.lastArea.region : null;
   return <div className="flex flex-col gap-5 pb-2">
-    <Group title={text('Profile', 'البيانات')}>
-      <Row label={text('Name', 'الاسم')}><span dir="auto">{account.name}</span></Row>
-      <Row label={text('Email', 'الإيميل')}><span dir="ltr">{account.email}</span></Row>
-      <Row label={text('Phone', 'الهاتف')}><span dir="ltr" className="tabular-nums">{account.phone}</span></Row>
+    <Group title={text('Profile', 'البيانات')} action={canWrite && !editing ? <Button variant="soft" size="sm" onClick={startEdit}>{text('Edit', 'تعديل')}</Button> : undefined}>
+      {editing ? <>
+        <Row label={text('Name', 'الاسم')}><Input value={draft.name} maxLength={80} aria-label={text('Name', 'الاسم')} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></Row>
+        <Row label={text('Email', 'الإيميل')}><Input type="email" dir="ltr" value={draft.email} aria-label={text('Email', 'الإيميل')} onChange={(event) => setDraft({ ...draft, email: event.target.value })} /></Row>
+        <Row label={text('Phone', 'الهاتف')}>
+          <span className="flex flex-col gap-1">
+            <Input type="tel" dir="ltr" maxLength={20} className="tabular-nums" value={draft.phone} aria-label={text('Phone', 'الهاتف')} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} />
+            {phoneChanged && <span className="hm-meta">{text('The person will need to confirm the new phone.', 'الشخص هيحتاج يأكد الرقم الجديد.')}</span>}
+          </span>
+        </Row>
+        <Row>
+          <span className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" size="sm" disabled={!hasChanges || !editValid} pending={saving} onClick={() => { void save(); }}>{text('Save', 'احفظ')}</Button>
+            <Button variant="quiet" size="sm" disabled={saving} onClick={() => setEditing(false)}>{text('Cancel', 'إلغاء')}</Button>
+          </span>
+        </Row>
+        {editError && <Row><p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{editError}</p></Row>}
+      </> : <>
+        <Row label={text('Name', 'الاسم')}><span dir="auto">{account.name}</span></Row>
+        <Row label={text('Email', 'الإيميل')}><span dir="ltr">{account.email}</span></Row>
+        <Row label={text('Phone', 'الهاتف')}><span dir="ltr" className="tabular-nums">{account.phone}</span></Row>
+      </>}
       <Row label={text('Joined', 'انضم')}>{dashboardDateTime(account.createdAt, lang)}</Row>
       <Row label={text('Terms accepted', 'وافق على الشروط')}>{account.options.termsAcceptedAt ? `${dashboardDateTime(account.options.termsAcceptedAt, lang)} · ${account.options.termsVersion ?? ''}` : '—'}</Row>
     </Group>

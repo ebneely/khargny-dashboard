@@ -35,6 +35,8 @@ export interface MonetizeRow {
 export const accountsApi = {
   list: (q: string, offset = 0) => adminApi.get<{ items: AccountRow[]; total: number }>(ACCOUNTS_API, { q: q.trim() || undefined, limit: 50, offset }),
   get: (id: string) => adminApi.get<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}`),
+  edit: (id: string, body: { name?: string; email?: string; phone?: string }) =>
+    adminApi.patch<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}`, body),
   setOptions: (id: string, body: { canListTrips?: boolean; canListPlace?: boolean }) =>
     adminApi.patch<{ canListTrips: boolean; canListPlace: boolean }>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/options`, body),
   monetize: (state?: MonetizeState) => adminApi.get<{ items: MonetizeRow[]; pending: number }>(MONETIZE_API, { state }),
