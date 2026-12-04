@@ -34,6 +34,7 @@ export const ownerTabCopy: Record<string, string> = {
   'Owners': 'الملاك',
   'App accounts': 'حسابات التطبيق',
   'No app accounts match this search.': 'لا توجد حسابات تطبيق تطابق هذا البحث.',
+  'Could not load the app accounts. Try again.': 'تعذر تحميل حسابات التطبيق. أعد المحاولة.',
   'Search owners...': 'ابحث عن المالك...',
   'No owners match this search.': 'لا يوجد مالك يطابق هذا البحث.',
   'Link': 'ربط',

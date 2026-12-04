@@ -8,14 +8,14 @@ export const MONETIZE_API = '/v1/admin/monetize-requests';
 export interface AccountRow {
   id: string; name: string; email: string; phone: string; createdAt: string;
   canListTrips: boolean; canListPlace: boolean; devices: number; lastSeenAt: string | null; saved: number;
-  bannedAt: string | null; banReason: string | null;
+  bannedAt: string | null; banReason: string | null; deletedAt: string | null;
 }
 export interface AccountDevice { guestId: string; platform: string | null; firstLinkedAt: string; linkedAt: string; lastSeenAt: string }
 export interface AccountAudit { id: string; action: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null; createdAt: string; adminEmail: string | null }
 export interface AccountDetail {
   id: string; name: string; email: string; phone: string; createdAt: string;
   options: { canListTrips: boolean; canListPlace: boolean; termsAcceptedAt: string | null; termsVersion: string | null };
-  devices: AccountDevice[]; bannedAt: string | null; banReason: string | null;
+  devices: AccountDevice[]; bannedAt: string | null; banReason: string | null; deletedAt: string | null;
   activity: {
     saved: number; placeLikes: number; tripLikes: number; placesViewed: number; sessions: number; searches: number;
     recentSaved: { placeId: string; name: string; slug: string; savedAt: string }[];
@@ -52,7 +52,7 @@ export const accountsApi = {
 };
 
 const MESSAGES: Record<string, [string, string]> = {
-  PHONE_TAKEN: ['This phone already has a subscriber account. Link the user to that subscriber first.', 'الرقم ده عليه حساب مشترك بالفعل. اربط المستخدم بالمشترك الأول.'],
+  PHONE_TAKEN: ['This phone is already used by another owner account.', 'الرقم ده مستخدم في حساب مالك تاني.'],
   REQUEST_DECIDED: ['This request was already decided. Reload.', 'الطلب ده اتقرر فيه بالفعل. حمّل تاني.'],
   NOTHING_TO_ENABLE: ['Choose trips, place or both.', 'اختار الرحلات أو المكان أو الاتنين.'],
   ACCOUNT_NOT_FOUND: ['This account no longer exists.', 'الحساب ده مش موجود.'],
@@ -61,8 +61,14 @@ const MESSAGES: Record<string, [string, string]> = {
   NOTHING_TO_CHANGE: ['Nothing to change. Edit at least one field.', 'مفيش حاجة تتغير. عدّل حقل على الأقل.'],
   ACCOUNT_HAS_ACTIVE_TRIPS: ['They have an upcoming trip. Cancel or finish it first.', 'عنده رحلة جاية. ألغِها أو خلّيها تخلص الأول.'],
   PLACE_ALREADY_OWNED: ['This place already has an owner. Unlink that owner first.', 'المكان ده له مالك خلاص. فك ارتباط المالك الأول.'],
-  USER_ALREADY_LINKED: ['This app account is already linked to an owner.', 'الحساب ده مت ارتباط بمالك بالفعل.'],
+  USER_ALREADY_LINKED: ['This app account is already linked to an owner.', 'الحساب ده مرتبط بمالك تاني بالفعل.'],
   ACCOUNT_BANNED: ['This account is banned. Unban it first.', 'الحساب ده محظور. ألغِ الحظر الأول.'],
+  INVALID_PHONE: ['Enter a valid Egyptian phone number.', 'اكتب رقم موبايل مصري صحيح.'],
+  PHONE_NOT_VERIFIED: ["This person hasn't confirmed their phone yet, so they can't become an owner.", 'الشخص ده لسه ما أكدش رقمه، فمش هينفع بقى مالك.'],
+  SUBSCRIBER_DELETED: ['This subscriber was deleted.', 'المشترك ده اتمسح.'],
+  USER_NOT_FOUND: ['This user no longer exists.', 'المستخدم ده مش موجود.'],
+  PLACE_NOT_FOUND: ['This place no longer exists.', 'المكان ده مش موجود.'],
+  ACCOUNT_ALREADY_EXISTS: ['An account with these details already exists.', 'في حساب بالبيانات دي موجود بالفعل.'],
 };
 export function accountError(error: unknown, lang: 'en' | 'ar'): string {
   const known = MESSAGES[(error as { code?: string } | null)?.code ?? ''];

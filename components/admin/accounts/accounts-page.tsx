@@ -67,7 +67,7 @@ function Item({ row, lang, onOpen }: { row: AccountRow; lang: 'en' | 'ar'; onOpe
     <span className="hm-meta hidden shrink-0 md:inline">{row.lastSeenAt ? dashboardDate(row.lastSeenAt, lang) : '—'}</span>
     {row.canListTrips && <Chip tone="malachite">{text('Trips', 'رحلات')}</Chip>}
     {row.canListPlace && <Chip tone="malachite">{text('Place', 'مكان')}</Chip>}
-    {row.bannedAt && <Chip tone="carnelian">{text('Banned', 'محظور')}</Chip>}
+    {row.deletedAt ? <Chip>{text('Deleted', 'اتمسح')}</Chip> : row.bannedAt && <Chip tone="carnelian">{text('Banned', 'محظور')}</Chip>}
     <span className="sr-only">{text('Open', 'افتح')}</span>
   </button>;
 }
@@ -109,15 +109,18 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
   const [draft, setDraft] = React.useState({ name: account.name, email: account.email, phone: account.phone });
   const [saving, setSaving] = React.useState(false);
   const [editError, setEditError] = React.useState('');
+  const stripPhone = (value: string) => value.replace(/[\s-]/g, '');
+  const phoneValue = draft.phone.trim();
+  // An emptied phone counts as unchanged (never sent); a real change strips spaces and dashes before comparing.
+  const phoneChanged = stripPhone(phoneValue) !== '' && stripPhone(phoneValue) !== stripPhone(account.phone);
   const changes: { name?: string; email?: string; phone?: string } = {};
   if (draft.name.trim() !== account.name) changes.name = draft.name.trim();
-  if (draft.email.trim() !== account.email) changes.email = draft.email.trim();
-  if (draft.phone.trim() !== account.phone) changes.phone = draft.phone.trim();
+  if (draft.email.trim().toLowerCase() !== account.email.trim().toLowerCase()) changes.email = draft.email.trim();
+  if (phoneChanged) changes.phone = phoneValue;
   const hasChanges = Object.keys(changes).length > 0;
-  const phoneChanged = changes.phone !== undefined;
   const editValid = (changes.name === undefined || (changes.name.length >= 1 && changes.name.length <= 80))
     && (changes.email === undefined || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(changes.email))
-    && (changes.phone === undefined || changes.phone.length <= 20);
+    && (!phoneChanged || /^[0-9+\- ]{8,20}$/.test(phoneValue));
   const save = async () => {
     if (saving || !hasChanges || !editValid) return;
     setSaving(true); setEditError('');
@@ -146,7 +149,7 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
   const a = account.activity;
   const city = a.lastArea ? (lang === 'ar' ? a.lastArea.cityAr ?? a.lastArea.cityEn : a.lastArea.cityEn ?? a.lastArea.cityAr) ?? a.lastArea.region : null;
   return <div className="flex flex-col gap-5 pb-2">
-    <Group title={text('Profile', 'البيانات')} action={canWrite && !editing ? <Button variant="soft" size="sm" onClick={startEdit}>{text('Edit', 'تعديل')}</Button> : undefined}>
+    <Group title={text('Profile', 'البيانات')} action={canWrite && !editing && !account.deletedAt ? <Button variant="soft" size="sm" onClick={startEdit}>{text('Edit', 'تعديل')}</Button> : undefined}>
       {editing ? <>
         <Row label={text('Name', 'الاسم')}><Input value={draft.name} maxLength={80} aria-label={text('Name', 'الاسم')} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></Row>
         <Row label={text('Email', 'الإيميل')}><Input type="email" dir="ltr" value={draft.email} aria-label={text('Email', 'الإيميل')} onChange={(event) => setDraft({ ...draft, email: event.target.value })} /></Row>
@@ -184,7 +187,7 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
       {error && <p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{error}</p>}
     </section>
 
-    <Group title={text('Access', 'الوصول')} action={canWrite ? (account.bannedAt
+    <Group title={text('Access', 'الوصول')} action={canWrite && !account.deletedAt ? (account.bannedAt
       ? <Button variant="soft" size="sm" disabled={!!busy} pending={busy === 'unban'} onClick={() => { void unban(); }}>{text('Unban', 'الغي الحظر')}</Button>
       : <Button variant="danger" size="sm" disabled={!!busy} onClick={() => setBanOpen(true)}>{text('Ban account', 'احظر الحساب')}</Button>) : undefined}>
       <Row label={text('Status', 'الحالة')}>
@@ -192,6 +195,7 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
           ? <span className="font-medium">{text(`Banned since ${dashboardDate(account.bannedAt, lang)}`, `محظور من ${dashboardDate(account.bannedAt, lang)}`)}</span>
           : <span className="font-medium">{text('Active', 'نشط')}</span>}
       </Row>
+      {account.deletedAt && <Row label={text('Deleted', 'اتمسح')}>{dashboardDate(account.deletedAt, lang)}</Row>}
       {account.banReason !== null && <Row label={text('Reason', 'السبب')}><span dir="auto">{account.banReason}</span></Row>}
       {accessError && <Row><p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{accessError}</p></Row>}
     </Group>
@@ -219,7 +223,7 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
           {entry.adminEmail && <span className="hm-meta ms-2" dir="ltr">{entry.adminEmail}</span>}</Row>)}
     </Group>
 
-    {canWrite && <Group title={text('Danger zone', 'منطقة الخطر')}>
+    {canWrite && !account.deletedAt && <Group title={text('Danger zone', 'منطقة الخطر')}>
       <Row>
         <span className="flex flex-wrap items-center justify-between gap-2">
           <span className="hm-meta">{text('Same as the person deleting it in the app. Cannot be undone.', 'زي ما الشخص يمسحه في التطبيق. مش بيرجع تاني.')}</span>
@@ -229,10 +233,13 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
     </Group>}
 
     {banOpen && <BanDialog name={account.name} lang={lang} onClose={() => setBanOpen(false)} onConfirm={async (reason) => {
-      await accountsApi.ban(account.id, reason);
-      toast.success(text('Banned.', 'اتحظر.'));
-      setBanOpen(false);
-      await refetch();
+      setBusy('ban');
+      try {
+        await accountsApi.ban(account.id, reason);
+        toast.success(text('Banned.', 'اتحظر.'));
+        setBanOpen(false);
+        await refetch();
+      } finally { setBusy(null); }
     }} />}
     {deleteOpen && <DeleteDialog name={account.name} lang={lang} onClose={() => setDeleteOpen(false)} onConfirm={async () => {
       await accountsApi.remove(account.id);
