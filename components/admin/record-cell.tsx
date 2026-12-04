@@ -6,6 +6,7 @@ import { CalendarDays, Globe, Smartphone, Search, Tag, Route, Receipt, Layers, S
 import { BadgeIcon } from './badge-icon';
 import type { BadgeIconKey } from '@/lib/api/badges';
 import { useOptionalDashboardLang } from '@/lib/dashboard-lang';
+import { frameStyle, type PhotoFocus } from '@/lib/photo-frame';
 
 const recordIcons = {
   badge: { icon: Sparkles, en: 'Badge', ar: 'شارة' },
@@ -36,11 +37,14 @@ export function RecordIconTile({ kind, badgeIcon }: { kind: RecordIcon; badgeIco
   </span>;
 }
 
-export function RecordThumbnail({ src, size = 40 }: { src?: string | null; size?: 40 | 48 }) {
+export function RecordThumbnail({ src, size = 40, focus }: { src?: string | null; size?: 40 | 48; focus?: PhotoFocus }) {
   const [failed, setFailed] = React.useState<string | null>(null);
-  return <Image src={src && failed !== src ? src : '/place-cover-placeholder.svg'} alt="" width={size} height={size}
+  const shown = src && failed !== src;
+  const image = <Image src={shown ? src : '/place-cover-placeholder.svg'} alt="" width={size} height={size}
     loading="lazy" decoding="async" unoptimized className={`${size === 40 ? 'size-10' : 'size-12'} shrink-0 rounded-lg object-cover`}
-    onError={() => setFailed(src ?? null)} />;
+    style={shown ? frameStyle(focus) : undefined} onError={() => setFailed(src ?? null)} />;
+  // Row 11: a framed photo zooms inside its own clipped box; an unframed one renders exactly as before.
+  return shown && focus ? <span className={`${size === 40 ? 'size-10' : 'size-12'} block shrink-0 overflow-hidden rounded-lg`}>{image}</span> : image;
 }
 
 /** A collection's cover: its first places' photos as a 2×2 grid in the same 40px slot. */

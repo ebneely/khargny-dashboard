@@ -124,7 +124,7 @@ export interface MenuItem {
   available: boolean;
   hidden: boolean;
   sortOrder?: number;
-  image?: { url: string; thumb?: string; small?: string; medium?: string } | null;
+  image?: { url: string; thumb?: string; small?: string; medium?: string; /** Row 11: the display frame. */ focus?: { x: number; y: number; zoom: number } | null } | null;
   /** Optional video beside the photo (row 263). */
   video?: { type: 'video'; url: string; posterUrl: string } | null;
   updatedAt?: string;

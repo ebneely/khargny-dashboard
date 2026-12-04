@@ -6,13 +6,14 @@ import { RefreshCw, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useDashboardLang } from '@/lib/dashboard-lang';
+import { frameStyle, type PhotoFocus } from '@/lib/photo-frame';
 
 export function FileUpload({ label, description, onChange, disabled, className, compact = false, thumbnail, ...props }: Omit<React.ComponentProps<'input'>, 'type' | 'className'> & {
   label: string;
   description: string;
   className?: string;
   compact?: boolean;
-  thumbnail?: { src?: string | null; replace?: boolean };
+  thumbnail?: { src?: string | null; replace?: boolean; /** Row 11: the photo's display frame. */ focus?: PhotoFocus };
 }) {
   const { lang } = useDashboardLang();
   const input = React.useRef<HTMLInputElement>(null);
@@ -27,7 +28,7 @@ export function FileUpload({ label, description, onChange, disabled, className, 
     className={thumbnail ? 'group relative size-12 shrink-0 overflow-hidden rounded-lg p-0 active:scale-[0.98]' : `h-auto max-w-full whitespace-normal text-start active:scale-[0.98] ${compact ? 'min-h-8 px-2 text-xs' : 'min-h-8'}`}
     disabled={disabled} onClick={() => input.current?.click()} aria-controls={props.id ?? id} aria-label={thumbnail ? label : undefined} aria-describedby={id + '-help'} title={thumbnail ? label + ' ' + description : undefined}>
     {thumbnail ? <>
-      <Image src={thumbnail.src && thumbnail.src !== failedSource ? thumbnail.src : '/place-cover-placeholder.svg'} alt="" width={48} height={48} unoptimized className="size-full object-cover" onError={() => setFailedSource(thumbnail.src ?? null)} />
+      <Image src={thumbnail.src && thumbnail.src !== failedSource ? thumbnail.src : '/place-cover-placeholder.svg'} alt="" width={48} height={48} unoptimized className="size-full object-cover" style={thumbnail.src && thumbnail.src !== failedSource ? frameStyle(thumbnail.focus) : undefined} onError={() => setFailedSource(thumbnail.src ?? null)} />
       <span className={`absolute bottom-0.5 end-0.5 rounded-full bg-card p-0.5 text-foreground ${thumbnail.replace ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : ''}`}>
         {thumbnail.replace ? <RefreshCw className="size-3" aria-hidden="true" /> : <Upload className="size-3" aria-hidden="true" />}
       </span>

@@ -28,6 +28,7 @@ import { CityRestoreDialog } from '@/components/admin/city-restore-dialog';
 import { CityAreasPicker } from '@/components/admin/city-areas-picker';
 import { CityLiveAreas } from '@/components/admin/city-live-areas';
 import { CityImageUpload } from '@/components/admin/city-image-upload';
+import type { PhotoFocus } from '@/lib/photo-frame';
 import { StatusBadge } from '@/components/admin/subscriber-ui';
 import type { AdminApiError } from '@/lib/api/admin-client';
 import { PageHeader } from '@/components/hallmark/list';
@@ -217,7 +218,7 @@ export default function EditCityPage() {
 
             <div className="space-y-2">
               <Label><DashboardText>Cover photo</DashboardText></Label>
-              <CityImageUpload cityId={id} imageUrl={imageUrl} onChange={(url) => edit('imageUrl', url)} />
+              <CityImageUpload cityId={id} imageUrl={imageUrl} focus={(city as { focus?: PhotoFocus } | null)?.focus ?? null} onChange={(url) => edit('imageUrl', url)} />
             </div>
 
             <div className="space-y-2">

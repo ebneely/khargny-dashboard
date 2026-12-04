@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { adminApi, AdminApiError } from '../admin-client';
 import { videoError, videoForm } from '@/lib/video-upload';
 import { useDashboardLang } from '@/lib/dashboard-lang';
+import type { PhotoFocus } from '@/lib/photo-frame';
 
 // US-admin-MED-001 — a place's image gallery.
 // GET    /v1/admin/media/place/:placeId       -> { images, videos }
@@ -17,6 +18,8 @@ export interface PlaceImage {
   order: number;
   altText: string | null;
   urls?: { thumb?: string; small?: string; medium?: string; large?: string; original?: string };
+  /** Row 11: the display frame, or null when never framed. */
+  focus?: PhotoFocus;
 }
 
 export interface PlaceVideo {

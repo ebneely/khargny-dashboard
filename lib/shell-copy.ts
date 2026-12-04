@@ -7,6 +7,7 @@ export const shellCopy: Record<string, string> = {
   'Owners': 'الملّاك',
   'Plans and prices': 'الباقات والأسعار',
   'Coupons': 'الكوبونات',
+  'Adjust frame': 'اظبط الإطار',
   'Money: Coupons': 'الفلوس: الكوبونات',
   'Live': 'مباشر',
   'Team': 'الفريق',

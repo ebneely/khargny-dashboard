@@ -4,7 +4,10 @@ import { DashboardText, useDashboardCopy } from '@/components/admin/dashboard-te
 import { useState } from 'react';
 import { useDashboardLang } from '@/lib/dashboard-lang';
 import { FileUpload } from '@/components/ui/file-upload';
-import { Trash2, ImageIcon } from 'lucide-react';
+import { Trash2, ImageIcon, Crop } from 'lucide-react';
+import { FrameEditor } from './frame-editor';
+import { framesApi } from '@/lib/api/frames';
+import { frameStyle, type PhotoFocus } from '@/lib/photo-frame';
 import { Button } from '@/components/ui/button';
 import { adminApi, AdminApiError } from '@/lib/api/admin-client';
 
@@ -14,6 +17,8 @@ type CityImageUploadProps = {
   imageUrl: string | null;
   /** Called with the new/removed image URL so the parent can refresh. */
   onChange: (url: string | null) => void;
+  /** Row 11: the cover's display frame as loaded (null = never framed). */
+  focus?: PhotoFocus;
 };
 
 /**
@@ -21,12 +26,17 @@ type CityImageUploadProps = {
  * and remove. The backend transcodes to WebP and resizes; we just show the
  * recommended source dimensions.
  */
-export function CityImageUpload({ cityId, imageUrl, onChange }: CityImageUploadProps) {
+export function CityImageUpload({ cityId, imageUrl, onChange, focus = null }: CityImageUploadProps) {
   const controlCopy = useDashboardCopy();
   const { lang } = useDashboardLang();
   const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(false);
+  const [framing, setFraming] = useState(false);
+  // The frame saved here, kept locally so the page's unsaved field edits are never refetched away.
+  // A new upload or a removal starts unframed (the backend clears the frame with the file).
+  const [savedFocus, setSavedFocus] = useState<{ url: string | null; focus: PhotoFocus } | null>(null);
+  const shownFocus = savedFocus && savedFocus.url === imageUrl ? savedFocus.focus : focus;
   const busy = percent !== null;
 
   const upload = async (file: File) => {
@@ -40,6 +50,7 @@ export function CityImageUpload({ cityId, imageUrl, onChange }: CityImageUploadP
         form,
         (p) => setPercent(p),
       );
+      setSavedFocus({ url: res?.imageUrl ?? null, focus: null });
       onChange(res?.imageUrl ?? null);
     } catch (e) {
       setError(e instanceof AdminApiError ? e.message : 'Upload failed. Try again.');
@@ -69,6 +80,7 @@ export function CityImageUpload({ cityId, imageUrl, onChange }: CityImageUploadP
               src={imageUrl}
               alt="City cover"
               className="h-full w-full cursor-zoom-in object-cover"
+              style={frameStyle(shownFocus)}
               onClick={() => setPreview(true)}
             />
           ) : (
@@ -98,9 +110,14 @@ export function CityImageUpload({ cityId, imageUrl, onChange }: CityImageUploadP
             />
           {busy && <p role="status" className="text-sm">{lang === 'ar' ? 'جارٍ الرفع' : 'Uploading'} {percent}%</p>}
           {imageUrl && !busy && (
-            <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-[var(--error)]" onClick={remove}>
-              <Trash2 className="h-4 w-4" /> <DashboardText>Remove</DashboardText>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={() => setFraming(true)}>
+                <Crop className="h-4 w-4" /> <DashboardText>Adjust frame</DashboardText>
+              </Button>
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-[var(--error)]" onClick={remove}>
+                <Trash2 className="h-4 w-4" /> <DashboardText>Remove</DashboardText>
+              </Button>
+            </div>
           )}
           <p className="text-xs text-muted-foreground">
             <DashboardText>Recommended 1200×800 (3:2), min 800×600. 16:9 also works. Auto-optimized to WebP.</DashboardText>
@@ -109,6 +126,9 @@ export function CityImageUpload({ cityId, imageUrl, onChange }: CityImageUploadP
       </div>
 
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+
+      <FrameEditor open={framing} src={imageUrl} focus={shownFocus} onClose={() => setFraming(false)}
+        onSave={async (next) => { await framesApi.cityCover(cityId, next); setSavedFocus({ url: imageUrl, focus: next }); }} />
 
       {preview && imageUrl && (
         <div

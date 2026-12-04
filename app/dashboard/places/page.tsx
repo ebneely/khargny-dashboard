@@ -11,6 +11,7 @@ import { DashboardText } from '@/components/admin/dashboard-text';
 import { Pager } from '@/components/admin/pager';
 import { PlaceOwnerFilter } from '@/components/admin/place-owner-filter';
 import { useState } from 'react';
+import { frameStyle, type PhotoFocus } from '@/lib/photo-frame';
 import Image from 'next/image';
 import Link from '@/components/lang-link';
 import { useSearchParams, usePathname } from 'next/navigation';
@@ -80,10 +81,11 @@ const STATUS_TONE: Record<string, Tone> = { live: 'malachite', paused: 'amber', 
 const STATUS_TEXT: Record<string, string> = { malachite: 'text-malachite', amber: 'text-amber', basalt: 'text-basalt', carnelian: 'text-carnelian' };
 
 /** The 32 px photo with the photo count as a small badge on its corner (0 shows too: a place with none needs one). */
-function PlacePhoto({ src, count, label }: { src: string | null; count: number | null | undefined; label: string }) {
+function PlacePhoto({ src, count, label, focus }: { src: string | null; count: number | null | undefined; label: string; focus?: PhotoFocus }) {
   const [failed, setFailed] = useState<string | null>(null);
   return <span className="relative inline-flex size-8 shrink-0">
-    <Image src={src && failed !== src ? src : '/place-cover-placeholder.svg'} alt="" width={32} height={32} loading="lazy" decoding="async" unoptimized className="size-8 rounded-lg object-cover" onError={() => setFailed(src ?? null)} />
+    {/* Row 11: a framed cover zooms inside its own clipped box; an unframed one renders exactly as before. */}
+    <span className={focus && src && failed !== src ? 'block size-8 overflow-hidden rounded-lg' : 'contents'}><Image src={src && failed !== src ? src : '/place-cover-placeholder.svg'} alt="" width={32} height={32} loading="lazy" decoding="async" unoptimized className="size-8 rounded-lg object-cover" style={src && failed !== src ? frameStyle(focus) : undefined} onError={() => setFailed(src ?? null)} /></span>
     <span className="absolute -bottom-1 -end-1.5 grid min-w-4 place-items-center rounded-full bg-content px-1 text-[0.625rem] font-semibold leading-4 tabular-nums text-hm-secondary shadow-[0_0_0_1px_var(--line)]" title={label}><span className="sr-only">{label}</span><span aria-hidden>{count ?? 0}</span></span>
   </span>;
 }
@@ -271,7 +273,7 @@ export default function PlacesPage() {
                       <div data-place-field="identity" className="flex min-w-0 flex-1 items-center gap-2.5">
                         {canWrite && <Checkbox label={<span className="sr-only">{`${copy('Select place')}: ${name}`}</span>} checked={selected.some(row => row.id === place.id)} disabled={bulkBusy || isLoading || isError || selected.length >= 100 && !selected.some(row => row.id === place.id)} onChange={(checked) => select(place, checked)} />}
                         <Link href={`/dashboard/places/${place.id}`} onClick={(event) => { if (wide && !event.metaKey && !event.ctrlKey && !event.shiftKey) { event.preventDefault(); setOpenedId(place.id); } }} className="flex min-w-0 flex-1 items-center gap-2.5" data-trace-id={`place-list-name-${place.id}`}>
-                          <PlacePhoto src={placeCover(place)} count={place._count?.images} label={`${copy('Photos')}: ${place._count?.images ?? 0}`} />
+                          <PlacePhoto src={placeCover(place)} focus={(place as { focus?: PhotoFocus }).focus ?? null} count={place._count?.images} label={`${copy('Photos')}: ${place._count?.images ?? 0}`} />
                           <span className="min-w-0 flex-1 leading-4">
                             <span className="block truncate font-semibold" title={name}>{name}</span>
                             {second && <span lang={lang === 'ar' ? 'en' : 'ar'} dir="auto" style={{ textAlign: lang === 'ar' ? 'right' : 'left' }} className="hidden truncate text-meta text-hm-secondary lg:block" title={second}>{second}</span>}

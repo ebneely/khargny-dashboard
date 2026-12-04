@@ -19,7 +19,7 @@ import { useFormChanges } from '@/lib/use-form-changes';
 import { useParams } from 'next/navigation';
 import { useRouter } from '@/lib/dash-router';
 import Link from '@/components/lang-link';
-import { X, Trash2, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
+import { X, Trash2, ChevronLeft, ChevronRight, ArrowLeft, Crop } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -51,7 +51,10 @@ import { PlaceEventsTab } from '@/components/admin/place-events-tab';
 import { HoursEditor } from '@/components/admin/hours-editor';
 import { RegionPicker } from '@/components/region-picker';
 import { findCity } from '@/lib/egypt-regions';
-import { usePlaceMedia } from '@/lib/api/hooks/use-place-media';
+import { usePlaceMedia, type PlaceImage } from '@/lib/api/hooks/use-place-media';
+import { FrameEditor } from '@/components/admin/frame-editor';
+import { framesApi } from '@/lib/api/frames';
+import { frameStyle } from '@/lib/photo-frame';
 import type { AdminCity, AdminCategory, AdminOptions } from '@/lib/api/types';
 
 export default function EditPlacePage() {
@@ -89,6 +92,7 @@ function EditPlaceContent() {
   const [mediaError, setMediaError] = useState('');
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [framing, setFraming] = useState<PlaceImage | null>(null);
   const [cities, setCities] = useState<AdminCity[]>([]);
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [error, setError] = useState('');
@@ -798,6 +802,7 @@ function EditPlaceContent() {
                     src={img.urls?.thumb || img.urls?.small || img.url}
                     alt={img.altText || 'Place photo'}
                     className="aspect-square w-full cursor-zoom-in object-cover"
+                    style={frameStyle(img.focus)}
                     onClick={() => setPreview(img.urls?.large || img.urls?.medium || img.url)}
                   />
                   {/* The place cover is its own thing, separate from the per-city cover photo:
@@ -814,7 +819,7 @@ function EditPlaceContent() {
                     </span>
                   )}
                   {!isSoftDeleted && (
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/50 p-1 opacity-0 transition-opacity group-hover:opacity-100">
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/50 p-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                       <div className="flex gap-1">
                         <Button
                           type="button" variant="ghost" size="icon-sm"
@@ -850,6 +855,15 @@ function EditPlaceContent() {
                           <DashboardText>Set cover</DashboardText>
                         </Button>
                       )}
+                      <Button
+                        type="button" variant="ghost" size="icon-sm"
+                        aria-label={controlCopy("Adjust frame")} title={controlCopy("Adjust frame")} disabled={media.busy}
+                        onClick={() => setFraming(img)}
+                        data-trace-id={`place-media-frame-${img.id}`}
+                        className="text-white hover:text-white"
+                      >
+                        <Crop className="h-4 w-4" />
+                      </Button>
                       <Button
                         type="button" variant="ghost" size="icon-sm"
                         aria-label={controlCopy("Delete photo")} disabled={media.busy}
@@ -941,6 +955,8 @@ function EditPlaceContent() {
           </div>
         </CardContent>
       </Card>
+      <FrameEditor open={Boolean(framing)} src={framing ? framing.urls?.large || framing.urls?.medium || framing.url : null} focus={framing?.focus ?? null}
+        onSave={async (focus) => { await framesApi.placePhoto(framing!.id, focus); await media.refetch(); }} onClose={() => setFraming(null)} />
         </TabsContent>
         <UrlTabsContent value="events" lazy><PlaceEventsTab placeId={id} canWrite={!readOnly && !isSoftDeleted} /></UrlTabsContent>
         <UrlTabsContent value="menu" lazy><PlaceMenuTab placeId={id} disabled={isSoftDeleted} /></UrlTabsContent>
