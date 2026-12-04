@@ -1,0 +1,14 @@
+# Napkin: khargny dashboard
+
+## Build and run
+- 2026-12-04: Turbopack `next build` panics "Symlink node_modules points out of the filesystem root" when node_modules is a junction to another worktree. Do instead: `npx next build --webpack` for checks, or add an uncommitted `turbopack: { root: '<worktrees dir>' }` for a Turbopack build and remove it after.
+- 2026-12-04: `next start -H 127.0.0.1` makes the proxy's /ar rewrite go to `localhost`, which Next treats as an external proxy, so `x-dash-lang` is lost and /ar renders English. Do instead: start without `-H` (or `HOSTNAME`), then check `<html lang="ar" dir="rtl">` with curl.
+
+## Tests
+- 2026-12-04: Vitest has no `@/` alias, so importing `admin-client` fails on `@/lib/config`. Do instead: `vi.mock('./admin-client')` and read error codes by shape (`.code`), not `instanceof`.
+
+## Lint
+- 2026-12-04: `react-hooks/set-state-in-effect` rejects resetting state in an effect when a sheet opens. Do instead: use the render-time previous-value pattern (`if (shown !== open) { setShown(open); ... }`) or store results keyed by the query.
+
+## Shots
+- 2026-12-04: kit search inputs have role `searchbox`, not `textbox`. Do instead: `getByRole('searchbox', { name })`.
