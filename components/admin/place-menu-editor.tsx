@@ -81,12 +81,14 @@ export function PlaceMenuEditor({ placeId, canWrite: mayWrite, onChanged, primar
   const itemForm = (item?: MenuItem, sectionId?: string | null, imageId?: string) => setAction({ title: item ? text('Edit item', 'تعديل الصنف') : text('Add item', 'إضافة صنف'), fields: [
     { name: 'nameAr', label: text('Arabic name', 'الاسم بالعربية'), value: item?.nameAr ?? '', required: true, placeholder: text('e.g. Sunset boat trip or Turkish coffee', 'مثلاً: رحلة قارب عند الغروب أو قهوة تركية') },
     { name: 'nameEn', label: text('English name', 'الاسم بالإنجليزية'), value: item?.nameEn ?? '', required: true, placeholder: 'e.g. Sunset boat trip or Turkish coffee' },
+    // Mandatory now (row 7): the backend refuses an item without a description; it is sent trimmed, never null.
+    { name: 'description', label: text('Description', 'الوصف'), type: 'textarea', value: item?.description ?? '', required: true },
     { name: 'price', label: text('Price (EGP)', 'السعر (جنيه)'), type: 'money', value: item?.price ?? '', required: true },
     { name: 'sectionId', label: text('Service', 'الخدمة'), type: 'select', required: true, value: item?.sectionId ?? sectionId ?? '', options: (menu.data?.sections ?? []).map((entry) => ({ value: entry.id, label: pick(entry.nameAr, entry.nameEn) })) },
     { name: 'available', label: text('Available', 'متاح'), type: 'checkbox', value: item?.available ?? true },
     { name: 'hidden', label: text('Hidden from public pricing', 'مخفي من الأسعار العامة'), type: 'checkbox', value: item?.hidden ?? false },
   ], submit: async (values, idempotencyKey) => {
-    const body = { ...values, ...(imageId ? { imageId } : {}) };
+    const body = { ...values, description: String(values.description ?? '').trim(), ...(imageId ? { imageId } : {}) };
     await mutate(() => item ? adminApi.patch<MenuItem>(`/v1/admin/menu/items/${item.id}`, body) : adminApi.post<MenuItem>(`${base}/menu/items`, body, { headers: { 'Idempotency-Key': idempotencyKey } }));
   } });
   const putVideo = async (item: MenuItem, file: File | undefined) => {

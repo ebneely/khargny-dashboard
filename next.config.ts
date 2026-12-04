@@ -68,7 +68,7 @@ const securityHeaders = [
 // in English and in Arabic (/ar). Specific rules first: Next uses the first match.
 type Move = [from: string, to: string, query?: { key: string; value?: string }];
 const MOVES: Move[] = [
-  ["/dashboard/subscribers", "/dashboard/inbox?queue=renewals", { key: "tab", value: "renewals" }],
+  ["/dashboard/subscribers", "/dashboard/applications?kind=renewals", { key: "tab", value: "renewals" }],
   ["/dashboard/subscribers", "/dashboard/money/plans", { key: "tab", value: "settings" }],
   ["/dashboard/subscribers/:path*", "/dashboard/money/owners/:path*"],
   ["/dashboard/subscribers", "/dashboard/money/owners"],

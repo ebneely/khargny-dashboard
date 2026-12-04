@@ -1,5 +1,10 @@
 'use client';
 
+// The review queues the Applications desk opens (b43 W17): the queue code that lived in
+// inbox-page.tsx moved here unchanged — Corrections, Reports, Owner requests and Places without
+// hours, with the pieces they share (InboxList, useInboxKeys, correctionDialogs, KIND_LABELS).
+// No function exists twice: the Applications rail renders these; the temporary Inbox page
+// (until its notifications job) imports them too.
 import * as React from 'react';
 import Link from '@/components/lang-link';
 import { Check, X } from 'lucide-react';
@@ -7,89 +12,20 @@ import { toast } from 'sonner';
 import { Button as KitButton, buttonClass } from '@/components/hallmark/button';
 import { Chip } from '@/components/hallmark/chip';
 import { EmptyState, ErrorState } from '@/components/hallmark/feedback';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from '@/lib/dash-router';
-import { QUEUES, useShellInboxCounts } from './dashboard-shell';
 import { useDashboardCopy } from './dashboard-text';
-import { Age, CARD_GRID, CardHead, CardMeta, KitActionDialog, QueueCard, SkeletonCards } from './inbox-cards';
-import { LoadingState, useSubscriberText, type ActionSpec } from './subscriber-ui';
+import { Age, CARD_GRID, CardHead, CardMeta, DecidedMeta, KitActionDialog, OutcomeChip, QueueCard, QueueViewSegmented, SkeletonCards } from './inbox-cards';
+import { useSubscriberText, type ActionSpec } from './subscriber-ui';
 import { AdminApiError } from '@/lib/api/admin-client';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { applyCorrection, closeReport, loadInbox, rejectCorrection, replyOwnerRequest, type AppReportRow, type CorrectionRow, type InboxPage, type NoHoursRow } from '@/lib/api/inbox';
 import { loadSubmissions, type SubmissionRow } from '@/lib/api/submissions';
+import { rowWaiting, type QueueView } from '@/lib/queue-view';
 import { SubmissionValue } from './submission-value';
 import { SubmissionMedia } from './submission-media';
 import { deviceText } from './submissions-page';
-import { PendingPhotos } from './subscriber-photos';
-import { PendingVideos } from './subscriber-videos';
-import { CompleteToPublish, MissingCheck } from './complete-to-publish';
-import { HostPapers, TripReports } from './inbox-marketplace';
-import { RenewalsPage } from './renewals-page';
-import { OwnerEvents } from './inbox-owner-events';
-import { ContactMessages } from './inbox-messages';
-import { ScanRequests } from './inbox-scan-requests';
-import { ReviewReports } from './inbox-review-reports';
-import { PageHeader } from '@/components/hallmark/list';
-
-export function InboxPage({ canWrite }: { canWrite: boolean }) {
-  return <React.Suspense fallback={<LoadingState />}><InboxContent canWrite={canWrite} /></React.Suspense>;
-}
-
-/**
- * Queues with their counts on the side, the chosen queue beside them (DIRECTION section 1).
- * J/K move between items, A applies or approves, R rejects; ?run=1 walks every queue in turn.
- */
-function InboxContent({ canWrite }: { canWrite: boolean }) {
-  const copy = useDashboardCopy();
-  const params = useSearchParams();
-  const router = useRouter();
-  const counts = useShellInboxCounts();
-  const waiting = QUEUES.filter((entry) => entry.id !== 'no-hours' && (counts?.[entry.count] ?? 0) > 0);
-  const asked = params.get('queue') ?? params.get('tab');
-  const run = params.get('run') === '1';
-  const queue = QUEUES.find((entry) => entry.id === asked)?.id ?? waiting[0]?.id ?? 'corrections';
-  const open = (id: string, keepRun = run) => router.replace(`/dashboard/inbox?queue=${id}${keepRun ? '&run=1' : ''}`);
-  const order = (id: string) => QUEUES.findIndex((entry) => entry.id === id);
-  const nextQueue = waiting.find((entry) => order(entry.id) > order(queue)) ?? waiting.find((entry) => entry.id !== queue);
-  const content = React.useRef<HTMLDivElement>(null);
-  useInboxKeys(content);
-  const item = (entry: (typeof QUEUES)[number]) => <button key={entry.id} type="button" data-ro-allow="true" aria-current={entry.id === queue ? 'page' : undefined} onClick={() => open(entry.id)}
-    className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-start text-sm lg:w-full ${entry.id === queue ? 'bg-brand-50 font-medium text-primary' : 'text-foreground hover:bg-muted'}`}>
-    <span className="min-w-0 flex-1 truncate">{copy(entry.label)}</span><span className="tabular-nums text-xs font-semibold">{counts?.[entry.count] || ''}{entry.id === 'owner-events' && counts?.owner_events_more ? '+' : ''}</span></button>;
-  const empty = counts !== null && (counts[QUEUES.find((entry) => entry.id === queue)!.count] ?? 0) === 0;
-  return <div className="min-w-0 space-y-5">
-    <PageHeader title={copy('Inbox')} sub={<>{copy('Everything waiting on a person, oldest first.')} <span className="hidden lg:inline">{copy('Keys: J and K move, A applies, R rejects.')}</span></>} />
-    {run && <div className="flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 px-4 py-2.5 text-sm" role="status"><span className="font-medium text-primary">{copy('Working through everything that waits, queue by queue.')}</span><span className="flex-1" />{nextQueue && <KitButton size="sm" variant="soft" className="bg-content" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next queue')}: {copy(nextQueue.label)}</KitButton>}<KitButton size="sm" variant="quiet" data-ro-allow="true" onClick={() => open(queue, false)}>{copy('Stop')}</KitButton></div>}
-    <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)]">
-      <nav aria-label={copy('Inbox lists')} className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:block lg:space-y-0.5 lg:self-start lg:rounded-2xl lg:bg-card lg:p-2 lg:shadow-sm">
-        <p className="hidden px-2.5 pt-1 pb-1.5 text-xs text-muted-foreground lg:block">{copy('Waiting on you')}</p>
-        {QUEUES.filter((entry) => entry.id !== 'no-hours').map(item)}
-        <p className="hidden px-2.5 pt-3 pb-1.5 text-xs text-muted-foreground lg:block">{copy('When you have time')}</p>
-        {QUEUES.filter((entry) => entry.id === 'no-hours').map(item)}
-      </nav>
-      <div ref={content} className="min-w-0 space-y-4">
-        {queue === 'corrections' && <Corrections canWrite={canWrite} />}
-        {queue === 'reports' && <Reports canWrite={canWrite} />}
-        {queue === 'messages' && <ContactMessages canWrite={canWrite} />}
-        {queue === 'renewals' && <RenewalsPage canWrite={canWrite} />}
-        {queue === 'complete-to-publish' && <CompleteToPublish />}
-        {queue === 'missing-price' && <MissingCheck check="price" />}
-        {queue === 'no-hours' && <PlacesWithoutHours />}
-        {queue === 'owner-requests' && <OwnerRequests canWrite={canWrite} />}
-        {queue === 'owner-events' && <OwnerEvents canWrite={canWrite} />}
-        {queue === 'photos' && <><PendingPhotos canWrite={canWrite} /><PendingVideos canWrite={canWrite} /></>}
-        {queue === 'lister-documents' && <HostPapers />}
-        {queue === 'trip-reports' && <TripReports />}
-        {queue === 'scan-requests' && <ScanRequests canWrite={canWrite} />}
-        {queue === 'review-reports' && <ReviewReports canWrite={canWrite} />}
-        {empty && nextQueue && <KitButton variant="soft" size="sm" data-ro-allow="true" onClick={() => open(nextQueue.id)}>{copy('Next')}: {copy(nextQueue.label)} ({counts?.[nextQueue.count]})</KitButton>}
-      </div>
-    </div>
-  </div>;
-}
 
 /** J/K select the next or previous item in the open queue; A and R press its apply and reject buttons. */
-function useInboxKeys(content: React.RefObject<HTMLDivElement | null>) {
+export function useInboxKeys(content: React.RefObject<HTMLDivElement | null>) {
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -117,8 +53,9 @@ function useInboxKeys(content: React.RefObject<HTMLDivElement | null>) {
  * A list card: skeleton cards, a missing route (backend not deployed yet), an error with Try again,
  * an empty state that teaches the next step, or rows; the count is the server's, shown as a chip.
  * Rows render through `render` in the queue's grid (1 column, 2 from 1280 px, 3 from 1920 px).
+ * `actions` is the header's end edge: the queue's view switch lives there (b43 W21).
  */
-function InboxList<T>({ title, empty, resource, render, more }: { title: string; empty: string; resource: ReturnType<typeof useSubscriberResource<InboxPage<T>>>; render: (rows: T[]) => React.ReactNode; more?: () => void }) {
+export function InboxList<T>({ title, empty, resource, render, more, actions }: { title: string; empty: string; resource: ReturnType<typeof useSubscriberResource<InboxPage<T>>>; render: (rows: T[]) => React.ReactNode; more?: () => void; actions?: React.ReactNode }) {
   const copy = useDashboardCopy();
   const rows = resource.data?.rows ?? [];
   const total = resource.data?.total ?? 0;
@@ -127,6 +64,7 @@ function InboxList<T>({ title, empty, resource, render, more }: { title: string;
     <header className="flex flex-wrap items-center gap-2">
       <h2 className="text-title font-bold">{copy(title)}</h2>
       {total > 0 && <Chip tone="neutral" className="tabular-nums">{total}</Chip>}
+      {actions && <div className="ms-auto flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
     {resource.loading ? <SkeletonCards />
       : status === 404 ? <p className="text-sm text-muted-foreground">{copy('This list is not on the server yet. It fills in here as soon as the backend sends it.')}</p>
@@ -139,10 +77,19 @@ function InboxList<T>({ title, empty, resource, render, more }: { title: string;
 
 export const KIND_LABELS: Record<CorrectionRow['kind'], string> = { hours: 'Hours', location: 'Location', phone: 'Phone', closed: 'Closed for good', photos: 'Photos', prices: 'Prices', name: 'Name', other: 'Something else' };
 const SOURCE_LABELS: Record<CorrectionRow['source'], string> = { visit: 'Was there', staff: 'Works there', online: 'Saw it online' };
+/** The state values a corrections row carries once it is decided (b43 W21). */
+const CORRECTIONS_DONE = ['applied', 'rejected'];
+/** The state values a report row carries once it is closed (b43 W21). */
+const REPORTS_DONE = ['closed'];
+/** The state values an owner request row carries once it is answered (b43 W21). */
+const OWNER_REQUESTS_DONE = ['done', 'declined'];
+
+/** The per-view empty title of the copy-based queues (translated in lib/inbox-copy.ts). */
+const queueEmptyCopy = (view: QueueView) => view === 'waiting' ? 'Nothing waiting.' : view === 'done' ? 'Nothing decided yet.' : 'Nothing here yet.';
 
 /**
- * The Apply and Reject dialogs of one customer correction. The Inbox and a place's Quality tab open
- * the same ones, on the same rows. `name` (the Inbox passes the place's name) only makes the success
+ * The Apply and Reject dialogs of one customer correction. The review desk and a place's Quality tab open
+ * the same ones, on the same rows. `name` (the desk passes the place's name) only makes the success
  * toast name the place; without it the words are exactly as before.
  */
 export function correctionDialogs(copy: (value: string) => string, id: string, refetch: () => Promise<unknown>, name?: string): { apply: ActionSpec; reject: ActionSpec } {
@@ -166,11 +113,11 @@ export function correctionDialogs(copy: (value: string) => string, id: string, r
   };
 }
 
-function Corrections({ canWrite }: { canWrite: boolean }) {
+export function Corrections({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const copy = useDashboardCopy();
   const { pick } = useSubscriberText();
   const [pages, setPages] = React.useState(1);
-  const load = React.useCallback(() => loadInbox<CorrectionRow>('corrections', pages), [pages]);
+  const load = React.useCallback(() => loadInbox<CorrectionRow>('corrections', pages, view), [pages, view]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
   // The pressed queue's Apply pill stays busy while its dialog talks to the server.
@@ -178,17 +125,20 @@ function Corrections({ canWrite }: { canWrite: boolean }) {
   const decide = (row: CorrectionRow, spec: ActionSpec) => setAction({ ...spec, submit: async (values, key) => { setSavingId(row.id); try { await spec.submit(values, key); } finally { setSavingId(null); } } });
   const dialogs = (row: CorrectionRow) => correctionDialogs(copy, row.id, resource.refetch, pick(row.placeName ?? '', row.placeNameEn ?? null) || copy('Place'));
   return <>
-    <InboxList title="Corrections" empty="No corrections waiting. New ones land here." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
+    <InboxList title="Corrections" empty={queueEmptyCopy(view)} actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />} resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
       const place = pick(row.placeName ?? '', row.placeNameEn ?? null) || copy('Place');
       const busy = savingId === row.id;
-      return <QueueCard key={row.id} className="space-y-3">
+      // A decided row is history: its outcome chip, the decided date and the reply, and no buttons.
+      const done = !rowWaiting(row.status, CORRECTIONS_DONE);
+      return <QueueCard key={row.id} className="space-y-3" keyboard={!done}>
         <CardHead
           name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.placeId}`}>{place}</Link>}
           chips={<>
+            {done && <OutcomeChip state={row.status} />}
             <Chip tone="lapis">{copy(KIND_LABELS[row.kind] ?? 'Something else')}</Chip>
             {(row.placeOpen ?? 1) > 1 && <Chip tone="neutral" className="tabular-nums">{row.placeOpen} {copy('open corrections')}</Chip>}
           </>}
-          actions={canWrite && <>
+          actions={canWrite && !done && <>
             <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => decide(row, dialogs(row).apply)}>{copy('Apply')}</KitButton>
             <KitButton variant="soft" size="sm" data-key="r" icon={<X aria-hidden />} disabled={busy} onClick={() => decide(row, dialogs(row).reject)}>{copy('Reject')}</KitButton>
           </>}
@@ -209,6 +159,7 @@ function Corrections({ canWrite }: { canWrite: boolean }) {
           {row.reporter && <Chip tone="neutral" className="tabular-nums">{copy('{sent} sent · {applied} applied · {rejected} rejected').replace('{sent}', String(row.reporter.total)).replace('{applied}', String(row.reporter.applied)).replace('{rejected}', String(row.reporter.rejected))}</Chip>}
           <Age createdAt={row.createdAt} />
         </CardMeta>
+        {done && <DecidedMeta decidedAt={row.decidedAt} note={row.reply} />}
       </QueueCard>;
     })} />
     <KitActionDialog action={action} onClose={() => setAction(null)} />
@@ -217,10 +168,10 @@ function Corrections({ canWrite }: { canWrite: boolean }) {
 
 const REPORT_LABELS: Record<AppReportRow['kind'], string> = { bug: 'Something broke', wrong: 'Wrong information', slow: 'Slow', account: 'Saved places', idea: 'An idea', other: 'Something else' };
 
-function Reports({ canWrite }: { canWrite: boolean }) {
+export function Reports({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const copy = useDashboardCopy();
   const [pages, setPages] = React.useState(1);
-  const load = React.useCallback(() => loadInbox<AppReportRow>('reports', pages), [pages]);
+  const load = React.useCallback(() => loadInbox<AppReportRow>('reports', pages, view), [pages, view]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
   const [savingId, setSavingId] = React.useState<string | null>(null);
@@ -239,12 +190,15 @@ function Reports({ canWrite }: { canWrite: boolean }) {
     },
   });
   return <>
-    <InboxList title="Reports" empty="No reports are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
+    <InboxList title="Reports" empty={queueEmptyCopy(view)} actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />} resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
       const busy = savingId === row.id;
-      return <QueueCard key={row.id} className="space-y-3">
+      // A closed report is history: its outcome chip, the decided date and the reply, and no button.
+      const done = !rowWaiting(row.status, REPORTS_DONE);
+      return <QueueCard key={row.id} className="space-y-3" keyboard={!done}>
         <CardHead
           name={copy(REPORT_LABELS[row.kind] ?? 'Something else')}
-          actions={canWrite && <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => close(row)}>{copy('Close')}</KitButton>}
+          chips={done && <OutcomeChip state={row.status} />}
+          actions={canWrite && !done && <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => close(row)}>{copy('Close')}</KitButton>}
         />
         <p dir="auto" className="hm-msg text-body text-hm-secondary">{row.text}</p>
         <SubmissionMedia media={row.media ?? []} photoUrl={row.photoUrl} />
@@ -252,13 +206,14 @@ function Reports({ canWrite }: { canWrite: boolean }) {
           <Age createdAt={row.createdAt} />
           {deviceText(row.device) && <Chip tone="basalt"><span dir="ltr">{deviceText(row.device)}</span></Chip>}
         </CardMeta>
+        {done && <DecidedMeta decidedAt={row.decidedAt} note={row.reply} />}
       </QueueCard>;
     })} />
     <KitActionDialog action={action} onClose={() => setAction(null)} />
   </>;
 }
 
-function PlacesWithoutHours() {
+export function PlacesWithoutHours() {
   const copy = useDashboardCopy();
   const { pick } = useSubscriberText();
   const [pages, setPages] = React.useState(1);
@@ -276,11 +231,13 @@ function PlacesWithoutHours() {
 
 const REQUEST_LABELS: Record<'category' | 'location' | 'city' | 'other', string> = { category: 'Change the activity', location: 'Move the pin', city: 'Change the city', other: 'Something else' };
 
-function OwnerRequests({ canWrite }: { canWrite: boolean }) {
+export function OwnerRequests({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const copy = useDashboardCopy();
   const { pick } = useSubscriberText();
   const [pages, setPages] = React.useState(1);
-  const load = React.useCallback(() => loadSubmissions({ type: 'owner_request', status: 'open', sort: 'oldest' }, pages, 100), [pages]);
+  // /admin/submissions has no `view` (the backend refuses unknown params): the view maps to its own status filter;
+  // waiting oldest first as today, done and all newest first.
+  const load = React.useCallback(() => loadSubmissions(view === 'done' ? { type: 'owner_request' as const, status: 'closed' as const } : view === 'all' ? { type: 'owner_request' as const } : { type: 'owner_request' as const, status: 'open' as const, sort: 'oldest' as const }, pages, 100), [view, pages]);
   const resource = useSubscriberResource(load);
   const [action, setAction] = React.useState<ActionSpec | null>(null);
   const [savingId, setSavingId] = React.useState<string | null>(null);
@@ -296,19 +253,25 @@ function OwnerRequests({ canWrite }: { canWrite: boolean }) {
     },
   });
   return <>
-    <InboxList title="Owner requests" empty="No owner requests are waiting." resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
+    <InboxList title="Owner requests" empty={queueEmptyCopy(view)} actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />} resource={resource} more={() => setPages(pages + 1)} render={(rows) => rows.map((row) => {
       const busy = savingId === row.id;
-      return <QueueCard key={row.id} className="space-y-3">
+      // An answered request is history: its outcome chip, the decided date and the reply, and no buttons.
+      const done = row.waiting === false || !rowWaiting(row.status, OWNER_REQUESTS_DONE);
+      return <QueueCard key={row.id} className="space-y-3" keyboard={!done}>
         <CardHead
           name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.placeId}`}>{pick(row.placeName ?? '', row.placeNameEn) || copy('Open the place')}</Link>}
-          chips={<Chip tone="amethyst">{copy(REQUEST_LABELS[row.kind as keyof typeof REQUEST_LABELS] ?? 'Something else')}</Chip>}
-          actions={canWrite && <>
+          chips={<>
+            {done && <OutcomeChip state={row.status} />}
+            <Chip tone="amethyst">{copy(REQUEST_LABELS[row.kind as keyof typeof REQUEST_LABELS] ?? 'Something else')}</Chip>
+          </>}
+          actions={canWrite && !done && <>
             <KitButton variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => reply(row, 'done')}>{copy('Done')}</KitButton>
             <KitButton variant="soft" size="sm" data-key="r" icon={<X aria-hidden />} disabled={busy} onClick={() => reply(row, 'declined')}>{copy('Decline')}</KitButton>
           </>}
         />
         <p dir="auto" className="hm-msg text-body text-hm-secondary">{row.detail.message}</p>
         <Age createdAt={row.createdAt} />
+        {done && <DecidedMeta decidedAt={row.decidedAt} note={row.reply} />}
       </QueueCard>;
     })} />
     <KitActionDialog action={action} onClose={() => setAction(null)} />

@@ -21,6 +21,7 @@ import { systemCopy } from '@/lib/system-copy';
 import { placeSeoCopy } from '@/lib/place-seo-copy';
 import { ownerTabCopy } from '@/lib/owner-tab-copy';
 import { hallmarkCopy } from '@/lib/hallmark-copy';
+import { applicationsCopy } from '@/lib/applications-copy';
 
 const round7RenewalsCopy: Record<string, string> = {
   'Renewals': 'التجديدات',
@@ -764,6 +765,7 @@ export const dashboardCopy: Record<string, string> = {
   "View": "عرض",
 };
 
+Object.assign(dashboardCopy, applicationsCopy);
 Object.assign(dashboardCopy, adsLiveCopy);
 Object.assign(dashboardCopy, round8Copy);
 Object.assign(dashboardCopy, inboxCopy);

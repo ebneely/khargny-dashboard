@@ -9,7 +9,7 @@
 export const HOME_SECTION_IDS = ['stories', 'takeme', 'near', 'earned', 'collections', 'social'] as const;
 export type HomeSectionId = (typeof HOME_SECTION_IDS)[number];
 
-export const FEATURE_IDS = ['rising', 'marketplace', 'onboarding'] as const;
+export const FEATURE_IDS = ['rising', 'marketplace', 'onboarding', 'webTripManager', 'webPlaceManager'] as const;
 export type FeatureId = (typeof FEATURE_IDS)[number];
 
 export interface AppConfig {
@@ -25,7 +25,7 @@ export interface AppConfig {
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
   home: { sections: [...HOME_SECTION_IDS] },
-  features: { rising: true, marketplace: true, onboarding: true },
+  features: { rising: true, marketplace: true, onboarding: true, webTripManager: false, webPlaceManager: false },
   reviewPrompt: { enabled: true, afterActions: 3, cooldownDays: 90 },
   copy: {},
 };
@@ -81,6 +81,9 @@ export function normaliseAppConfig(saved: unknown): AppConfig {
       rising: flag('rising'),
       marketplace: flag('marketplace'),
       onboarding: flag('onboarding'),
+      // W29 keeps both off by default, and an older backend does not send them: missing = false.
+      webTripManager: flag('webTripManager'),
+      webPlaceManager: flag('webPlaceManager'),
     },
     reviewPrompt: {
       enabled: typeof review.enabled === 'boolean' ? review.enabled : DEFAULT_APP_CONFIG.reviewPrompt.enabled,

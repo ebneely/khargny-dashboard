@@ -9,10 +9,10 @@ import { Button } from '@/components/hallmark/button';
 import { Chip } from '@/components/hallmark/chip';
 import { Switch } from '@/components/hallmark/controls';
 import { EmptyState, ErrorState, Skeleton } from '@/components/hallmark/feedback';
-import { Input } from '@/components/hallmark/fields';
+import { Input, Field, TextArea } from '@/components/hallmark/fields';
 import { Group, PageHeader, Row } from '@/components/hallmark/list';
 import { Sheet } from '@/components/hallmark/sheet';
-import { accountError, accountsApi, type AccountDetail, type AccountRow } from '@/lib/api/accounts';
+import { accountError, accountsApi, type AccountDetail, type AccountRow, type OwnerWithoutSignIn } from '@/lib/api/accounts';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { dashboardDate, dashboardDateTime } from '@/lib/dashboard-date';
 import { useSubscriberText } from '../subscriber-ui';
@@ -26,7 +26,11 @@ export function AccountsPage({ canWrite }: { canWrite: boolean }) {
   React.useEffect(() => { const timer = window.setTimeout(() => setQuery(search), 300); return () => window.clearTimeout(timer); }, [search]);
   const load = React.useCallback(() => accountsApi.list(query), [query]);
   const resource = useSubscriberResource(load);
+  const ownersLoad = React.useCallback(() => accountsApi.ownersWithoutSignIn(), []);
+  const ownersResource = useSubscriberResource(ownersLoad);
   const rows = resource.data?.items ?? [];
+  const owners = ownersResource.data?.items ?? [];
+  const searching = query.trim().length > 0;
   return <div className="space-y-4" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
     <PageHeader title={text('Accounts', 'الحسابات')} sub={text('Everyone who signed in to 5argny, their devices and what they do. You decide who sees the trips and place options.', 'كل اللي سجّلوا دخول في خرجني، أجهزتهم وبيعملوا إيه. إنت اللي بتقرر مين يشوف خيارات الرحلات والمكان.')} />
     <div className="relative min-w-48 sm:max-w-80">
@@ -42,6 +46,13 @@ export function AccountsPage({ canWrite }: { canWrite: boolean }) {
       {rows.map((row) => <li key={row.id} className="[&+li]:border-t [&+li]:border-line"><Item row={row} lang={lang} onOpen={() => setOpenId(row.id)} /></li>)}
     </ul>}
     {resource.data && resource.data.total > rows.length && <p className="hm-meta">{text(`Showing ${rows.length} of ${resource.data.total}. Search to narrow it down.`, `بيعرض ${rows.length} من ${resource.data.total}. دوّر عشان تضيّق.`)}</p>}
+    {!searching && ownersResource.error && !ownersResource.loading && <ErrorState message={text('Could not load the owners without sign-in.', 'مقدرناش نحمّل الملاك من غير تسجيل دخول.')} retryLabel={text('Try again', 'جرّب تاني')} onRetry={() => { void ownersResource.refetch(); }} />}
+    {!searching && owners.length > 0 && <section className="flex flex-col gap-1.5" aria-label={text('Owners without sign-in', 'ملاك من غير تسجيل دخول')}>
+      <h3 className="px-3 text-[0.75rem] font-semibold text-hm-secondary">{text('Owners without sign-in', 'ملاك من غير تسجيل دخول')}</h3>
+      <ul className="hm-grp">
+        {owners.map((owner) => <li key={owner.id} className="[&+li]:border-t [&+li]:border-line"><OwnerRow owner={owner} /></li>)}
+      </ul>
+    </section>}
     <AccountSheet id={openId} canWrite={canWrite} onClose={() => setOpenId(null)} onChanged={() => { void resource.refetch(); }} />
   </div>;
 }
@@ -57,8 +68,21 @@ function Item({ row, lang, onOpen }: { row: AccountRow; lang: 'en' | 'ar'; onOpe
     <span className="hm-meta hidden shrink-0 md:inline">{row.lastSeenAt ? dashboardDate(row.lastSeenAt, lang) : '—'}</span>
     {row.canListTrips && <Chip tone="malachite">{text('Trips', 'رحلات')}</Chip>}
     {row.canListPlace && <Chip tone="malachite">{text('Place', 'مكان')}</Chip>}
+    {row.deletedAt ? <Chip>{text('Deleted', 'اتمسح')}</Chip> : row.bannedAt && <Chip tone="carnelian">{text('Banned', 'محظور')}</Chip>}
     <span className="sr-only">{text('Open', 'افتح')}</span>
   </button>;
+}
+
+function OwnerRow({ owner }: { owner: OwnerWithoutSignIn }) {
+  const { text } = useSubscriberText();
+  return <div className="flex min-h-14 items-center gap-3 px-3.5 py-2">
+    <span className="min-w-0 flex-1">
+      <span className="block truncate font-semibold"><bdi>{owner.name}</bdi></span>
+      <span className="hm-meta block truncate"><span dir="ltr" className="tabular-nums">{owner.phone}</span>{owner.email && <> · <span dir="ltr">{owner.email}</span></>}</span>
+    </span>
+    <span className="hm-meta hidden shrink-0 tabular-nums sm:inline">{text(`${owner.placesCount} places`, `${owner.placesCount} مكان`)}</span>
+    <Chip tone="basalt">{text('No sign-in', 'من غير تسجيل دخول')}</Chip>
+  </div>;
 }
 
 function AccountSheet({ id, canWrite, onClose, onChanged }: { id: string | null; canWrite: boolean; onClose: () => void; onChanged: () => void }) {
@@ -69,18 +93,53 @@ function AccountSheet({ id, canWrite, onClose, onChanged }: { id: string | null;
   return <Sheet open={!!id} onOpenChange={(open) => { if (!open) onClose(); }} kind="side" title={account?.name ?? text('Account', 'الحساب')} description={account?.email}>
     {id && resource.loading && !account && <Skeleton lines={6} />}
     {id && resource.error && !account && <ErrorState onRetry={() => { void resource.refetch(); }} message={text('Could not load this account.', 'مقدرناش نحمّل الحساب ده.')} retryLabel={text('Try again', 'جرّب تاني')} />}
-    {account && <Body key={account.id} account={account} canWrite={canWrite} refetch={async () => { await resource.refetch(); onChanged(); }} />}
+    {account && <Body key={account.id} account={account} canWrite={canWrite} refetch={async () => { await resource.refetch(); onChanged(); }} onDeleted={() => { onChanged(); onClose(); }} />}
   </Sheet>;
 }
 
 const AUDIT: Record<string, [string, string]> = {
   options: ['Options changed', 'تغيير الخيارات'], monetize_approve: ['Monetize request approved', 'الموافقة على طلب الكسب'], monetize_decline: ['Monetize request declined', 'رفض طلب الكسب'],
+  edit: ['Details edited', 'تعديل البيانات'], ban: ['Banned', 'حظر'], unban: ['Unbanned', 'إلغاء الحظر'], account_deleted: ['Deleted', 'اتمسح'],
 };
 
-function Body({ account, canWrite, refetch }: { account: AccountDetail; canWrite: boolean; refetch: () => Promise<void> }) {
+function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetail; canWrite: boolean; refetch: () => Promise<void>; onDeleted: () => void }) {
   const { text, lang } = useSubscriberText();
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState('');
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState({ name: account.name, email: account.email, phone: account.phone });
+  const [saving, setSaving] = React.useState(false);
+  const [editError, setEditError] = React.useState('');
+  const stripPhone = (value: string) => value.replace(/[\s-]/g, '');
+  const phoneValue = draft.phone.trim();
+  // An emptied phone counts as unchanged (never sent); a real change strips spaces and dashes before comparing.
+  const phoneChanged = stripPhone(phoneValue) !== '' && stripPhone(phoneValue) !== stripPhone(account.phone);
+  const changes: { name?: string; email?: string; phone?: string } = {};
+  if (draft.name.trim() !== account.name) changes.name = draft.name.trim();
+  if (draft.email.trim().toLowerCase() !== account.email.trim().toLowerCase()) changes.email = draft.email.trim();
+  if (phoneChanged) changes.phone = phoneValue;
+  const hasChanges = Object.keys(changes).length > 0;
+  const editValid = (changes.name === undefined || (changes.name.length >= 1 && changes.name.length <= 80))
+    && (changes.email === undefined || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(changes.email))
+    && (!phoneChanged || /^[0-9+\- ]{8,20}$/.test(phoneValue));
+  const save = async () => {
+    if (saving || !hasChanges || !editValid) return;
+    setSaving(true); setEditError('');
+    try { await accountsApi.edit(account.id, changes); toast.success(text('Saved.', 'اتحفظ.')); setEditing(false); await refetch(); }
+    catch (caught) { setEditError(accountError(caught, lang)); }
+    finally { setSaving(false); }
+  };
+  const startEdit = () => { setDraft({ name: account.name, email: account.email, phone: account.phone }); setEditError(''); setEditing(true); };
+  const [banOpen, setBanOpen] = React.useState(false);
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [accessError, setAccessError] = React.useState('');
+  const unban = async () => {
+    if (busy) return;
+    setBusy('unban'); setError(''); setAccessError('');
+    try { await accountsApi.unban(account.id); toast.success(text('Unbanned.', 'اتلغى الحظر.')); await refetch(); }
+    catch (caught) { setAccessError(accountError(caught, lang)); }
+    finally { setBusy(null); }
+  };
   const flip = async (key: 'canListTrips' | 'canListPlace', value: boolean) => {
     if (busy) return;
     setBusy(key); setError('');
@@ -91,10 +150,28 @@ function Body({ account, canWrite, refetch }: { account: AccountDetail; canWrite
   const a = account.activity;
   const city = a.lastArea ? (lang === 'ar' ? a.lastArea.cityAr ?? a.lastArea.cityEn : a.lastArea.cityEn ?? a.lastArea.cityAr) ?? a.lastArea.region : null;
   return <div className="flex flex-col gap-5 pb-2">
-    <Group title={text('Profile', 'البيانات')}>
-      <Row label={text('Name', 'الاسم')}><span dir="auto">{account.name}</span></Row>
-      <Row label={text('Email', 'الإيميل')}><span dir="ltr">{account.email}</span></Row>
-      <Row label={text('Phone', 'الهاتف')}><span dir="ltr" className="tabular-nums">{account.phone}</span></Row>
+    <Group title={text('Profile', 'البيانات')} action={canWrite && !editing && !account.deletedAt ? <Button variant="soft" size="sm" onClick={startEdit}>{text('Edit', 'تعديل')}</Button> : undefined}>
+      {editing ? <>
+        <Row label={text('Name', 'الاسم')}><Input value={draft.name} maxLength={80} aria-label={text('Name', 'الاسم')} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></Row>
+        <Row label={text('Email', 'الإيميل')}><Input type="email" dir="ltr" value={draft.email} aria-label={text('Email', 'الإيميل')} onChange={(event) => setDraft({ ...draft, email: event.target.value })} /></Row>
+        <Row label={text('Phone', 'الهاتف')}>
+          <span className="flex flex-col gap-1">
+            <Input type="tel" dir="ltr" maxLength={20} className="tabular-nums" value={draft.phone} aria-label={text('Phone', 'الهاتف')} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} />
+            {phoneChanged && <span className="hm-meta">{text('The person will need to confirm the new phone.', 'الشخص هيحتاج يأكد الرقم الجديد.')}</span>}
+          </span>
+        </Row>
+        <Row>
+          <span className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" size="sm" disabled={!hasChanges || !editValid} pending={saving} onClick={() => { void save(); }}>{text('Save', 'احفظ')}</Button>
+            <Button variant="quiet" size="sm" disabled={saving} onClick={() => setEditing(false)}>{text('Cancel', 'إلغاء')}</Button>
+          </span>
+        </Row>
+        {editError && <Row><p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{editError}</p></Row>}
+      </> : <>
+        <Row label={text('Name', 'الاسم')}><span dir="auto">{account.name}</span></Row>
+        <Row label={text('Email', 'الإيميل')}><span dir="ltr">{account.email}</span></Row>
+        <Row label={text('Phone', 'الهاتف')}><span dir="ltr" className="tabular-nums">{account.phone}</span></Row>
+      </>}
       <Row label={text('Joined', 'انضم')}>{dashboardDateTime(account.createdAt, lang)}</Row>
       <Row label={text('Terms accepted', 'وافق على الشروط')}>{account.options.termsAcceptedAt ? `${dashboardDateTime(account.options.termsAcceptedAt, lang)} · ${account.options.termsVersion ?? ''}` : '—'}</Row>
     </Group>
@@ -112,6 +189,18 @@ function Body({ account, canWrite, refetch }: { account: AccountDetail; canWrite
     </section>
 
     <PersonCoupons userId={account.id} personName={account.name} canWrite={canWrite} />
+    <Group title={text('Access', 'الوصول')} action={canWrite && !account.deletedAt ? (account.bannedAt
+      ? <Button variant="soft" size="sm" disabled={!!busy} pending={busy === 'unban'} onClick={() => { void unban(); }}>{text('Unban', 'الغي الحظر')}</Button>
+      : <Button variant="danger" size="sm" disabled={!!busy} onClick={() => setBanOpen(true)}>{text('Ban account', 'احظر الحساب')}</Button>) : undefined}>
+      <Row label={text('Status', 'الحالة')}>
+        {account.bannedAt
+          ? <span className="font-medium">{text(`Banned since ${dashboardDate(account.bannedAt, lang)}`, `محظور من ${dashboardDate(account.bannedAt, lang)}`)}</span>
+          : <span className="font-medium">{text('Active', 'نشط')}</span>}
+      </Row>
+      {account.deletedAt && <Row label={text('Deleted', 'اتمسح')}>{dashboardDate(account.deletedAt, lang)}</Row>}
+      {account.banReason !== null && <Row label={text('Reason', 'السبب')}><span dir="auto">{account.banReason}</span></Row>}
+      {accessError && <Row><p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{accessError}</p></Row>}
+    </Group>
 
     <Group title={text('What its devices did', 'أجهزته عملت إيه')}>
       <Row label={text('Saved places', 'أماكن محفوظة')}><span className="tabular-nums">{a.saved}</span></Row>
@@ -135,5 +224,81 @@ function Body({ account, canWrite, refetch }: { account: AccountDetail; canWrite
           <span className="font-medium">{(AUDIT[entry.action] ?? [entry.action, entry.action])[lang === 'ar' ? 1 : 0]}</span>
           {entry.adminEmail && <span className="hm-meta ms-2" dir="ltr">{entry.adminEmail}</span>}</Row>)}
     </Group>
+
+    {canWrite && !account.deletedAt && <Group title={text('Danger zone', 'منطقة الخطر')}>
+      <Row>
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="hm-meta">{text('Same as the person deleting it in the app. Cannot be undone.', 'زي ما الشخص يمسحه في التطبيق. مش بيرجع تاني.')}</span>
+          <Button variant="danger" size="sm" disabled={!!busy} onClick={() => setDeleteOpen(true)}>{text('Delete account', 'امسح الحساب')}</Button>
+        </span>
+      </Row>
+    </Group>}
+
+    {banOpen && <BanDialog name={account.name} lang={lang} onClose={() => setBanOpen(false)} onConfirm={async (reason) => {
+      setBusy('ban');
+      try {
+        await accountsApi.ban(account.id, reason);
+        toast.success(text('Banned.', 'اتحظر.'));
+        setBanOpen(false);
+        await refetch();
+      } finally { setBusy(null); }
+    }} />}
+    {deleteOpen && <DeleteDialog name={account.name} lang={lang} onClose={() => setDeleteOpen(false)} onConfirm={async () => {
+      await accountsApi.remove(account.id);
+      toast.success(text('Deleted.', 'اتمسح.'));
+      onDeleted();
+    }} />}
   </div>;
+}
+
+function BanDialog({ name, lang, onClose, onConfirm }: { name: string; lang: 'en' | 'ar'; onClose: () => void; onConfirm: (reason: string) => Promise<void> }) {
+  const { text } = useSubscriberText();
+  const [reason, setReason] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const submit = async () => {
+    if (busy || reason.trim().length === 0 || reason.length > 300) return;
+    setBusy(true); setError('');
+    try { await onConfirm(reason.trim()); }
+    catch (caught) { setError(accountError(caught, lang)); setBusy(false); }
+  };
+  return <Sheet open onOpenChange={(open) => { if (!open && !busy) onClose(); }} kind="dialog" title={text('Ban account', 'احظر الحساب')} description={name}
+    footer={<>
+      <Button variant="quiet" disabled={busy} onClick={onClose}>{text('Cancel', 'إلغاء')}</Button>
+      <Button variant="danger" disabled={reason.trim().length === 0 || reason.length > 300} pending={busy} onClick={() => { void submit(); }}>{text('Ban account', 'احظر الحساب')}</Button>
+    </>}>
+    <div className="flex flex-col gap-3">
+      <Field label={text('Reason', 'السبب')} required hint={text('Seen only by the team.', 'بيتشاف من الفريق بس.')}>
+        <TextArea rows={3} maxLength={300} autoFocus value={reason} onChange={(event) => setReason(event.target.value)} />
+      </Field>
+      <p className="hm-meta">{text("They are signed out everywhere and can't sign in until you unban them.", 'هيتعمله تسجيل خروج من كل مكان ومش هيقدر يدخل لحد ما تلغي الحظر.')}</p>
+      {error && <p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{error}</p>}
+    </div>
+  </Sheet>;
+}
+
+function DeleteDialog({ name, lang, onClose, onConfirm }: { name: string; lang: 'en' | 'ar'; onClose: () => void; onConfirm: () => Promise<void> }) {
+  const { text } = useSubscriberText();
+  const [typed, setTyped] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const submit = async () => {
+    if (busy || typed !== 'DELETE') return;
+    setBusy(true); setError('');
+    try { await onConfirm(); }
+    catch (caught) { setError(accountError(caught, lang)); setBusy(false); }
+  };
+  return <Sheet open onOpenChange={(open) => { if (!open && !busy) onClose(); }} kind="dialog" title={text('Delete account', 'امسح الحساب')} description={name}
+    footer={<>
+      <Button variant="quiet" disabled={busy} onClick={onClose}>{text('Cancel', 'إلغاء')}</Button>
+      <Button variant="danger" disabled={typed !== 'DELETE'} pending={busy} onClick={() => { void submit(); }}>{text('Delete account', 'امسح الحساب')}</Button>
+    </>}>
+    <div className="flex flex-col gap-3">
+      <p className="text-body text-hm-secondary">{text('This is the same as the person deleting it in the app: their name, email and phone are removed, bookings and records stay, they are signed out everywhere. This cannot be undone.', 'ده زي ما الشخص يمسحه في التطبيق: اسمه وإيميله ورقمه بيتشالوا، الحجوزات والسجلات بتفضل، وبيتعمله تسجيل خروج من كل مكان. ده مش بيرجع تاني.')}</p>
+      <Field label={text('Type DELETE to confirm', 'اكتب DELETE للتأكيد')} required>
+        <Input dir="ltr" placeholder="DELETE" value={typed} onChange={(event) => setTyped(event.target.value)} />
+      </Field>
+      {error && <p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{error}</p>}
+    </div>
+  </Sheet>;
 }

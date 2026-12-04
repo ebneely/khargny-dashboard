@@ -38,6 +38,9 @@ export interface ListerRow {
   discountPercent: number | null;
   kycStatus: KycStatus;
   kycSubmittedAt: string | null;
+  /** Once the papers are decided (b43 W21). */
+  reviewedAt?: string | null;
+  kycRejectionReason?: string | null;
   scanEnabled: boolean;
   createdAt: string;
   trips: number;
@@ -129,6 +132,10 @@ export interface TourismReport {
   id: string;
   reason: string;
   status: 'open' | 'closed';
+  /** Once the report is closed (b43 W21). */
+  reply?: string | null;
+  decidedAt?: string | null;
+  updatedAt?: string | null;
   createdAt: string;
   tripId: string;
   tripTitle: string;

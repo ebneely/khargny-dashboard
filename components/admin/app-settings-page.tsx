@@ -3,8 +3,8 @@
 import { Chip } from '@/components/hallmark/chip';
 import { PageHeader } from '@/components/hallmark/list';
 /**
- * Settings → App: the remote config the mobile app reads at start
- * (GET /v1/app-config). The order of Home's sections, the three feature
+ * Settings → App: the remote config the mobile app and the website read at
+ * start (GET /v1/app-config). The order of Home's sections, the five feature
  * switches and the store-rating prompt. A save shows on the next app start.
  */
 
@@ -97,6 +97,16 @@ const FEATURES: { id: FeatureId; label: string; description: string }[] = [
     label: 'Onboarding',
     description: 'Show the first-run tour to new people.',
   },
+  {
+    id: 'webTripManager',
+    label: 'Trip Manager on the website',
+    description: 'Off hides the Trip Manager link on 5argny.com.',
+  },
+  {
+    id: 'webPlaceManager',
+    label: 'Place Manager on the website',
+    description: 'Off hides the Place Manager link on 5argny.com.',
+  },
 ];
 
 const allOff = (): Record<HomeSectionId, boolean> => ({
@@ -180,6 +190,8 @@ export function AppSettingsPage({ canWrite }: { canWrite: boolean }) {
         rising: features.rising,
         marketplace: features.marketplace,
         onboarding: features.onboarding,
+        webTripManager: features.webTripManager,
+        webPlaceManager: features.webPlaceManager,
       },
       reviewPrompt: {
         enabled: review.enabled,

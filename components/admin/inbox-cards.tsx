@@ -8,18 +8,22 @@ import { Chip } from '@/components/hallmark/chip';
 import { EmptyState, ErrorState } from '@/components/hallmark/feedback';
 import { Button as KitButton } from '@/components/hallmark/button';
 import { Field, Input } from '@/components/hallmark/fields';
+import { Segmented } from '@/components/hallmark/segmented';
 import { Sheet } from '@/components/hallmark/sheet';
 import { RequestError, useSubscriberText, type ActionField, type ActionSpec } from './subscriber-ui';
 import { useDashboardCopy } from './dashboard-text';
 import { AdminApiError } from '@/lib/api/admin-client';
+import { dashboardDate } from '@/lib/dashboard-date';
 import { AR_LOCALE } from '@/lib/locale';
+import type { QueueView } from '@/lib/queue-view';
 
 /** 1 column, 2 from 1280 px, 3 from 1920 px; each card keeps its own height (a short card never stretches to a tall neighbour). */
 export const CARD_GRID = 'grid grid-cols-1 items-start gap-3 min-[1280px]:grid-cols-2 min-[1920px]:grid-cols-3';
 
-/** One queue card on the page background: rounded, hairline edge, selection ring for J/K. */
-export function QueueCard({ children, className, ...rest }: React.ComponentProps<'div'>) {
-  return <div {...rest} data-inbox-row className={`rounded-2xl bg-content p-4 shadow-[0_0_0_1px_var(--line)] transition-shadow data-[selected=true]:shadow-[0_0_0_2px_var(--tint),0_0_0_1px_var(--line)] ${className ?? ''}`}>{children}</div>;
+/** One queue card on the page background: rounded, hairline edge, selection ring for J/K.
+ *  A decided row sets `keyboard={false}`: J/K/A/R walk the waiting rows only, whatever the view. */
+export function QueueCard({ children, className, keyboard = true, ...rest }: React.ComponentProps<'div'> & { keyboard?: boolean }) {
+  return <div {...rest} data-inbox-row={keyboard ? '' : undefined} className={`rounded-2xl bg-content p-4 shadow-[0_0_0_1px_var(--line)] transition-shadow data-[selected=true]:shadow-[0_0_0_2px_var(--tint),0_0_0_1px_var(--line)] ${className ?? ''}`}>{children}</div>;
 }
 
 /** The card row that names the thing and carries its actions: bold name, chips, pills at the end. */
@@ -89,6 +93,51 @@ export function QueueSection({ title, count, actions, intro, loading, error, onR
       : empty ? <EmptyState title={empty.title} body={empty.body} action={empty.action} />
       : <div className={CARD_GRID}>{children}</div>}
   </section>;
+}
+
+/** The All / Waiting / Done switch every review queue carries in its header actions (b43 W21). */
+export function QueueViewSegmented({ view, onChange }: { view: QueueView; onChange: (view: QueueView) => void }) {
+  const { text } = useSubscriberText();
+  return <Segmented<QueueView> size="sm" label={text('Queue view', 'عرض القائمة')} value={view} onChange={onChange} options={[
+    { value: 'all', label: text('All', 'الكل') },
+    { value: 'waiting', label: text('Waiting', 'مستني') },
+    { value: 'done', label: text('Done', 'خلص') },
+  ]} />;
+}
+
+/** The empty title of a queue's view: one line, in both languages, per view. */
+export function queueEmptyTitle(view: QueueView, text: (en: string, ar: string) => string): string {
+  return view === 'waiting' ? text('Nothing waiting.', 'مفيش حاجة مستنية.')
+    : view === 'done' ? text('Nothing decided yet.', 'لسه مفيش حاجة اتقررت.')
+    : text('Nothing here yet.', 'مفيش حاجة هنا لسه.');
+}
+
+/** A decided row's outcome, in words — never colour alone; an unseen state value shows as it is. */
+export function OutcomeChip({ state }: { state: string | null | undefined }) {
+  const { text } = useSubscriberText();
+  const outcomes: Record<string, { label: string; tone: 'lapis' | 'faience' | 'amber' | 'amethyst' | 'malachite' | 'carnelian' | 'basalt' | 'neutral' | 'ink' | 'gold' }> = {
+    applied: { label: text('Applied', 'اتطبق'), tone: 'malachite' },
+    approved: { label: text('Approved', 'اتوافق عليه'), tone: 'malachite' },
+    confirmed: { label: text('Approved', 'اتوافق عليه'), tone: 'malachite' },
+    published: { label: text('Approved', 'اتوافق عليه'), tone: 'malachite' },
+    verified: { label: text('Approved', 'اتوافق عليه'), tone: 'malachite' },
+    done: { label: text('Done', 'خلص'), tone: 'malachite' },
+    rejected: { label: text('Rejected', 'اترفض'), tone: 'carnelian' },
+    declined: { label: text('Declined', 'اترفض'), tone: 'carnelian' },
+    closed: { label: text('Closed', 'اتقفل'), tone: 'basalt' },
+    cancelled: { label: text('Closed', 'اتقفل'), tone: 'basalt' },
+  };
+  const outcome = outcomes[String(state ?? '').toLowerCase()];
+  return <Chip tone={outcome?.tone ?? 'neutral'}>{outcome?.label ?? String(state ?? '')}</Chip>;
+}
+
+/** When it was decided and the reply kept with it: the date, then the reason under it, one line. */
+export function DecidedMeta({ decidedAt, note }: { decidedAt?: string | null; note?: string | null }) {
+  const { lang } = useSubscriberText();
+  return <CardMeta>
+    {decidedAt && <Chip tone="neutral" className="tabular-nums">{dashboardDate(decidedAt, lang)}</Chip>}
+    {note && <p className="w-full min-w-0 truncate text-meta text-hm-secondary" dir="auto" title={note}>{note}</p>}
+  </CardMeta>;
 }
 
 /** The kit's Sheet/Dialog for the queue confirmations (Apply, Reject, Close, Done, Decline). */

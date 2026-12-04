@@ -110,7 +110,7 @@ export function TodayPage() {
     { label: 'Actions', value: liveTotals?.actions, icon: Route },
   ];
   return <div className="space-y-5">
-    <PageHeader title={copy('Today')} actions={total > 0 ? <Button nativeButton={false} render={<Link href="/dashboard/inbox?run=1" />}><ArrowRight className="rtl:rotate-180" aria-hidden="true" />{copy('Start with the oldest')}</Button> : undefined}
+    <PageHeader title={copy('Today')} actions={total > 0 ? <Button nativeButton={false} render={<Link href="/dashboard/applications?run=1" />}><ArrowRight className="rtl:rotate-180" aria-hidden="true" />{copy('Start with the oldest')}</Button> : undefined}
       sub={<span suppressHydrationWarning>{stamp}. {counts === null ? '' : total ? `${n(total)} ${copy('things wait on you')}.` : copy('Nothing waits on you.')}</span>} />
 
     <section aria-labelledby="home-at-a-glance" className="space-y-3">
@@ -125,18 +125,18 @@ export function TodayPage() {
 
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="space-y-5">
-        <Panel title={copy('Waiting on you')} more={<Link href="/dashboard/inbox" className="text-[12.5px] font-medium text-primary">{copy('Open Inbox')}</Link>}>
-          {counts === null ? <div className="h-28 animate-pulse bg-muted/50" /> : waiting.length ? waiting.map((queue) => { const a = age(oldest.data?.[queue.id]); return <JobRow key={queue.id} href={`/dashboard/inbox?queue=${queue.id}`} icon={<Inbox className="size-4" aria-hidden="true" />} title={copy(queue.job)} sub={a.text || undefined} count={counts[queue.count]} />; })
+        <Panel title={copy('Waiting on you')} more={<Link href="/dashboard/applications" className="text-[12.5px] font-medium text-primary">{copy('Open Applications')}</Link>}>
+          {counts === null ? <div className="h-28 animate-pulse bg-muted/50" /> : waiting.length ? waiting.map((queue) => { const a = age(oldest.data?.[queue.id]); return <JobRow key={queue.id} href={`/dashboard/applications?kind=${queue.id}`} icon={<Inbox className="size-4" aria-hidden="true" />} title={copy(queue.job)} sub={a.text || undefined} count={counts[queue.count]} />; })
             : <p className="border-t border-border px-4 py-6 text-sm text-muted-foreground">{copy('All clear. New corrections, reports, receipts and photos land in the Inbox.')}</p>}
         </Panel>
         <Panel title={copy('Money and renewals')} more={<Link href="/dashboard/algorithm/money" className="text-[12.5px] font-medium text-primary">{copy('Open Money')}</Link>}>
-          <JobRow href="/dashboard/inbox?queue=renewals" icon={<Inbox className="size-4" aria-hidden="true" />} title={copy('Renewal receipts waiting')} count={counts ? counts.renewals : undefined} />
+          <JobRow href="/dashboard/applications?kind=renewals" icon={<Inbox className="size-4" aria-hidden="true" />} title={copy('Renewal receipts waiting')} count={counts ? counts.renewals : undefined} />
           <JobRow href="/dashboard/money/owners" icon={<Wallet className="size-4" aria-hidden="true" />} title={copy('Renewing within 30 days')} count={money.loading ? undefined : money.data ? money.data.expiringWithin30Days : null} />
           <JobRow href="/dashboard/money/ads" icon={<Megaphone className="size-4" aria-hidden="true" />} title={copy('Running ads')} count={ads.loading ? undefined : runningAds} />
           {(money.error || ads.error) && <div className="border-t border-border p-4"><RequestError message={copy('Could not load the money summary.')} retry={() => { void money.refetch(); void ads.refetch(); }} /></div>}
         </Panel>
         <Panel title={copy('When you have time')}>
-          <JobRow href="/dashboard/inbox?queue=no-hours" icon={<Clock className="size-4" aria-hidden="true" />} title={copy('Add missing hours')} sub={copy('Live places with no opening hours')} count={counts?.no_hours} />
+          <JobRow href="/dashboard/applications?kind=no-hours" icon={<Clock className="size-4" aria-hidden="true" />} title={copy('Add missing hours')} sub={copy('Live places with no opening hours')} count={counts?.no_hours} />
           <JobRow href="/dashboard/algorithm/demand" icon={<Search className="size-4" aria-hidden="true" />} title={copy('Fix searches that found nothing')} sub={copy('Teach the search the words people use')} />
         </Panel>
         <Panel title={copy('Start something')}>

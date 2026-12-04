@@ -13,17 +13,21 @@ import { Sheet } from '@/components/hallmark/sheet';
 import { AdminApiError } from '@/lib/api/admin-client';
 import { approveEvent, loadEventQueue, rejectEvent, type QueueEvent } from '@/lib/api/events';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
+import { decidedTime, rowWaiting, type QueueView } from '@/lib/queue-view';
 import { eventWhen } from '@/lib/cairo-time';
-import { Age, CardHead, CardMeta, QueueCard, QueueSection } from './inbox-cards';
+import { Age, CardHead, CardMeta, DecidedMeta, OutcomeChip, QueueCard, QueueSection, QueueViewSegmented, queueEmptyTitle } from './inbox-cards';
 import { priceLabel } from './place-events-tab';
 import { useSubscriberText } from './subscriber-ui';
 
+/** The state values a queue event carries once it is decided (b43 W21). */
+const EVENTS_DONE = ['published', 'rejected', 'cancelled'];
+
 /** Pages are 50, oldest first; `pages` pages are read in order by following each nextCursor. */
-async function loadPages(pages: number) {
+async function loadPages(pages: number, view?: QueueView) {
   const items: QueueEvent[] = [];
   let cursor: string | null = null;
   for (let page = 0; page < pages; page++) {
-    const result: { items: QueueEvent[]; nextCursor: string | null } = await loadEventQueue(cursor);
+    const result: { items: QueueEvent[]; nextCursor: string | null } = await loadEventQueue(cursor, view);
     items.push(...result.items);
     cursor = result.nextCursor;
     if (!cursor) break;
@@ -31,10 +35,10 @@ async function loadPages(pages: number) {
   return { items, nextCursor: cursor };
 }
 
-export function OwnerEvents({ canWrite }: { canWrite: boolean }) {
+export function OwnerEvents({ canWrite, view = 'waiting', onViewChange }: { canWrite: boolean; view?: QueueView; onViewChange?: (view: QueueView) => void }) {
   const { text, pick, lang } = useSubscriberText();
   const [pages, setPages] = React.useState(1);
-  const load = React.useCallback(() => loadPages(pages), [pages]);
+  const load = React.useCallback(() => loadPages(pages, view), [pages, view]);
   const resource = useSubscriberResource(load);
   // Decided cards leave the list at once; the list is read again only when "Load more" asks for the next page.
   const [gone, setGone] = React.useState<string[]>([]);
@@ -51,14 +55,17 @@ export function OwnerEvents({ canWrite }: { canWrite: boolean }) {
   };
   return <>
     <QueueSection title={text('Owner events', 'فعاليات الملاك')} count={rows.length} loading={resource.loading} error={resource.error ? text('Could not load this list.', 'تعذر تحميل هذه القائمة.') : null} onRetry={() => { void resource.refetch(); }}
-      empty={!rows.length && !next ? { title: text('No owner events waiting. Owners add them from their portal.', 'مفيش فعاليات ملاك مستنية. الملاك بيضيفوها من بوابتهم.') } : null}>
+      actions={onViewChange && <QueueViewSegmented view={view} onChange={onViewChange} />}
+      empty={!rows.length && !next ? { title: queueEmptyTitle(view, text), body: text('Owners add events from their portal.', 'الملاك بيضيفوها من بوابتهم.') } : null}>
       {rows.map((row) => {
         const busy = busyId === row.id;
-        return <QueueCard key={row.id} className="space-y-3">
+        // A decided event is history: its outcome chip, the decided date and the reason, and no buttons.
+        const done = !rowWaiting(row.status, EVENTS_DONE);
+        return <QueueCard key={row.id} className="space-y-3" keyboard={!done}>
           <CardHead
             name={<Link className="hm-link font-bold" href={`/dashboard/places/${row.placeId}?tab=events`}>{pick(row.placeName, row.placeNameEn) || row.placeName}</Link>}
-            chips={row.ownerName ? <Chip tone="amethyst">{row.ownerName}</Chip> : undefined}
-            actions={canWrite && <>
+            chips={<>{row.ownerName && <Chip tone="amethyst">{row.ownerName}</Chip>}{done && <OutcomeChip state={row.status} />}</>}
+            actions={canWrite && !done && <>
               <Button variant="primary" size="sm" data-key="a" icon={<Check aria-hidden />} pending={busy} disabled={busy} onClick={() => { void approve(row); }}>{text('Approve', 'قبول')}</Button>
               <Button variant="soft" size="sm" data-key="r" icon={<X aria-hidden />} disabled={busy} onClick={() => setRejecting(row)}>{text('Reject', 'رفض')}</Button>
             </>}
@@ -85,6 +92,7 @@ export function OwnerEvents({ canWrite }: { canWrite: boolean }) {
             </Row>
           </div>
           <CardMeta><Age createdAt={row.createdAt} /></CardMeta>
+          {done && <DecidedMeta decidedAt={decidedTime(row.reviewedAt, row.updatedAt)} note={row.rejectReason} />}
         </QueueCard>;
       })}
       {next && <Button variant="soft" className="col-span-full w-fit" data-ro-allow="true" onClick={() => setPages(pages + 1)}>{text('Load more', 'عرض المزيد')}</Button>}
