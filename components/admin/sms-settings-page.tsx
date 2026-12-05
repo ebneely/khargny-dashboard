@@ -9,7 +9,7 @@
 
 import * as React from 'react';
 import { toast } from 'sonner';
-import { Eye, EyeOff, RefreshCw, Send, Smartphone } from 'lucide-react';
+import { Eye, EyeOff, Plus, RefreshCw, Send, Smartphone, X } from 'lucide-react';
 import { Chip } from '@/components/hallmark/chip';
 import { PageHeader } from '@/components/hallmark/list';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,7 +25,7 @@ import { useOptionalDashboardLang } from '@/lib/dashboard-lang';
 import { dashboardDateTime } from '@/lib/dashboard-date';
 import { adminApi, type AdminApiError } from '@/lib/api/admin-client';
 import { useFormChanges } from '@/lib/use-form-changes';
-import { smsCapError, smsFormOf, smsLoginAfterSave, smsSaveBody, smsSecretLine, smsUrlError, type SmsCredentials, type SmsForm, type SmsSettings, type SmsSimSlot, type SmsStatus } from '@/lib/sms-settings';
+import { SMS_LIMITS, SMS_TEST_PHONES_MAX, smsAddTestPhone, smsCapError, smsFormOf, smsLimitError, smsLoginAfterSave, smsSaveBody, smsSecretLine, smsUrlError, type SmsCredentials, type SmsForm, type SmsLimitKey, type SmsSettings, type SmsSimSlot, type SmsStatus, type SmsTestPhoneProblem } from '@/lib/sms-settings';
 
 const SIM_OPTIONS = [
   { value: 'auto', label: 'Auto' },
@@ -37,6 +37,18 @@ const SECRETS = [
   { key: 'password', label: 'Gateway password', type: 'password' },
   { key: 'passphrase', label: 'Encryption passphrase (optional)', type: 'password' },
 ] as const;
+// b45 #12: the send throttling the backend reads on each code
+const LIMIT_FIELDS: { key: SmsLimitKey; label: string; unit: string; help: string }[] = [
+  { key: 'resendWaitSeconds', label: 'Resend wait', unit: 'seconds', help: 'Seconds before the same number can ask for a new code.' },
+  { key: 'codesPerHourPhone', label: 'Codes per hour (phone)', unit: 'per hour', help: 'Most codes one number can get in an hour.' },
+  { key: 'codesPerHourIp', label: 'Codes per hour (device or IP)', unit: 'per hour', help: 'Most codes one device or internet connection can ask for in an hour.' },
+  { key: 'confirmWaitSeconds', label: 'Confirm wait', unit: 'seconds', help: 'How long a send waits for your SMS phone to confirm. 0 = don’t wait.' },
+];
+const TEST_PHONE_PROBLEMS: Record<SmsTestPhoneProblem, string> = {
+  invalid: 'Enter an Egyptian mobile like 01012345678, or a number with + and its country code.',
+  duplicate: 'This number is already in the list.',
+  full: 'Up to 20 test phones. Remove one first.',
+};
 
 export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
   const copy = useDashboardCopy();
@@ -54,6 +66,8 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
   const [testPhone, setTestPhone] = React.useState('');
   const [testing, setTesting] = React.useState(false);
   const [testError, setTestError] = React.useState('');
+  const [phoneDraft, setPhoneDraft] = React.useState('');
+  const [phoneProblem, setPhoneProblem] = React.useState<SmsTestPhoneProblem | null>(null);
 
   const checkPhone = React.useCallback(
     () =>
@@ -85,16 +99,27 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
   const changes = useFormChanges(form, saved ? smsFormOf(saved, login) : null);
   const capBad = form ? smsCapError(form.dailyCap) : false;
   const urlBad = form ? smsUrlError(form.gatewayUrl) : false;
+  const limitsBad = form ? LIMIT_FIELDS.some(({ key }) => smsLimitError(key, form[key])) : false;
   const locked = !canWrite || saving;
   const set = <K extends keyof SmsForm>(key: K, value: SmsForm[K]) => setForm((current) => (current ? { ...current, [key]: value } : current));
 
+  const addPhone = () => {
+    if (locked || !form || !phoneDraft.trim()) return;
+    const result = smsAddTestPhone(form.testPhones, phoneDraft);
+    if ('problem' in result) return setPhoneProblem(result.problem);
+    set('testPhones', result.list);
+    setPhoneDraft('');
+    setPhoneProblem(null);
+  };
+
   const save = async () => {
-    if (!canWrite || !form || !saved || capBad || urlBad) return;
+    if (!canWrite || !form || !saved || capBad || urlBad || limitsBad) return;
     setSaving(true);
     setError('');
     try {
       const body = smsSaveBody(form, saved, login);
-      const data = await adminApi.put<SmsSettings>('/v1/admin/sms', body);
+      // PATCH: only the fields in the body change on the server
+      const data = await adminApi.patch<SmsSettings>('/v1/admin/sms', body);
       // what was just saved is the login now, without reading it back (each read is an audited reveal)
       const next = smsLoginAfterSave(login, body);
       setSaved(data);
@@ -200,12 +225,73 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
                   </div>
                   <p className="text-xs text-muted-foreground">{copy('Auto uses the SIM the phone sends SMS with by default.')}</p>
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card data-slot="sms-limits">
+            <CardHeader>
+              <CardTitle>{copy('Limits')}</CardTitle>
+              <CardDescription>{copy('How often a code can be sent. Applies to the next code.')}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {LIMIT_FIELDS.map(({ key, label, unit, help }) => {
+                  const bad = smsLimitError(key, form[key]);
+                  const { min, max } = SMS_LIMITS[key];
+                  return (
+                    <div key={key} className="space-y-1.5">
+                      <Label htmlFor={`sms-${key}`}>{copy(label)}</Label>
+                      <div className="relative">
+                        <Input id={`sms-${key}`} type="number" inputMode="numeric" min={min} max={max} step={1} value={form[key]} disabled={locked} aria-invalid={bad} aria-describedby={`sms-${key}-unit sms-${key}-help`} className="pe-24 tabular-nums" data-slot={`sms-${key}`} onChange={(event) => set(key, event.target.value)} />
+                        <span id={`sms-${key}-unit`} className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs text-muted-foreground">{copy(unit)}</span>
+                      </div>
+                      <p id={`sms-${key}-help`} className={bad ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}>
+                        {bad ? copy('Enter a whole number from {min} to {max}.').replace('{min}', String(min)).replace('{max}', String(max)) : copy(help)}
+                      </p>
+                    </div>
+                  );
+                })}
                 <div className="space-y-1.5">
                   <Label htmlFor="sms-daily-cap">{copy('Daily limit')}</Label>
-                  <Input id="sms-daily-cap" type="number" inputMode="numeric" min={0} max={100000} step={1} value={form.dailyCap} disabled={locked} aria-invalid={capBad} aria-describedby="sms-daily-cap-help" onChange={(event) => set('dailyCap', event.target.value)} />
+                  <div className="relative">
+                    <Input id="sms-daily-cap" type="number" inputMode="numeric" min={0} max={100000} step={1} value={form.dailyCap} disabled={locked} aria-invalid={capBad} aria-describedby="sms-daily-cap-unit sms-daily-cap-help" className="pe-24 tabular-nums" onChange={(event) => set('dailyCap', event.target.value)} />
+                    <span id="sms-daily-cap-unit" className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs text-muted-foreground">{copy('per day')}</span>
+                  </div>
                   <p id="sms-daily-cap-help" className={capBad ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}>
                     {capBad ? copy('Enter a whole number from 0 to 100000.') : copy('No more codes go out after this many in one day. 0 stops every code.')}
                   </p>
+                </div>
+              </div>
+
+              <div className="space-y-2" data-slot="sms-test-phones">
+                <Label htmlFor="sms-test-phone-new">{copy('Test phones')}</Label>
+                <p id="sms-test-phones-help" className="text-xs text-muted-foreground">{copy('These numbers skip the resend wait and hourly limits (not the daily cap).')}</p>
+                {form.testPhones.length ? (
+                  <ul className="flex flex-wrap gap-2" aria-label={copy('Test phones')}>
+                    {form.testPhones.map((phone) => (
+                      <li key={phone} className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-muted ps-3 pe-1 text-sm text-foreground">
+                        <span dir="ltr" className="tabular-nums">{phone}</span>
+                        <Button type="button" variant="ghost" size="icon-xs" className="rounded-full text-muted-foreground" disabled={locked} aria-label={copy('Remove {phone}').replace('{phone}', phone)} title={copy('Remove {phone}').replace('{phone}', phone)} onClick={() => set('testPhones', form.testPhones.filter((item) => item !== phone))}>
+                          <X aria-hidden="true" />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{copy('No test phones yet. Add your own number to resend to yourself freely.')}</p>
+                )}
+                <div className="flex flex-wrap items-start gap-3">
+                  <div className="min-w-48 flex-1 sm:max-w-xs">
+                    <Input id="sms-test-phone-new" type="tel" inputMode="tel" dir="ltr" autoComplete="off" placeholder="01012345678" value={phoneDraft} disabled={locked || form.testPhones.length >= SMS_TEST_PHONES_MAX} aria-invalid={Boolean(phoneProblem)} aria-describedby={phoneProblem ? 'sms-test-phone-problem sms-test-phones-help' : 'sms-test-phones-help'}
+                      onChange={(event) => { setPhoneDraft(event.target.value); setPhoneProblem(null); }}
+                      onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addPhone(); } }} />
+                  </div>
+                  <Button type="button" variant="outline" disabled={locked || !phoneDraft.trim()} onClick={addPhone} data-trace-id="sms-test-phone-add">
+                    <Plus className="size-4" aria-hidden="true" />
+                    {copy('Add test phone')}
+                  </Button>
+                  {phoneProblem ? <p id="sms-test-phone-problem" role="alert" className="basis-full text-xs text-destructive">{copy(TEST_PHONE_PROBLEMS[phoneProblem])}</p> : null}
                 </div>
               </div>
             </CardContent>
@@ -282,8 +368,8 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
             dirty={changes.dirty}
             saving={saving}
             error={error}
-            disabled={!canWrite || capBad || urlBad}
-            disabledReason={!canWrite ? copy('Only a super admin can change SMS sending.') : capBad || urlBad ? copy('Fix the highlighted fields before saving.') : undefined}
+            disabled={!canWrite || capBad || urlBad || limitsBad}
+            disabledReason={!canWrite ? copy('Only a super admin can change SMS sending.') : capBad || urlBad || limitsBad ? copy('Fix the highlighted fields before saving.') : undefined}
             onSave={() => {
               void save();
             }}

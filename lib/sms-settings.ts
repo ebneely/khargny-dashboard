@@ -20,7 +20,24 @@ export interface SmsSettings {
   username: SmsSecretState;
   password: SmsSecretState;
   passphrase: SmsSecretState;
+  // b45 #12: the send throttling; optional so an older backend still loads (the defaults are its hard-coded values)
+  resendWaitSeconds?: number;
+  codesPerHourPhone?: number;
+  codesPerHourIp?: number;
+  confirmWaitSeconds?: number;
+  testPhones?: string[];
 }
+
+export type SmsLimitKey = 'resendWaitSeconds' | 'codesPerHourPhone' | 'codesPerHourIp' | 'confirmWaitSeconds';
+/** The backend's ranges and defaults (sms-settings.service.ts LIMIT_RANGES / DEFAULT_SMS_LIMITS). */
+export const SMS_LIMITS: Record<SmsLimitKey, { min: number; max: number; fallback: number }> = {
+  resendWaitSeconds: { min: 0, max: 600, fallback: 60 },
+  codesPerHourPhone: { min: 1, max: 100, fallback: 5 },
+  codesPerHourIp: { min: 1, max: 1000, fallback: 10 },
+  confirmWaitSeconds: { min: 0, max: 30, fallback: 8 },
+};
+const LIMIT_KEYS = Object.keys(SMS_LIMITS) as SmsLimitKey[];
+export const SMS_TEST_PHONES_MAX = 20;
 
 export interface SmsStatus {
   reachable: boolean;
@@ -35,6 +52,11 @@ export interface SmsForm {
   encrypt: boolean;
   simSlot: SmsSimSlot;
   dailyCap: string;
+  resendWaitSeconds: string;
+  codesPerHourPhone: string;
+  codesPerHourIp: string;
+  confirmWaitSeconds: string;
+  testPhones: string[];
   username: string;
   password: string;
   passphrase: string;
@@ -49,12 +71,48 @@ export const smsFormOf = (saved: SmsSettings, login: SmsCredentials | null = nul
   encrypt: saved.encrypt,
   simSlot: saved.simSlot,
   dailyCap: String(saved.dailyCap),
+  resendWaitSeconds: String(saved.resendWaitSeconds ?? SMS_LIMITS.resendWaitSeconds.fallback),
+  codesPerHourPhone: String(saved.codesPerHourPhone ?? SMS_LIMITS.codesPerHourPhone.fallback),
+  codesPerHourIp: String(saved.codesPerHourIp ?? SMS_LIMITS.codesPerHourIp.fallback),
+  confirmWaitSeconds: String(saved.confirmWaitSeconds ?? SMS_LIMITS.confirmWaitSeconds.fallback),
+  testPhones: [...(saved.testPhones ?? [])],
   username: login?.username?.value ?? '',
   password: login?.password?.value ?? '',
   passphrase: login?.passphrase?.value ?? '',
 });
 
 export const smsCapError = (value: string) => !/^\d{1,6}$/.test(value.trim()) || Number(value) > SMS_DAILY_CAP_MAX;
+
+/** A whole number inside the backend's range for that limit. */
+export function smsLimitError(key: SmsLimitKey, value: string) {
+  const { min, max } = SMS_LIMITS[key];
+  return !/^\d{1,4}$/.test(value.trim()) || Number(value) < min || Number(value) > max;
+}
+
+/**
+ * The backend's phone rule (subscriber-domain normalizePhone): an Egyptian mobile in any usual form
+ * becomes +201XXXXXXXXX; any other country needs + and 8 to 15 digits. Null when it is not a phone.
+ */
+export function smsTestPhone(value: string): string | null {
+  const compact = value
+    .trim()
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[\s().-]/g, '');
+  if (compact.startsWith('+') && !compact.startsWith('+20')) return /^\+[1-9]\d{7,14}$/.test(compact) ? compact : null;
+  const phone = /^1[0125]\d{8}$/.test(compact) ? `0${compact}` : compact.replace(/^(?:\+20|0020|20)/, '0');
+  return /^01[0125]\d{8}$/.test(phone) ? `+20${phone.slice(1)}` : null;
+}
+
+export type SmsTestPhoneProblem = 'invalid' | 'duplicate' | 'full';
+/** Adds a typed number to the list, or says why it cannot be added. */
+export function smsAddTestPhone(list: string[], typed: string): { list: string[] } | { problem: SmsTestPhoneProblem } {
+  const phone = smsTestPhone(typed);
+  if (!phone) return { problem: 'invalid' };
+  if (list.includes(phone)) return { problem: 'duplicate' };
+  if (list.length >= SMS_TEST_PHONES_MAX) return { problem: 'full' };
+  return { list: [...list, phone] };
+}
 
 /** Empty is fine (the server default); otherwise a plain http(s) address without a login, query or fragment. */
 export function smsUrlError(value: string) {
@@ -68,7 +126,7 @@ export function smsUrlError(value: string) {
   }
 }
 
-/** The PUT body: only what changed, and a secret only when it was changed. Never an empty secret, never the saved one again. */
+/** The PATCH body: only what changed, and a secret only when it was changed. Never an empty secret, never the saved one again. */
 export function smsSaveBody(form: SmsForm, saved: SmsSettings, login: SmsCredentials | null = null) {
   const was = smsFormOf(saved, login);
   const body: Record<string, unknown> = {};
@@ -77,6 +135,8 @@ export function smsSaveBody(form: SmsForm, saved: SmsSettings, login: SmsCredent
   if (form.simSlot !== was.simSlot) body.simSlot = form.simSlot;
   if (form.gatewayUrl.trim() !== was.gatewayUrl) body.gatewayUrl = form.gatewayUrl.trim();
   if (form.dailyCap.trim() !== was.dailyCap) body.dailyCap = Number(form.dailyCap);
+  for (const key of LIMIT_KEYS) if (Number(form[key]) !== Number(was[key])) body[key] = Number(form[key]);
+  if (form.testPhones.join() !== was.testPhones.join()) body.testPhones = form.testPhones;
   for (const key of ['username', 'password', 'passphrase'] as const) if (form[key] && form[key] !== was[key]) body[key] = form[key];
   return body;
 }
