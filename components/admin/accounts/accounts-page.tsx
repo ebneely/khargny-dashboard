@@ -76,8 +76,8 @@ function OwnerRow({ owner, onOpen }: { owner: OwnerWithoutSignIn; onOpen: () => 
     <span className="min-w-0 flex-1">
       <span className="block truncate font-semibold"><bdi>{owner.name}</bdi></span>
       <span className="hm-meta block truncate">
-        {owner.email && <><span dir="ltr">{owner.email}</span> · </>}<span dir="ltr" className="tabular-nums">{owner.phone}</span>
-        {' · '}<span className="tabular-nums">{text(`${owner.placesCount} places`, `${owner.placesCount} أماكن`)}</span>
+        <span className="tabular-nums">{text(`${owner.placesCount} places`, `${owner.placesCount} أماكن`)}</span>
+        {' · '}<span dir="ltr" className="tabular-nums">{owner.phone}</span>{owner.email && <> · <span dir="ltr">{owner.email}</span></>}
       </span>
     </span>
     <Chip tone="basalt">{text('No sign-in', 'من غير تسجيل دخول')}</Chip>
