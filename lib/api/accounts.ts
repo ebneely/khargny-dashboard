@@ -45,6 +45,8 @@ export const accountsApi = {
     adminApi.patch<{ canListTrips: boolean; canListPlace: boolean }>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/options`, body),
   monetize: (state?: MonetizeState) => adminApi.get<{ items: MonetizeRow[]; pending: number }>(MONETIZE_API, { state }),
   ownersWithoutSignIn: () => adminApi.get<{ items: OwnerWithoutSignIn[] }>(`${ACCOUNTS_API}/owners-without-sign-in`),
+  /** Deletes an owner without sign-in: their login, phone and place links go; the places stay. */
+  removeOwner: (id: string) => adminApi.delete<{ id: string }>(`/v1/admin/subscribers/${encodeURIComponent(id)}`),
   placeOwnerFromAccount: (placeId: string, userId: string) =>
     adminApi.post<PlaceOwnerResponse>(`/v1/admin/places/${encodeURIComponent(placeId)}/owner/from-account`, { userId }),
   approveMonetize: (id: string, body: { canListTrips: boolean; canListPlace: boolean }) => adminApi.post<unknown>(`${MONETIZE_API}/${id}/approve`, body),
@@ -59,7 +61,6 @@ const MESSAGES: Record<string, [string, string]> = {
   EMAIL_TAKEN: ['This email is used by another account.', 'الإيميل ده مستخدم في حساب تاني.'],
   ACCOUNT_DELETED: ['This account was deleted.', 'الحساب ده اتمسح.'],
   NOTHING_TO_CHANGE: ['Nothing to change. Edit at least one field.', 'مفيش حاجة تتغير. عدّل حقل على الأقل.'],
-  ACCOUNT_HAS_ACTIVE_TRIPS: ['They have an upcoming trip. Cancel or finish it first.', 'عنده رحلة جاية. ألغِها أو خلّيها تخلص الأول.'],
   PLACE_ALREADY_OWNED: ['This place already has an owner. Unlink that owner first.', 'المكان ده له مالك خلاص. فك ارتباط المالك الأول.'],
   USER_ALREADY_LINKED: ['This app account is already linked to an owner.', 'الحساب ده مرتبط بمالك تاني بالفعل.'],
   ACCOUNT_BANNED: ['This account is banned. Unban it first.', 'الحساب ده محظور. ألغِ الحظر الأول.'],
@@ -70,6 +71,21 @@ const MESSAGES: Record<string, [string, string]> = {
   PLACE_NOT_FOUND: ['This place no longer exists.', 'المكان ده مش موجود.'],
   ACCOUNT_ALREADY_EXISTS: ['An account with these details already exists.', 'في حساب بالبيانات دي موجود بالفعل.'],
 };
+/** One Accounts list: app accounts that still exist (deleted ones are anonymised clutter), then owners without sign-in
+ * matching the same search. `total` drops the deleted rows this page hid so "Showing X of Y" counts visible rows. */
+export function mergeAccountsList(page: { items: AccountRow[]; total: number } | null, owners: OwnerWithoutSignIn[], query: string) {
+  const items = page?.items ?? [];
+  const accounts = items.filter((row) => !row.deletedAt);
+  const total = Math.max(accounts.length, (page?.total ?? 0) - (items.length - accounts.length));
+  const q = query.trim().toLowerCase();
+  const digits = q.replace(/\D/g, '');
+  const matching = q ? owners.filter((owner) => owner.name.toLowerCase().includes(q)
+    || (owner.email ?? '').toLowerCase().includes(q)
+    || owner.phone.includes(q)
+    || (digits.length > 0 && digits.length === q.replace(/[\s\-+()]/g, '').length && owner.phone.replace(/\D/g, '').includes(digits))) : owners;
+  return { accounts, total, owners: matching };
+}
+
 export function accountError(error: unknown, lang: 'en' | 'ar'): string {
   const known = MESSAGES[(error as { code?: string } | null)?.code ?? ''];
   if (known) return known[lang === 'ar' ? 1 : 0];
