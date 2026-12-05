@@ -24,8 +24,7 @@ import { useDashboardCopy } from './dashboard-text';
 import { useOptionalDashboardLang } from '@/lib/dashboard-lang';
 import { dashboardDateTime } from '@/lib/dashboard-date';
 import { adminApi, type AdminApiError } from '@/lib/api/admin-client';
-import { useFormChanges } from '@/lib/use-form-changes';
-import { SMS_LIMITS, SMS_TEST_PHONES_MAX, smsAddTestPhone, smsCapError, smsFormOf, smsLimitError, smsLoginAfterSave, smsSaveBody, smsSecretLine, smsUrlError, type SmsCredentials, type SmsForm, type SmsLimitKey, type SmsSettings, type SmsSimSlot, type SmsStatus, type SmsTestPhoneProblem } from '@/lib/sms-settings';
+import { SMS_LIMITS, SMS_TEST_PHONES_MAX, smsAddTestPhone, smsCapError, smsFormOf, smsLimitError, smsLoginAfterSave, smsSaveBody, smsSecretLine, smsUrlError, smsWithDraftPhone, type SmsCredentials, type SmsForm, type SmsLimitKey, type SmsSettings, type SmsSimSlot, type SmsStatus, type SmsTestPhoneProblem } from '@/lib/sms-settings';
 
 const SIM_OPTIONS = [
   { value: 'auto', label: 'Auto' },
@@ -96,7 +95,8 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
     void load();
   }, [load]);
 
-  const changes = useFormChanges(form, saved ? smsFormOf(saved, login) : null);
+  // changed = something would be sent (060 vs 60 is no change), or a test phone is still in the add box
+  const dirty = Boolean(form && saved && (Object.keys(smsSaveBody(form, saved, login)).length || phoneDraft.trim()));
   const capBad = form ? smsCapError(form.dailyCap) : false;
   const urlBad = form ? smsUrlError(form.gatewayUrl) : false;
   const limitsBad = form ? LIMIT_FIELDS.some(({ key }) => smsLimitError(key, form[key])) : false;
@@ -114,12 +114,16 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
 
   const save = async () => {
     if (!canWrite || !form || !saved || capBad || urlBad || limitsBad) return;
+    const merged = smsWithDraftPhone(form, phoneDraft);
+    if ('problem' in merged) return setPhoneProblem(merged.problem);
+    setPhoneDraft('');
+    setForm(merged.form);
     setSaving(true);
     setError('');
     try {
-      const body = smsSaveBody(form, saved, login);
-      // PATCH: only the fields in the body change on the server
-      const data = await adminApi.patch<SmsSettings>('/v1/admin/sms', body);
+      // PUT saves only the fields in the body (works on backends without PATCH too)
+      const body = smsSaveBody(merged.form, saved, login);
+      const data = await adminApi.put<SmsSettings>('/v1/admin/sms', body);
       // what was just saved is the login now, without reading it back (each read is an audited reveal)
       const next = smsLoginAfterSave(login, body);
       setSaved(data);
@@ -365,7 +369,7 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
           </Card>
 
           <FormActionBar
-            dirty={changes.dirty}
+            dirty={dirty}
             saving={saving}
             error={error}
             disabled={!canWrite || capBad || urlBad || limitsBad}

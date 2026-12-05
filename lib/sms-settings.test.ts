@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SMS_TEST_PHONES_MAX, smsAddTestPhone, smsCapError, smsFormOf, smsLimitError, smsLoginAfterSave, smsSaveBody, smsSecretLine, smsTestPhone, smsUrlError, type SmsCredentials, type SmsSettings } from './sms-settings';
+import { SMS_TEST_PHONES_MAX, smsAddTestPhone, smsCapError, smsFormOf, smsLimitError, smsLoginAfterSave, smsSaveBody, smsSecretLine, smsTestPhone, smsUrlError, smsWithDraftPhone, type SmsCredentials, type SmsSettings } from './sms-settings';
 import { smsSettingsCopy } from './sms-settings-copy';
 
 const none = { set: false, source: null, changedAt: null } as const;
@@ -85,18 +85,32 @@ describe('SMS settings form', () => {
 
   // b45 #12: the limits and test phones
   it('should fill the limits from the saved settings, or the backend defaults when an older backend sends none', () => {
-    expect(smsFormOf(saved)).toMatchObject({ resendWaitSeconds: '60', codesPerHourPhone: '5', codesPerHourIp: '10', confirmWaitSeconds: '8', testPhones: [] });
-    const own = { ...saved, resendWaitSeconds: 0, codesPerHourPhone: 20, codesPerHourIp: 50, confirmWaitSeconds: 15, testPhones: ['+201012345678'] };
-    expect(smsFormOf(own)).toMatchObject({ resendWaitSeconds: '0', codesPerHourPhone: '20', codesPerHourIp: '50', confirmWaitSeconds: '15', testPhones: ['+201012345678'] });
+    expect(smsFormOf(saved)).toMatchObject({ resendWaitSeconds: '60', codesPerHourPhone: '5', codesPerHourIp: '10', confirmWaitSeconds: '4', testPhones: [] });
+    const own = { ...saved, resendWaitSeconds: 0, codesPerHourPhone: 20, codesPerHourIp: 50, confirmWaitSeconds: 5, testPhones: ['+201012345678'] };
+    expect(smsFormOf(own)).toMatchObject({ resendWaitSeconds: '0', codesPerHourPhone: '20', codesPerHourIp: '50', confirmWaitSeconds: '5', testPhones: ['+201012345678'] });
     expect(smsSaveBody(smsFormOf(own), own)).toEqual({});
   });
 
   it('should send only the changed limits as numbers, and the whole test-phone list only when it changed', () => {
-    const own = { ...saved, resendWaitSeconds: 60, codesPerHourPhone: 5, codesPerHourIp: 10, confirmWaitSeconds: 8, testPhones: ['+201012345678'] };
-    expect(smsSaveBody({ ...smsFormOf(own), resendWaitSeconds: '0', confirmWaitSeconds: '30' }, own)).toEqual({ resendWaitSeconds: 0, confirmWaitSeconds: 30 });
+    const own = { ...saved, resendWaitSeconds: 60, codesPerHourPhone: 5, codesPerHourIp: 10, confirmWaitSeconds: 4, testPhones: ['+201012345678'] };
+    expect(smsSaveBody({ ...smsFormOf(own), resendWaitSeconds: '0', confirmWaitSeconds: '6' }, own)).toEqual({ resendWaitSeconds: 0, confirmWaitSeconds: 6 });
     expect(smsSaveBody({ ...smsFormOf(own), codesPerHourIp: '1000' }, own)).toEqual({ codesPerHourIp: 1000 });
     expect(smsSaveBody({ ...smsFormOf(own), testPhones: ['+201012345678', '+201112345678'] }, own)).toEqual({ testPhones: ['+201012345678', '+201112345678'] });
     expect(smsSaveBody({ ...smsFormOf(own), testPhones: [] }, own)).toEqual({ testPhones: [] });
+  });
+
+  it('should send nothing when a number is only written differently (060 is 60)', () => {
+    expect(smsSaveBody({ ...smsFormOf(saved), resendWaitSeconds: '060', dailyCap: ` 0${saved.dailyCap} ` }, saved)).toEqual({});
+  });
+
+  it('should add a phone left in the add box on save, keep a duplicate as it is, and refuse a bad one', () => {
+    const form = { ...smsFormOf(saved), testPhones: ['+201012345678'] };
+    expect(smsWithDraftPhone(form, '  ')).toEqual({ form });
+    expect(smsWithDraftPhone(form, '011 1234 5678')).toEqual({ form: { ...form, testPhones: ['+201012345678', '+201112345678'] } });
+    expect(smsWithDraftPhone(form, '01012345678')).toEqual({ form });
+    expect(smsWithDraftPhone(form, '123')).toEqual({ problem: 'invalid' });
+    const full = { ...form, testPhones: Array.from({ length: SMS_TEST_PHONES_MAX }, (_, index) => `+2010123456${String(index).padStart(2, '0')}`) };
+    expect(smsWithDraftPhone(full, '01112345678')).toEqual({ problem: 'full' });
   });
 
   it('should accept each limit only inside the backend range', () => {
@@ -104,7 +118,7 @@ describe('SMS settings form', () => {
       ['resendWaitSeconds', ['0', '60', '600'], ['-1', '601', '1.5', '', 'x']],
       ['codesPerHourPhone', ['1', '100'], ['0', '101']],
       ['codesPerHourIp', ['1', '1000'], ['0', '1001']],
-      ['confirmWaitSeconds', ['0', '30'], ['31', '-1']],
+      ['confirmWaitSeconds', ['0', '6'], ['7', '-1']],
     ] as const) {
       for (const value of ok) expect(smsLimitError(key, value), `${key}=${value}`).toBe(false);
       for (const value of bad) expect(smsLimitError(key, value), `${key}=${value}`).toBe(true);

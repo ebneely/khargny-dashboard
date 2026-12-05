@@ -34,7 +34,7 @@ export const SMS_LIMITS: Record<SmsLimitKey, { min: number; max: number; fallbac
   resendWaitSeconds: { min: 0, max: 600, fallback: 60 },
   codesPerHourPhone: { min: 1, max: 100, fallback: 5 },
   codesPerHourIp: { min: 1, max: 1000, fallback: 10 },
-  confirmWaitSeconds: { min: 0, max: 30, fallback: 8 },
+  confirmWaitSeconds: { min: 0, max: 6, fallback: 4 },
 };
 const LIMIT_KEYS = Object.keys(SMS_LIMITS) as SmsLimitKey[];
 export const SMS_TEST_PHONES_MAX = 20;
@@ -114,6 +114,14 @@ export function smsAddTestPhone(list: string[], typed: string): { list: string[]
   return { list: [...list, phone] };
 }
 
+/** On save, a number typed in the add box but not added yet joins the list (a duplicate is simply already there). */
+export function smsWithDraftPhone(form: SmsForm, draft: string): { form: SmsForm } | { problem: SmsTestPhoneProblem } {
+  if (!draft.trim()) return { form };
+  const result = smsAddTestPhone(form.testPhones, draft);
+  if ('problem' in result) return result.problem === 'duplicate' ? { form } : result;
+  return { form: { ...form, testPhones: result.list } };
+}
+
 /** Empty is fine (the server default); otherwise a plain http(s) address without a login, query or fragment. */
 export function smsUrlError(value: string) {
   const text = value.trim();
@@ -126,7 +134,7 @@ export function smsUrlError(value: string) {
   }
 }
 
-/** The PATCH body: only what changed, and a secret only when it was changed. Never an empty secret, never the saved one again. */
+/** The PUT body (the server saves only the fields sent): only what changed, and a secret only when it was changed. Never an empty secret, never the saved one again. */
 export function smsSaveBody(form: SmsForm, saved: SmsSettings, login: SmsCredentials | null = null) {
   const was = smsFormOf(saved, login);
   const body: Record<string, unknown> = {};
@@ -134,7 +142,7 @@ export function smsSaveBody(form: SmsForm, saved: SmsSettings, login: SmsCredent
   if (form.encrypt !== was.encrypt) body.encrypt = form.encrypt;
   if (form.simSlot !== was.simSlot) body.simSlot = form.simSlot;
   if (form.gatewayUrl.trim() !== was.gatewayUrl) body.gatewayUrl = form.gatewayUrl.trim();
-  if (form.dailyCap.trim() !== was.dailyCap) body.dailyCap = Number(form.dailyCap);
+  if (Number(form.dailyCap) !== Number(was.dailyCap)) body.dailyCap = Number(form.dailyCap);
   for (const key of LIMIT_KEYS) if (Number(form[key]) !== Number(was[key])) body[key] = Number(form[key]);
   if (form.testPhones.join() !== was.testPhones.join()) body.testPhones = form.testPhones;
   for (const key of ['username', 'password', 'passphrase'] as const) if (form[key] && form[key] !== was[key]) body[key] = form[key];
