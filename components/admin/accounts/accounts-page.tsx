@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/hallmark/feedback
 import { Input, Field, TextArea } from '@/components/hallmark/fields';
 import { Group, PageHeader, Row } from '@/components/hallmark/list';
 import { Sheet } from '@/components/hallmark/sheet';
-import { accountError, accountsApi, type AccountDetail, type AccountRow, type OwnerWithoutSignIn } from '@/lib/api/accounts';
+import { accountError, accountsApi, mergeAccountsList, type AccountDetail, type AccountRow, type OwnerWithoutSignIn } from '@/lib/api/accounts';
 import { useSubscriberResource } from '@/lib/api/hooks/use-subscriber-resource';
 import { dashboardDate, dashboardDateTime } from '@/lib/dashboard-date';
 import { useSubscriberText } from '../subscriber-ui';
@@ -28,32 +28,29 @@ export function AccountsPage({ canWrite }: { canWrite: boolean }) {
   const resource = useSubscriberResource(load);
   const ownersLoad = React.useCallback(() => accountsApi.ownersWithoutSignIn(), []);
   const ownersResource = useSubscriberResource(ownersLoad);
-  const rows = resource.data?.items ?? [];
-  const owners = ownersResource.data?.items ?? [];
-  const searching = query.trim().length > 0;
+  const [ownerOpen, setOwnerOpen] = React.useState<OwnerWithoutSignIn | null>(null);
+  const { accounts: rows, total, owners } = mergeAccountsList(resource.data, ownersResource.data?.items ?? [], query);
+  const loaded = !!resource.data && !!ownersResource.data;
+  const refetchBoth = () => { void resource.refetch(); void ownersResource.refetch(); };
   return <div className="space-y-4" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-    <PageHeader title={text('Accounts', 'الحسابات')} sub={text('Everyone who signed in to 5argny, their devices and what they do. You decide who sees the trips and place options.', 'كل اللي سجّلوا دخول في خرجني، أجهزتهم وبيعملوا إيه. إنت اللي بتقرر مين يشوف خيارات الرحلات والمكان.')} />
+    <PageHeader title={text('Accounts', 'الحسابات')} sub={text('Everyone on 5argny: app accounts and place owners, their devices and what they do. You decide who sees the trips and place options.', 'كل الناس على خرجني: حسابات التطبيق وملاك الأماكن، أجهزتهم وبيعملوا إيه. إنت اللي بتقرر مين يشوف خيارات الرحلات والمكان.')} />
     <div className="relative min-w-48 sm:max-w-80">
       <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-tertiary" aria-hidden />
       <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={text('Name, email or phone', 'الاسم أو الإيميل أو الهاتف')} aria-label={text('Search accounts', 'دوّر في الحسابات')} className="ps-9" />
     </div>
     {resource.error && <ErrorState message={text('Could not load the accounts.', 'مقدرناش نحمّل الحسابات.')} retryLabel={text('Try again', 'جرّب تاني')} onRetry={() => { void resource.refetch(); }} />}
-    {resource.loading && !resource.data && !resource.error && <Skeleton lines={6} />}
-    {resource.data && !resource.error && rows.length === 0 && (query.trim()
+    {ownersResource.error && !ownersResource.loading && <ErrorState message={text('Could not load the owners without sign-in.', 'مقدرناش نحمّل الملاك من غير تسجيل دخول.')} retryLabel={text('Try again', 'جرّب تاني')} onRetry={() => { void ownersResource.refetch(); }} />}
+    {(resource.loading || ownersResource.loading) && !loaded && !resource.error && !ownersResource.error && <Skeleton lines={6} />}
+    {loaded && !resource.error && !ownersResource.error && rows.length === 0 && owners.length === 0 && (query.trim()
       ? <EmptyState icon={<Users aria-hidden />} title={text('No account matches.', 'مفيش حساب مطابق.')} body={text('Try another name, email or phone.', 'جرّب اسم أو إيميل أو هاتف تاني.')} action={<Button variant="soft" size="sm" onClick={() => setSearch('')}>{text('Clear the search', 'امسح البحث')}</Button>} />
       : <EmptyState icon={<Users aria-hidden />} title={text('No accounts yet.', 'مفيش حسابات لسه.')} body={text('An account appears here when someone creates one.', 'الحساب بيظهر هنا أول ما حد يعمله.')} />)}
-    {rows.length > 0 && <ul className="hm-grp" aria-label={text('Accounts', 'الحسابات')} aria-busy={resource.loading || undefined}>
+    {(rows.length > 0 || owners.length > 0) && <ul className="hm-grp" aria-label={text('Accounts', 'الحسابات')} aria-busy={resource.loading || ownersResource.loading || undefined}>
       {rows.map((row) => <li key={row.id} className="[&+li]:border-t [&+li]:border-line"><Item row={row} lang={lang} onOpen={() => setOpenId(row.id)} /></li>)}
+      {owners.map((owner) => <li key={`owner-${owner.id}`} className="[&+li]:border-t [&+li]:border-line"><OwnerRow owner={owner} onOpen={() => setOwnerOpen(owner)} /></li>)}
     </ul>}
-    {resource.data && resource.data.total > rows.length && <p className="hm-meta">{text(`Showing ${rows.length} of ${resource.data.total}. Search to narrow it down.`, `بيعرض ${rows.length} من ${resource.data.total}. دوّر عشان تضيّق.`)}</p>}
-    {!searching && ownersResource.error && !ownersResource.loading && <ErrorState message={text('Could not load the owners without sign-in.', 'مقدرناش نحمّل الملاك من غير تسجيل دخول.')} retryLabel={text('Try again', 'جرّب تاني')} onRetry={() => { void ownersResource.refetch(); }} />}
-    {!searching && owners.length > 0 && <section className="flex flex-col gap-1.5" aria-label={text('Owners without sign-in', 'ملاك من غير تسجيل دخول')}>
-      <h3 className="px-3 text-[0.75rem] font-semibold text-hm-secondary">{text('Owners without sign-in', 'ملاك من غير تسجيل دخول')}</h3>
-      <ul className="hm-grp">
-        {owners.map((owner) => <li key={owner.id} className="[&+li]:border-t [&+li]:border-line"><OwnerRow owner={owner} /></li>)}
-      </ul>
-    </section>}
+    {resource.data && total > rows.length && <p className="hm-meta">{text(`Showing ${rows.length} of ${total}. Search to narrow it down.`, `بيعرض ${rows.length} من ${total}. دوّر عشان تضيّق.`)}</p>}
     <AccountSheet id={openId} canWrite={canWrite} onClose={() => setOpenId(null)} onChanged={() => { void resource.refetch(); }} />
+    <OwnerSheet owner={ownerOpen} canWrite={canWrite} onClose={() => setOwnerOpen(null)} onDeleted={() => { setOwnerOpen(null); refetchBoth(); }} />
   </div>;
 }
 
@@ -73,16 +70,50 @@ function Item({ row, lang, onOpen }: { row: AccountRow; lang: 'en' | 'ar'; onOpe
   </button>;
 }
 
-function OwnerRow({ owner }: { owner: OwnerWithoutSignIn }) {
+function OwnerRow({ owner, onOpen }: { owner: OwnerWithoutSignIn; onOpen: () => void }) {
   const { text } = useSubscriberText();
-  return <div className="flex min-h-14 items-center gap-3 px-3.5 py-2">
+  return <button type="button" onClick={onOpen} className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-start transition-colors hover:bg-fill focus-visible:bg-fill">
     <span className="min-w-0 flex-1">
       <span className="block truncate font-semibold"><bdi>{owner.name}</bdi></span>
-      <span className="hm-meta block truncate"><span dir="ltr" className="tabular-nums">{owner.phone}</span>{owner.email && <> · <span dir="ltr">{owner.email}</span></>}</span>
+      <span className="hm-meta block truncate">
+        {owner.email && <><span dir="ltr">{owner.email}</span> · </>}<span dir="ltr" className="tabular-nums">{owner.phone}</span>
+        {' · '}<span className="tabular-nums">{text(`${owner.placesCount} places`, `${owner.placesCount} أماكن`)}</span>
+      </span>
     </span>
-    <span className="hm-meta hidden shrink-0 tabular-nums sm:inline">{text(`${owner.placesCount} places`, `${owner.placesCount} مكان`)}</span>
     <Chip tone="basalt">{text('No sign-in', 'من غير تسجيل دخول')}</Chip>
-  </div>;
+    <span className="sr-only">{text('Open', 'افتح')}</span>
+  </button>;
+}
+
+function OwnerSheet({ owner, canWrite, onClose, onDeleted }: { owner: OwnerWithoutSignIn | null; canWrite: boolean; onClose: () => void; onDeleted: () => void }) {
+  const { text, lang } = useSubscriberText();
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  return <Sheet open={!!owner} onOpenChange={(open) => { if (!open) { setDeleteOpen(false); onClose(); } }} kind="side" title={owner?.name ?? text('Owner', 'المالك')} description={text('No sign-in', 'من غير تسجيل دخول')}>
+    {owner && <div className="flex flex-col gap-5 pb-2">
+      <Group title={text('Profile', 'البيانات')}>
+        <Row label={text('Name', 'الاسم')}><span dir="auto">{owner.name}</span></Row>
+        <Row label={text('Phone', 'الهاتف')}><span dir="ltr" className="tabular-nums">{owner.phone}</span></Row>
+        <Row label={text('Email', 'الإيميل')}>{owner.email ? <span dir="ltr">{owner.email}</span> : <span className="hm-meta">—</span>}</Row>
+        <Row label={text('Places', 'الأماكن')}><span className="tabular-nums">{owner.placesCount}</span></Row>
+      </Group>
+      {canWrite && <Group title={text('Danger zone', 'منطقة الخطر')}>
+        <Row>
+          <span className="flex flex-wrap items-center justify-between gap-2">
+            <span className="hm-meta">{text('Removes their sign-in, phone and place links. Places stay.', 'بيمسح الدخول والرقم وربط الأماكن. الأماكن بتفضل.')}</span>
+            <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>{text('Delete owner', 'امسح المالك')}</Button>
+          </span>
+        </Row>
+      </Group>}
+      {deleteOpen && <DeleteDialog name={owner.name} lang={lang} title={text('Delete owner', 'امسح المالك')}
+        body={text(`Delete ${owner.name}? Their sign-in, phone and place links are removed. Places stay on 5argny.`, `تمسح ${owner.name}؟ هيتمسح الدخول والرقم وربط الأماكن. الأماكن هتفضل على خرجني.`)}
+        onClose={() => setDeleteOpen(false)} onConfirm={async () => {
+          await accountsApi.removeOwner(owner.id);
+          toast.success(text('Deleted.', 'اتمسح.'));
+          setDeleteOpen(false);
+          onDeleted();
+        }} />}
+    </div>}
+  </Sheet>;
 }
 
 function AccountSheet({ id, canWrite, onClose, onChanged }: { id: string | null; canWrite: boolean; onClose: () => void; onChanged: () => void }) {
@@ -228,7 +259,7 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
     {canWrite && !account.deletedAt && <Group title={text('Danger zone', 'منطقة الخطر')}>
       <Row>
         <span className="flex flex-wrap items-center justify-between gap-2">
-          <span className="hm-meta">{text('Same as the person deleting it in the app. Cannot be undone.', 'زي ما الشخص يمسحه في التطبيق. مش بيرجع تاني.')}</span>
+          <span className="hm-meta">{text('Removes everything they own. Cannot be undone.', 'بيمسح كل حاجة بتاعته. مفيش رجوع.')}</span>
           <Button variant="danger" size="sm" disabled={!!busy} onClick={() => setDeleteOpen(true)}>{text('Delete account', 'امسح الحساب')}</Button>
         </span>
       </Row>
@@ -243,7 +274,9 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
         await refetch();
       } finally { setBusy(null); }
     }} />}
-    {deleteOpen && <DeleteDialog name={account.name} lang={lang} onClose={() => setDeleteOpen(false)} onConfirm={async () => {
+    {deleteOpen && <DeleteDialog name={account.name} lang={lang} title={text('Delete account', 'امسح الحساب')}
+      body={text(`Delete ${account.name}? Everything they own goes: their sign-in, upcoming trips (bookers are told), bookings ahead, reviews, coupons and their place-manager login. This can't be undone.`, `تمسح ${account.name}؟ كل حاجة بتاعته هتتمسح: الدخول، الرحلات الجاية (الحاجزين هيتبلغوا)، الحجوزات الجاية، التقييمات، الكوبونات وحساب مدير المكان. مفيش رجوع.`)}
+      onClose={() => setDeleteOpen(false)} onConfirm={async () => {
       await accountsApi.remove(account.id);
       toast.success(text('Deleted.', 'اتمسح.'));
       onDeleted();
@@ -277,7 +310,7 @@ function BanDialog({ name, lang, onClose, onConfirm }: { name: string; lang: 'en
   </Sheet>;
 }
 
-function DeleteDialog({ name, lang, onClose, onConfirm }: { name: string; lang: 'en' | 'ar'; onClose: () => void; onConfirm: () => Promise<void> }) {
+function DeleteDialog({ name, lang, title, body, onClose, onConfirm }: { name: string; lang: 'en' | 'ar'; title: string; body: string; onClose: () => void; onConfirm: () => Promise<void> }) {
   const { text } = useSubscriberText();
   const [typed, setTyped] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -288,13 +321,13 @@ function DeleteDialog({ name, lang, onClose, onConfirm }: { name: string; lang: 
     try { await onConfirm(); }
     catch (caught) { setError(accountError(caught, lang)); setBusy(false); }
   };
-  return <Sheet open onOpenChange={(open) => { if (!open && !busy) onClose(); }} kind="dialog" title={text('Delete account', 'امسح الحساب')} description={name}
+  return <Sheet open onOpenChange={(open) => { if (!open && !busy) onClose(); }} kind="dialog" title={title} description={name}
     footer={<>
       <Button variant="quiet" disabled={busy} onClick={onClose}>{text('Cancel', 'إلغاء')}</Button>
-      <Button variant="danger" disabled={typed !== 'DELETE'} pending={busy} onClick={() => { void submit(); }}>{text('Delete account', 'امسح الحساب')}</Button>
+      <Button variant="danger" disabled={typed !== 'DELETE'} pending={busy} onClick={() => { void submit(); }}>{title}</Button>
     </>}>
     <div className="flex flex-col gap-3">
-      <p className="text-body text-hm-secondary">{text('This is the same as the person deleting it in the app: their name, email and phone are removed, bookings and records stay, they are signed out everywhere. This cannot be undone.', 'ده زي ما الشخص يمسحه في التطبيق: اسمه وإيميله ورقمه بيتشالوا، الحجوزات والسجلات بتفضل، وبيتعمله تسجيل خروج من كل مكان. ده مش بيرجع تاني.')}</p>
+      <p className="text-body text-hm-secondary"><bdi>{body}</bdi></p>
       <Field label={text('Type DELETE to confirm', 'اكتب DELETE للتأكيد')} required>
         <Input dir="ltr" placeholder="DELETE" value={typed} onChange={(event) => setTyped(event.target.value)} />
       </Field>
