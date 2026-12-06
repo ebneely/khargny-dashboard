@@ -70,6 +70,8 @@ export const smsSettingsCopy: Record<string, string> = {
   'Hide {field}': 'اخفي {field}',
   'End-to-end encryption': 'تشفير من الطرف للطرف',
   'The number and the code are encrypted before they leave 5argny; only the phone can read them. With no passphrase, the phone’s own key is used.': 'الرقم والكود بيتشفّروا قبل ما يخرجوا من خرجني، والموبايل بس هو اللي يقدر يقراهم. لو مفيش عبارة تشفير بنستخدم مفتاح الموبايل نفسه.',
+  'Test SMS API': 'واجهة اختبار الرسائل',
+  'New app versions try different SMS texts and code lengths, and track which codes arrive. Off: they send the normal code.': 'إصدارات التطبيق الجديدة تجرب نصوص رسائل وأطوال أكواد مختلفة وتتابع أي الأكواد بتوصل. لو مقفولة: بتبعت الكود العادي.',
   'The server has no SETTINGS_ENC_KEY, so a login cannot be saved here yet.': 'السيرفر مفيهوش SETTINGS_ENC_KEY، فمينفعش نحفظ بيانات دخول من هنا لسه.',
   'Send a test SMS': 'ابعت رسالة تجربة',
   'Texts "5argny test SMS" with the saved settings. Save first if you changed something.': 'بيبعت "5argny test SMS" بالإعدادات المحفوظة. احفظ الأول لو غيّرت حاجة.',

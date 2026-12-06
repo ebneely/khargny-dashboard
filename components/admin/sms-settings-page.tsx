@@ -298,6 +298,17 @@ export function SmsSettingsPage({ canWrite }: { canWrite: boolean }) {
                   {phoneProblem ? <p id="sms-test-phone-problem" role="alert" className="basis-full text-xs text-destructive">{copy(TEST_PHONE_PROBLEMS[phoneProblem])}</p> : null}
                 </div>
               </div>
+
+              {saved.testApiEnabled !== undefined ? (
+                <div className="flex min-h-12 items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-foreground">{copy('Test SMS API')}</p>
+                    <p className="text-xs text-muted-foreground">{copy('New app versions try different SMS texts and code lengths, and track which codes arrive. Off: they send the normal code.')}</p>
+                  </div>
+                  <span className="hidden text-xs text-muted-foreground sm:block">{copy(form.testApiEnabled ? 'On' : 'Off')}</span>
+                  <Switch checked={form.testApiEnabled} disabled={locked} onCheckedChange={(checked) => set('testApiEnabled', Boolean(checked))} aria-label={copy('Test SMS API')} />
+                </div>
+              ) : null}
             </CardContent>
           </Card>
 

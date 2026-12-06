@@ -83,6 +83,22 @@ describe('SMS settings form', () => {
     for (const bad of ['sms.example.com', 'ftp://sms.example.com', 'https://user:pass@sms.example.com/x', 'https://sms.example.com/x?a=1']) expect(smsUrlError(bad), bad).toBe(true);
   });
 
+  // b46: the Test SMS API switch
+  it('should take testApiEnabled from the saved settings, false when the backend sends none', () => {
+    expect(smsFormOf(saved).testApiEnabled).toBe(false);
+    expect(smsFormOf({ ...saved, testApiEnabled: true }).testApiEnabled).toBe(true);
+  });
+
+  it('should send testApiEnabled only when it changed and the backend returned the field', () => {
+    const on = { ...saved, testApiEnabled: true };
+    expect(smsSaveBody(smsFormOf(on), on)).toEqual({});
+    expect(smsSaveBody({ ...smsFormOf(on), testApiEnabled: false }, on)).toEqual({ testApiEnabled: false });
+    const off = { ...saved, testApiEnabled: false };
+    expect(smsSaveBody({ ...smsFormOf(off), testApiEnabled: true }, off)).toEqual({ testApiEnabled: true });
+    // older backend: no field saved, so never sent even if the form says on
+    expect(smsSaveBody({ ...smsFormOf(saved), testApiEnabled: true }, saved)).toEqual({});
+  });
+
   // b45 #12: the limits and test phones
   it('should fill the limits from the saved settings, or the backend defaults when an older backend sends none', () => {
     expect(smsFormOf(saved)).toMatchObject({ resendWaitSeconds: '60', codesPerHourPhone: '5', codesPerHourIp: '10', confirmWaitSeconds: '4', testPhones: [] });

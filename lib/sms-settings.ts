@@ -26,6 +26,8 @@ export interface SmsSettings {
   codesPerHourIp?: number;
   confirmWaitSeconds?: number;
   testPhones?: string[];
+  // b46: the app's /test SMS experiment switch; optional so an older backend still loads
+  testApiEnabled?: boolean;
 }
 
 export type SmsLimitKey = 'resendWaitSeconds' | 'codesPerHourPhone' | 'codesPerHourIp' | 'confirmWaitSeconds';
@@ -57,6 +59,7 @@ export interface SmsForm {
   codesPerHourIp: string;
   confirmWaitSeconds: string;
   testPhones: string[];
+  testApiEnabled: boolean;
   username: string;
   password: string;
   passphrase: string;
@@ -76,6 +79,7 @@ export const smsFormOf = (saved: SmsSettings, login: SmsCredentials | null = nul
   codesPerHourIp: String(saved.codesPerHourIp ?? SMS_LIMITS.codesPerHourIp.fallback),
   confirmWaitSeconds: String(saved.confirmWaitSeconds ?? SMS_LIMITS.confirmWaitSeconds.fallback),
   testPhones: [...(saved.testPhones ?? [])],
+  testApiEnabled: saved.testApiEnabled ?? false,
   username: login?.username?.value ?? '',
   password: login?.password?.value ?? '',
   passphrase: login?.passphrase?.value ?? '',
@@ -145,6 +149,7 @@ export function smsSaveBody(form: SmsForm, saved: SmsSettings, login: SmsCredent
   if (Number(form.dailyCap) !== Number(was.dailyCap)) body.dailyCap = Number(form.dailyCap);
   for (const key of LIMIT_KEYS) if (Number(form[key]) !== Number(was[key])) body[key] = Number(form[key]);
   if (form.testPhones.join() !== was.testPhones.join()) body.testPhones = form.testPhones;
+  if (saved.testApiEnabled !== undefined && form.testApiEnabled !== was.testApiEnabled) body.testApiEnabled = form.testApiEnabled;
   for (const key of ['username', 'password', 'passphrase'] as const) if (form[key] && form[key] !== was[key]) body[key] = form[key];
   return body;
 }
