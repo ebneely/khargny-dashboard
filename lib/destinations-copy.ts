@@ -5,7 +5,7 @@
  * so the page passes its own Arabic.
  */
 export const destinationsCopy: Record<string, string> = {
-  'Destinations': 'الأماكن',
+  'Destinations': 'وجهات الرحلات',
   'Library: Destinations': 'المكتبة: الأماكن',
   "Famous places trips go to. Trip managers pick the trip's destination from this list, and Open in Maps goes to its exact spot.":
     'الأماكن المشهورة اللي الرحلات بتروحها. منظم الرحلة بيختار مكان الرحلة من القايمة دي، وزرار افتح في الخرايط بيوديك على المكان بالظبط.',
