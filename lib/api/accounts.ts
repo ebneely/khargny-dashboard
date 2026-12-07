@@ -7,14 +7,14 @@ export const MONETIZE_API = '/v1/admin/monetize-requests';
 
 export interface AccountRow {
   id: string; name: string; email: string; phone: string; createdAt: string;
-  canListTrips: boolean; canListPlace: boolean; devices: number; lastSeenAt: string | null; saved: number;
+  canListTrips: boolean; canListPlace: boolean; tester?: boolean; devices: number; lastSeenAt: string | null; saved: number;
   bannedAt: string | null; banReason: string | null; deletedAt: string | null;
 }
 export interface AccountDevice { guestId: string; platform: string | null; firstLinkedAt: string; linkedAt: string; lastSeenAt: string }
 export interface AccountAudit { id: string; action: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null; createdAt: string; adminEmail: string | null }
 export interface AccountDetail {
   id: string; name: string; email: string; phone: string; createdAt: string;
-  options: { canListTrips: boolean; canListPlace: boolean; termsAcceptedAt: string | null; termsVersion: string | null };
+  options: { canListTrips: boolean; canListPlace: boolean; tester?: boolean; termsAcceptedAt: string | null; termsVersion: string | null };
   devices: AccountDevice[]; bannedAt: string | null; banReason: string | null; deletedAt: string | null;
   activity: {
     saved: number; placeLikes: number; tripLikes: number; placesViewed: number; sessions: number; searches: number;
@@ -41,8 +41,8 @@ export const accountsApi = {
   ban: (id: string, reason: string) => adminApi.post<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/ban`, { reason }),
   unban: (id: string) => adminApi.post<AccountDetail>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/unban`),
   remove: (id: string) => adminApi.post<unknown>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/delete`),
-  setOptions: (id: string, body: { canListTrips?: boolean; canListPlace?: boolean }) =>
-    adminApi.patch<{ canListTrips: boolean; canListPlace: boolean }>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/options`, body),
+  setOptions: (id: string, body: { canListTrips?: boolean; canListPlace?: boolean; tester?: boolean }) =>
+    adminApi.patch<{ canListTrips: boolean; canListPlace: boolean; tester?: boolean }>(`${ACCOUNTS_API}/${encodeURIComponent(id)}/options`, body),
   monetize: (state?: MonetizeState) => adminApi.get<{ items: MonetizeRow[]; pending: number }>(MONETIZE_API, { state }),
   ownersWithoutSignIn: () => adminApi.get<{ items: OwnerWithoutSignIn[] }>(`${ACCOUNTS_API}/owners-without-sign-in`),
   /** Deletes an owner without sign-in: their login, phone and place links go; the places stay. */

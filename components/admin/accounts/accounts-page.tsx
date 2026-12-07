@@ -65,6 +65,7 @@ function Item({ row, lang, onOpen }: { row: AccountRow; lang: 'en' | 'ar'; onOpe
     <span className="hm-meta hidden shrink-0 md:inline">{row.lastSeenAt ? dashboardDate(row.lastSeenAt, lang) : '—'}</span>
     {row.canListTrips && <Chip tone="malachite">{text('Trips', 'رحلات')}</Chip>}
     {row.canListPlace && <Chip tone="malachite">{text('Place', 'مكان')}</Chip>}
+    {row.tester && <Chip>{text('Tester', 'تجريبي')}</Chip>}
     {row.deletedAt ? <Chip>{text('Deleted', 'اتمسح')}</Chip> : row.bannedAt && <Chip tone="carnelian">{text('Banned', 'محظور')}</Chip>}
     <span className="sr-only">{text('Open', 'افتح')}</span>
   </button>;
@@ -171,7 +172,7 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
     catch (caught) { setAccessError(accountError(caught, lang)); }
     finally { setBusy(null); }
   };
-  const flip = async (key: 'canListTrips' | 'canListPlace', value: boolean) => {
+  const flip = async (key: 'canListTrips' | 'canListPlace' | 'tester', value: boolean) => {
     if (busy) return;
     setBusy(key); setError('');
     try { await accountsApi.setOptions(account.id, { [key]: value }); toast.success(text('Saved.', 'اتحفظ.')); await refetch(); }
@@ -214,6 +215,8 @@ function Body({ account, canWrite, refetch, onDeleted }: { account: AccountDetai
           label={text('Can list trips', 'يقدر يعرض رحلات')} hint={text('Opens the Trip Manager for this account.', 'بيفتح مدير الرحلات للحساب ده.')} />
         <Switch checked={account.options.canListPlace} disabled={!canWrite || !!busy} onChange={(v) => { void flip('canListPlace', v); }}
           label={text('Can list a place', 'يقدر يعرض مكان')} hint={text('Opens the Place Manager for this account.', 'بيفتح مدير المكان للحساب ده.')} />
+        <Switch checked={!!account.options.tester} disabled={!canWrite || !!busy} onChange={(v) => { void flip('tester', v); }}
+          label={text('Tester account', 'حساب تجريبي')} hint={text('Can chat on its own trips, to test both sides alone.', 'يقدر يكلّم نفسه على رحلاته، عشان يجرّب الطرفين لوحده.')} />
       </div>
       {!canWrite && <p className="hm-meta px-3">{text('You can read accounts but not change them.', 'تقدر تقرأ الحسابات من غير ما تعدّل.')}</p>}
       {error && <p role="alert" className="rounded-2xl bg-carnelian-b px-4 py-2 font-medium text-carnelian">{error}</p>}
