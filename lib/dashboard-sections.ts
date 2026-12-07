@@ -59,6 +59,7 @@ export const LIBRARY_TABS: SectionTab[] = [
   { href: '/dashboard/places/library/categories', label: 'Activities' },
   { href: '/dashboard/places/library/features', label: 'Features' },
   { href: '/dashboard/places/library/trip-includes', label: 'Trip includes' },
+  { href: '/dashboard/places/library/destinations', label: 'Destinations' },
   { href: '/dashboard/places/library/badges', label: 'Badge rules' },
   { href: '/dashboard/places/library/collections', label: 'Collections' },
 ];

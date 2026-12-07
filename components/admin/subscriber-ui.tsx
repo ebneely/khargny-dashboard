@@ -38,6 +38,8 @@ export function subscriberError(error: unknown, lang: 'en' | 'ar'): string {
     INVALID_MENU_IMAGE_TYPE: ['Choose a JPEG, PNG or WebP image.', 'اختر صورة JPEG أو PNG أو WebP.'],
     INCLUDE_IN_USE: ['Trips already use this one, so it cannot be deleted. Switch it off instead: it stays on those trips and listers can no longer pick it.', 'في رحلات بتستخدم البند ده، فمش هينفع يتمسح. اقفله بدل كده: هيفضل ظاهر في الرحلات دي والمنظّمين مش هيقدروا يختاروه تاني.'],
     INCLUDE_SLUG_TAKEN: ['An include with this name already exists.', 'في بند بنفس الاسم ده موجود قبل كده.'],
+    MAPS_LINK_NO_LOCATION: ["Couldn't read a location from this link. Paste a full Google Maps link or enter the coordinates.", 'مقدرناش نقرا المكان من اللينك ده. حط لينك جوجل ماب كامل أو اكتب الإحداثيات.'],
+    DESTINATION_IN_USE: ['Trips use this place. Turn it off instead.', 'في رحلات على المكان ده. اقفله بدل ما تمسحه.'],
     MENU_IMAGE_TOO_LARGE: ['The image must be at most 5 MB.', 'يجب ألا يتجاوز حجم الصورة 5 ميجابايت.'],
   };
   const code = error instanceof AdminApiError ? error.code : error instanceof Error ? error.message : '';
