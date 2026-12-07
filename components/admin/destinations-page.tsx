@@ -65,7 +65,7 @@ function DestinationsContent({ canWrite }: { canWrite: boolean }) {
 
   return <div className="min-w-0 space-y-5" data-slot="destinations-page">
     <PageHeader title={copy('Destinations')} sub={copy("Famous places trips go to. Trip managers pick the trip's destination from this list, and Open in Maps goes to its exact spot.")}
-      actions={<Button type="button" size="sm" disabled={!canWrite} onClick={() => setEditing('new')}><Plus aria-hidden="true" />{copy('Add destination')}</Button>} />
+      actions={canWrite ? <Button type="button" size="sm" onClick={() => setEditing('new')}><Plus aria-hidden="true" />{copy('Add destination')}</Button> : undefined} />
 
     {error && <RequestError message={error} retry={() => { setError(''); void resource.refetch(); }} />}
 
@@ -80,8 +80,8 @@ function DestinationsContent({ canWrite }: { canWrite: boolean }) {
               const name = pick(row.nameAr, row.nameEn);
               return <div key={row.id} data-slot="destination-row" className="min-h-14 border-b py-2 last:border-b-0">
                 <RecordRow align="center" actions={<div className="flex items-center gap-3">
-                  <Switch checked={row.active} disabled={locked} aria-label={`${copy('Trip managers can pick')}: ${name}`} title={copy(row.active ? 'Switch off: trip managers can no longer pick it' : 'Switch on: trip managers can pick it')}
-                    onCheckedChange={(active) => { void setActive(row, active); }} />
+                  {canWrite && <Switch checked={row.active} disabled={locked} aria-label={`${copy('Trip managers can pick')}: ${name}`} title={copy(row.active ? 'Switch off: trip managers can no longer pick it' : 'Switch on: trip managers can pick it')}
+                    onCheckedChange={(active) => { void setActive(row, active); }} />}
                   <RowActions recordName={name} actions={[
                     { label: 'Open in Google Maps', icon: <ExternalLink />, external: true, href: `https://www.google.com/maps/search/?api=1&query=${row.lat},${row.lng}` },
                     ...(canWrite ? [{ label: 'Edit destination', icon: <Pencil />, disabled: locked, onClick: () => setEditing(row) }] : []),
