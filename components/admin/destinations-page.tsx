@@ -49,7 +49,7 @@ function DestinationsContent({ canWrite }: { canWrite: boolean }) {
     try {
       await destinationsApi.update(row.id, { active });
       await resource.refetch();
-      toast.success(copy('Saved. Live for listers and customers now.'));
+      toast.success(copy('Saved. Trip managers see it now.'));
     } catch (caught) {
       setError(subscriberError(caught, lang));
     } finally { setLocal(null); setBusy(false); }
@@ -59,7 +59,8 @@ function DestinationsContent({ canWrite }: { canWrite: boolean }) {
     title: `${copy('Delete')} “${pick(row.nameAr, row.nameEn)}”?`,
     description: copy('This removes it from the list for good.'),
     destructive: true,
-    submit: async () => { await destinationsApi.remove(row.id); toast.success(copy('Deleted.')); await resource.refetch(); },
+    // a refused delete (now in use) refreshes the counts too
+    submit: async () => { try { await destinationsApi.remove(row.id); toast.success(copy('Deleted.')); } finally { await resource.refetch(); } },
   });
 
   return <div className="min-w-0 space-y-5" data-slot="destinations-page">
@@ -146,7 +147,7 @@ function DestinationForm({ destination, canWrite, onSaved, onClose }: { destinat
       if (cityId !== (destination?.cityId ?? '')) body.cityId = cityId || null;
       if (destination) await destinationsApi.update(destination.id, body);
       else await destinationsApi.create(body);
-      toast.success(copy('Saved. Live for listers and customers now.'));
+      toast.success(copy('Saved. Trip managers see it now.'));
       onSaved();
       onClose();
     } catch (caught) {

@@ -6,9 +6,10 @@
  */
 export const destinationsCopy: Record<string, string> = {
   'Destinations': 'وجهات الرحلات',
-  'Library: Destinations': 'المكتبة: الأماكن',
+  'Library: Destinations': 'المكتبة: وجهات الرحلات',
+  'Saved. Trip managers see it now.': 'اتحفظ. منظمي الرحلات شايفينه دلوقتي.',
   "Famous places trips go to. Trip managers pick the trip's destination from this list, and Open in Maps goes to its exact spot.":
-    'الأماكن المشهورة اللي الرحلات بتروحها. منظم الرحلة بيختار مكان الرحلة من القايمة دي، وزرار افتح في الخرايط بيوديك على المكان بالظبط.',
+    'الأماكن المشهورة اللي الرحلات بتروحها. منظم الرحلة بيختار مكان الرحلة من القايمة دي، وزرار افتح في جوجل ماب بيوديك على المكان بالظبط.',
   'Add destination': 'ضيف مكان',
   'New destination': 'مكان جديد',
   'Edit destination': 'عدّل المكان',
